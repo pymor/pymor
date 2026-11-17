@@ -5,10 +5,9 @@
 """Interfaces for |VectorArrays| and |VectorSpaces|."""
 
 from numbers import Number
-from typing import TYPE_CHECKING, Generic, TypeAlias, TypeVar
+from typing import TYPE_CHECKING, Generic, Self, TypeAlias, TypeVar
 
 import numpy as np
-from typing_extensions import Self
 
 from pymor.core.base import BasicObject, ImmutableObject, abstractmethod
 from pymor.core.defaults import defaults

@@ -4,10 +4,9 @@
 
 """|VectorArrays| based on lists of vectors."""
 
-from typing import Generic, TypeVar
+from typing import Generic, Self, TypeVar
 
 import numpy as np
-from typing_extensions import Self
 
 from pymor.core.base import BasicObject, abstractclassmethod, abstractmethod, classinstancemethod
 from pymor.vectorarrays.interface import Ind, VectorArray, VectorArrayImpl, VectorSpace, _create_random_values
