@@ -5,7 +5,7 @@
 """Block |VectorArrays|."""
 
 from collections.abc import Sequence
-from functools import reduce
+from functools import cached_property, reduce
 from typing import Self
 
 import numpy as np
@@ -218,7 +218,10 @@ class BlockVectorSpace(VectorSpace[BlockVectorArray]):
         subspaces = tuple(subspaces)
         assert all(isinstance(subspace, VectorSpace) for subspace in subspaces)
         self.subspaces = subspaces
-        self.dim = sum(subspace.dim for subspace in self.subspaces)
+
+    @cached_property
+    def dim(self) -> int:
+        return sum(subspace.dim for subspace in self.subspaces)
 
     def __eq__(self, other) -> bool:
         return (type(other) is BlockVectorSpace

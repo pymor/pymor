@@ -4,6 +4,7 @@
 
 """Bindings for the NGSolve PDE solver."""
 
+from functools import cached_property
 from pathlib import Path
 from typing import Protocol, Self
 
@@ -107,7 +108,7 @@ class NGSolveVectorSpace(ComplexifiedListVectorSpace[NGSolveVector]):
         else:
             return u.dim
 
-    @property
+    @cached_property
     def dim(self) -> int:
         return self.V.ndofglobal * self.value_dim
 
