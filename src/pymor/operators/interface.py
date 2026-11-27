@@ -4,20 +4,22 @@
 
 """Interface for |Operators|."""
 
-from numbers import Number
+from typing import cast
 
 import numpy as np
 
 from pymor.core.base import abstractmethod
 from pymor.core.defaults import defaults
 from pymor.core.exceptions import LinAlgError
-from pymor.parameters.base import ParametricObject
+from pymor.core.typing import Complex, Integer
+from pymor.parameters.base import Mu, ParametricObject
 from pymor.parameters.functionals import ParameterFunctional
+from pymor.solvers.interface import Solver
 from pymor.vectorarrays.interface import VectorArray, VectorSpace
-from pymor.vectorarrays.numpy import NumpyVectorSpace
+from pymor.vectorarrays.numpy import NumpyVectorArray, NumpyVectorSpace
 
 
-class Operator(ParametricObject):
+class Operator[R: VectorArray, S: VectorArray](ParametricObject):
     """Interface for |Parameter| dependent discrete operators.
 
     An operator in pyMOR is simply a mapping which for any given
@@ -36,17 +38,17 @@ class Operator(ParametricObject):
     linear: bool
     """`True` if the operator is linear."""
 
-    source: VectorSpace
+    source: VectorSpace[S]
     """The source |VectorSpace|."""
 
-    range: VectorSpace
+    range: VectorSpace[R]
     """The range |VectorSpace|."""
 
     solver = None
     """The |Solver| to use for `apply_inverse` and `apply_inverse_adjoint`."""
 
     @property
-    def H(self):
+    def H(self) -> 'Operator[S, R]':
         """Adjoint |Operator|.
 
         It holds that ::
@@ -62,7 +64,7 @@ class Operator(ParametricObject):
         return AdjointOperator(self, solver=self._adjoint_solver)
 
     @abstractmethod
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> R:
         """Apply the operator to a |VectorArray|.
 
         Parameters
@@ -78,7 +80,7 @@ class Operator(ParametricObject):
         """
         pass
 
-    def apply2(self, V, U, mu=None):
+    def apply2(self, V: R, U: S, mu: Mu | None = None) -> np.ndarray:
         """Treat the operator as a 2-form and apply it to V and U.
 
         This method is usually implemented as ``V.inner(self.apply(U))``.
@@ -110,7 +112,7 @@ class Operator(ParametricObject):
         AU = self.apply(U, mu=mu)
         return V.inner(AU)
 
-    def pairwise_apply2(self, V, U, mu=None):
+    def pairwise_apply2(self, V: R, U: S, mu: Mu | None = None) -> np.ndarray:
         """Treat the operator as a 2-form and apply it to V and U in pairs.
 
         This method is usually implemented as ``V.pairwise_inner(self.apply(U))``.
@@ -144,7 +146,7 @@ class Operator(ParametricObject):
         AU = self.apply(U, mu=mu)
         return V.pairwise_inner(AU)
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: R, mu: Mu | None = None) -> S:
         """Apply the adjoint operator.
 
         For any given linear |Operator| `op`, |parameter values| `mu` and
@@ -168,12 +170,14 @@ class Operator(ParametricObject):
         -------
         |VectorArray| of the adjoint operator evaluations.
         """
+        del V, mu  # unused
         if self.linear:
             raise NotImplementedError
         else:
             raise LinAlgError('Operator not linear.')
 
-    def apply_inverse(self, V, mu=None, initial_guess=None, return_info=False, solver=None):
+    def apply_inverse(self, V: R, mu: Mu | None = None, initial_guess: S | None = None,
+                      return_info: bool = False, solver: Solver | None = None) -> S:
         """Apply the inverse operator.
 
         Parameters
@@ -209,7 +213,8 @@ class Operator(ParametricObject):
         solver = solver or self.solver or DefaultSolver()
         return solver.solve(self, V, mu=mu, initial_guess=initial_guess, return_info=return_info)
 
-    def apply_inverse_adjoint(self, U, mu=None, initial_guess=None, return_info=False, solver=None):
+    def apply_inverse_adjoint(self, U: S, mu: Mu | None = None, initial_guess: R | None = None,
+                              return_info: bool = False, solver: Solver | None = None) -> R:
         """Apply the inverse adjoint operator.
 
         Parameters
@@ -245,7 +250,7 @@ class Operator(ParametricObject):
         solver = solver or self.solver or DefaultSolver()
         return solver.solve_adjoint(self, U, mu=mu, initial_guess=initial_guess, return_info=return_info)
 
-    def _apply_inverse(self, V, mu, initial_guess):
+    def _apply_inverse(self, V: R, mu: Mu | None, initial_guess: S | None) -> S:
         """Default implementation for :meth:`~Operator.apply_inverse`.
 
         This method is called by :class:`~pymor.solvers.default.DefaultSolver`.
@@ -253,7 +258,7 @@ class Operator(ParametricObject):
         """
         raise NotImplementedError
 
-    def _apply_inverse_adjoint(self, U, mu, initial_guess):
+    def _apply_inverse_adjoint(self, U: S, mu: Mu | None, initial_guess: R | None) -> R:
         """Default implementation for :meth:`~Operator.apply_inverse_adjoint`.
 
         This method is called by :class:`~pymor.solvers.default.DefaultSolver`.
@@ -261,7 +266,7 @@ class Operator(ParametricObject):
         """
         raise NotImplementedError
 
-    def jacobian(self, U, mu=None):
+    def jacobian(self, U: S, mu: Mu | None = None) -> 'Operator[R, S]':
         """Return the operator's Jacobian as a new |Operator|.
 
         If the operator has a |Solver|, the Jacobian |Operator| will be equipped
@@ -279,6 +284,7 @@ class Operator(ParametricObject):
         -------
         Linear |Operator| representing the Jacobian.
         """
+        del U  # unused
         if self.linear:
             if self.parametric:
                 return self.assemble(mu)
@@ -287,7 +293,7 @@ class Operator(ParametricObject):
         else:
             raise NotImplementedError
 
-    def d_mu(self, parameter, index=0):
+    def d_mu(self, parameter: str, index: Integer = 0) -> 'Operator[R, S]':
         """Return the operator's derivative with respect to a given parameter.
 
         If the operator has a |Solver|, the derivative |Operator| will be equipped
@@ -304,13 +310,14 @@ class Operator(ParametricObject):
         -------
         New |Operator| representing the partial derivative.
         """
+        del index  # unused
         if parameter in self.parameters:
             raise NotImplementedError
         else:
             from pymor.operators.constructions import ZeroOperator
             return ZeroOperator(self.range, self.source)
 
-    def as_range_array(self, mu=None):
+    def as_range_array(self, mu: Mu | None = None) -> R:
         """Return a |VectorArray| representation of the operator in its range space.
 
         In the case of a linear operator with |NumpyVectorSpace| as
@@ -337,9 +344,10 @@ class Operator(ParametricObject):
         assert isinstance(self.source, NumpyVectorSpace)
         assert self.linear
         assert self.source.dim <= as_array_max_length()
-        return self.apply(self.source.from_numpy(np.eye(self.source.dim)), mu=mu)
+        # pyrefly loses S when narrowing (from_numpy is a classinstancemethod), mypy always does
+        return self.apply(cast(S, self.source.from_numpy(np.eye(self.source.dim))), mu=mu)
 
-    def as_source_array(self, mu=None):
+    def as_source_array(self, mu: Mu | None = None) -> S:
         """Return a |VectorArray| representation of the operator in its source space.
 
         In the case of a linear operator with |NumpyVectorSpace| as
@@ -366,9 +374,10 @@ class Operator(ParametricObject):
         assert isinstance(self.range, NumpyVectorSpace)
         assert self.linear
         assert self.range.dim <= as_array_max_length()
-        return self.apply_adjoint(self.range.from_numpy(np.eye(self.range.dim)), mu=mu)
+        # pyrefly loses R when narrowing (from_numpy is a classinstancemethod), mypy always does
+        return self.apply_adjoint(cast(R, self.range.from_numpy(np.eye(self.range.dim))), mu=mu)
 
-    def as_vector(self, mu=None):
+    def as_vector(self, mu: Mu | None = None) -> R | S:
         """Return a vector representation of a linear functional or vector operator.
 
         Depending on the operator's
@@ -398,7 +407,7 @@ class Operator(ParametricObject):
         else:
             raise TypeError('This operator does not represent a vector or linear functional.')
 
-    def assemble(self, mu=None):
+    def assemble(self, mu: Mu | None = None) -> 'Operator[R, S]':
         """Assemble the operator for given |parameter values|.
 
         The result of the method strongly depends on the given operator.
@@ -428,7 +437,8 @@ class Operator(ParametricObject):
         else:
             return self
 
-    def _assemble_lincomb(self, operators, coefficients, identity_shift=0., name=None):
+    def _assemble_lincomb(self, operators: 'list[Operator[R, S]]', coefficients: list[Complex],
+                          identity_shift: Complex = 0., name: str | None = None):
         """Try to assemble a linear combination of the given operators.
 
         Returns a new |Operator| which represents the sum ::
@@ -458,9 +468,10 @@ class Operator(ParametricObject):
         -------
         The assembled |Operator| if assembly is possible, otherwise `None`.
         """
+        del operators, coefficients, identity_shift, name  # unused
         return None
 
-    def restricted(self, dofs):
+    def restricted(self, dofs: np.ndarray) -> 'tuple[Operator[NumpyVectorArray, NumpyVectorArray], np.ndarray]':
         """Restrict the operator range to a given set of degrees of freedom.
 
         This method returns a restricted version `restricted_op` of the
@@ -500,7 +511,7 @@ class Operator(ParametricObject):
         """
         raise NotImplementedError
 
-    def _add_sub(self, other, sign):
+    def _add_sub(self, other: 'Operator[R, S]', sign: float) -> 'Operator[R, S]':
         if not isinstance(other, Operator):
             return NotImplemented
         from pymor.operators.constructions import LincombOperator
@@ -519,36 +530,38 @@ class Operator(ParametricObject):
 
         return LincombOperator(operators, coefficients)
 
-    def _radd_sub(self, other, sign):
+    def _radd_sub(self, other: 'Operator[R, S] | Complex', sign: float) -> 'Operator[R, S]':
+        del sign  # unused
         if other == 0:
             return self
         assert not isinstance(other, Operator)  # this is always handled by _add_sub
         return NotImplemented
 
-    def __add__(self, other):
+    def __add__(self, other: 'Operator[R, S]') -> 'Operator[R, S]':
         return self._add_sub(other, 1.)
 
-    def __sub__(self, other):
+    def __sub__(self, other: 'Operator[R, S]') -> 'Operator[R, S]':
         return self._add_sub(other, -1.)
 
-    def __radd__(self, other):
+    def __radd__(self, other: Complex) -> 'Operator[R, S]':
+        # only called for non-operators (e.g., 0 in sum()), operators are handled by __add__
         return self._radd_sub(other, 1.)
 
-    def __rsub__(self, other):
+    def __rsub__(self, other: Complex) -> 'Operator[R, S]':
         return self._radd_sub(other, -1.)
 
-    def __mul__(self, other):
-        assert isinstance(other, Number | ParameterFunctional)
+    def __mul__(self, other: Complex | ParameterFunctional) -> 'Operator[R, S]':
+        assert isinstance(other, Complex | ParameterFunctional)
         from pymor.operators.constructions import LincombOperator
         if self.name is not None or not isinstance(self, LincombOperator):
             return LincombOperator((self,), (other,))
         else:
             return self.with_(coefficients=tuple(c * other for c in self.coefficients))
 
-    def __rmul__(self, other):
+    def __rmul__(self, other: Complex | ParameterFunctional) -> 'Operator[R, S]':
         return self * other
 
-    def __matmul__(self, other):
+    def __matmul__[S2: VectorArray](self, other: 'Operator[S, S2]') -> 'Operator[R, S2]':
         """Concatenation of two operators."""
         if not isinstance(other, Operator):
             return NotImplemented
@@ -558,22 +571,22 @@ class Operator(ParametricObject):
         else:
             return ConcatenationOperator((self, other))
 
-    def __neg__(self):
+    def __neg__(self) -> 'Operator[R, S]':
         return self * (-1.)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return (f'{self.name}: R^{self.source.dim} --> R^{self.range.dim}  '
                 f'(parameters: {self.parameters}, class: {self.__class__.__name__})')
 
     @property
-    def _adjoint_solver(self):
+    def _adjoint_solver(self) -> Solver | None:
         return getattr(self.solver, 'adjoint_solver', None)
 
     @property
-    def _jacobian_solver(self):
+    def _jacobian_solver(self) -> Solver | None:
         return getattr(self.solver, 'jacobian_solver', None)
 
 
 @defaults('value')
-def as_array_max_length(value=100):
+def as_array_max_length(value=100) -> int:
     return value
