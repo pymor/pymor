@@ -24,7 +24,7 @@ TEXT = 'pyMOR'
 
 TAGS = ('stationary', 'linear', 'parametric', 'reduced-basis', 'pod', 'builtin-discretizer', 'fenics', 'ngsolve')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(

@@ -22,7 +22,7 @@ METHODS = ['pod'] + SYMPLECTIC_METHODS
 
 TAGS = ('instationary', 'linear', 'pod', 'structure-preserving')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(final_time: float = 10., rbsize: int = 80):

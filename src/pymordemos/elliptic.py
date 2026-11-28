@@ -14,7 +14,7 @@ from pymor.discretizers.builtin import RectGrid, TriaGrid, discretize_stationary
 
 TAGS = ('stationary', 'linear', 'builtin-discretizer')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(

@@ -14,7 +14,7 @@ from pymor.parameters.functionals import ProjectionParameterFunctional
 
 TAGS = ('stationary', 'linear', 'parametric', 'builtin-discretizer')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(

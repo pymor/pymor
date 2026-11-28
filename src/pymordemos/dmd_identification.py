@@ -10,7 +10,7 @@ from pymor.basic import *
 
 TAGS = ('instationary', 'linear', 'data-driven', 'system-identification')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(

@@ -16,7 +16,7 @@ from pymor.tools.random import new_rng
 
 TAGS = ('machine-learning',)
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 
 @app.default

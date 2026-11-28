@@ -17,7 +17,7 @@ PROJECTION_METHODS = ['supremizer_galerkin', 'ls-normal', 'ls-ls']
 
 TAGS = ('stationary', 'linear', 'parametric', 'reduced-basis', 'pod', 'scikit-fem')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(mu_low: float = 0.01, mu_high: float = 1000, modes: int = 50, n_tests: int = 10):

@@ -18,7 +18,7 @@ from pymor.reductors.coercive import CoerciveRBReductor, SimpleCoerciveRBReducto
 
 TAGS = ('stationary', 'linear', 'parametric', 'reduced-basis', 'builtin-discretizer')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(

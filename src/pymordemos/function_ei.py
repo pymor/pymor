@@ -19,7 +19,7 @@ from pymor.reductors.coercive import CoerciveRBReductor
 
 TAGS = ('stationary', 'linear', 'parametric', 'reduced-basis', 'empirical-interpolation', 'builtin-discretizer')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(

@@ -80,6 +80,8 @@ Demo Scripts
         module = import_module('pymordemos.' + demo)
         app = module.app
         app._name = 'pymor-demo ' + demo
+        if app.help_format != 'plaintext':
+            raise ValueError(f"Demo {demo} must use help_format='plaintext'")
         tags = getattr(module, 'TAGS', ())
         if unknown := set(tags) - set(TAG_VOCABULARY):
             raise ValueError(f'Unknown tags in demo {demo}: {", ".join(sorted(unknown))}')

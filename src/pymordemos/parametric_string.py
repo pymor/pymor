@@ -27,7 +27,7 @@ from pymordemos.parametric_heat import fom_properties_param, run_mor_method_para
 
 TAGS = ('instationary', 'linear', 'parametric', 'system-theoretic')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(n: int = 101, r: int = 5):

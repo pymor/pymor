@@ -11,7 +11,7 @@ from pymordemos.heat import fom_properties, run_mor_method
 
 TAGS = ('instationary', 'linear', 'system-theoretic')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(

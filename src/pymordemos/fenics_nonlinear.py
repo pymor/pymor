@@ -10,7 +10,7 @@ from pymor.core.config import config
 
 TAGS = ('stationary', 'nonlinear', 'parametric', 'pod', 'empirical-interpolation', 'fenics')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(

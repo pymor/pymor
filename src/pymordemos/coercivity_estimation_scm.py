@@ -22,7 +22,7 @@ GRID_INTERVALS = 10     # pyMOR/FEniCS
 
 TAGS = ('stationary', 'linear', 'parametric', 'error-estimation', 'builtin-discretizer')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(

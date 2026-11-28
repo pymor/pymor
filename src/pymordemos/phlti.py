@@ -19,7 +19,7 @@ from pymor.reductors.spectral_factor import SpectralFactorReductor
 
 TAGS = ('instationary', 'linear', 'system-theoretic', 'structure-preserving')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(n: int = 100, m: int = 2, max_reduced_order: int = 20):

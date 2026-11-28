@@ -18,7 +18,7 @@ from pymor.reductors.data_driven import DataDrivenReductor
 
 TAGS = ('stationary', 'linear', 'parametric', 'pod', 'data-driven', 'machine-learning', 'builtin-discretizer')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(

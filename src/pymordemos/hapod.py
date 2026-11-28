@@ -17,7 +17,7 @@ from pymor.tools.table import format_table
 
 TAGS = ('instationary', 'nonlinear', 'parametric', 'pod', 'builtin-discretizer')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(

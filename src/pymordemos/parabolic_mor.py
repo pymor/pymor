@@ -23,7 +23,7 @@ DT = 1. / NT
 
 TAGS = ('instationary', 'linear', 'parametric', 'reduced-basis', 'pod', 'builtin-discretizer', 'fenics')
 
-app = App(help_on_error=True, result_action='return_value')
+app = App(help_on_error=True, help_format='plaintext', result_action='return_value')
 
 @app.default
 def main(

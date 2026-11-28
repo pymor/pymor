@@ -18,7 +18,7 @@ from pymordemos.linear_optimization import create_fom
 TAGS = ('stationary', 'linear', 'parametric', 'reduced-basis', 'error-estimation', 'optimization',
         'builtin-discretizer')
 
-app = App(help_on_error=True)
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(output_number: Literal[0, 1], grid_intervals: int, training_samples: int):
