@@ -149,11 +149,3 @@ html .md-typeset .admonition > :last-child, html .md-typeset details > :last-chi
 .align-left {
     float: left;
 }
-
-li[class*="toctree-l"] ul, li[class^="toctree-l"] ul {
-    display: none;
-}
-
-.active {
-    display: block !important;
-}
