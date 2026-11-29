@@ -10,6 +10,8 @@ from pymor.basic import *
 TAGS = ('instationary', 'linear', 'parametric', 'builtin-discretizer')
 
 app = App(help_on_error=True, help_format='plaintext', help="""
+Solves instationary problems using pyMOR's builtin discretization toolkit.
+
 This demo solves instationary problems using pyMOR's builtin discretization toolkit. The
 command `heat` solves a heat conduction problem and the command `dar` solves a
 diffusion-advection-reaction problem. Both problems are discretized with finite elements

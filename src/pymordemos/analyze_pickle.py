@@ -15,6 +15,8 @@ from pymor.core.pickle import load
 TAGS = ('reduced-basis', 'error-estimation')
 
 app = App(help_on_error=True, help_format='plaintext', help="""
+Analysis of pickled reduced order models.
+
 This demo analyzes a pickled reduced order model by evaluating it for random parameters
 and comparing its error estimates with the actual reduction errors. The required files are
 created by :ref:`cyclopts-pymor-demo-thermalblock` or
