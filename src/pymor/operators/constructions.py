@@ -849,13 +849,15 @@ class VectorArrayOperator(Operator):
 
 
 class VectorOperator(VectorArrayOperator):
-    """Wrap a vector as a vector-like |Operator|.
+    r"""Wrap a vector as a vector-like |Operator|.
 
     Given a vector `v` of dimension `d`, this class represents
-    the operator ::
+    the operator
 
-        op: R^1 ----> R^d
-             x  |---> x⋅v
+    .. math::
+
+        \mathrm{op}\colon \mathbb{R}^1 &\to \mathbb{R}^d, \\
+                                     x &\mapsto x \cdot v.
 
     In particular::
 

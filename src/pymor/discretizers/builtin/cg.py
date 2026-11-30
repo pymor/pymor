@@ -472,11 +472,13 @@ class L2ProductQ1(NumpyMatrixBasedOperator):
 
 
 class DiffusionOperatorP1(NumpyMatrixBasedOperator):
-    """Diffusion |Operator| for linear finite elements.
+    r"""Diffusion |Operator| for linear finite elements.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        (Lu)(x) = c ∇ ⋅ [ d(x) ∇ u(x) ]
+    .. math::
+
+        (Lu)(x) = c \nabla \cdot \left[d(x) \nabla u(x)\right]
 
     The function `d` can be scalar- or matrix-valued.
 
@@ -586,11 +588,13 @@ class DiffusionOperatorP1(NumpyMatrixBasedOperator):
 
 
 class DiffusionOperatorQ1(NumpyMatrixBasedOperator):
-    """Diffusion |Operator| for bilinear finite elements.
+    r"""Diffusion |Operator| for bilinear finite elements.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        (Lu)(x) = c ∇ ⋅ [ d(x) ∇ u(x) ]
+    .. math::
+
+        (Lu)(x) = c \nabla \cdot \left[d(x) \nabla u(x)\right]
 
     The function `d` can be scalar- or matrix-valued.
 
@@ -703,11 +707,13 @@ class DiffusionOperatorQ1(NumpyMatrixBasedOperator):
 
 
 class AdvectionOperatorP1(NumpyMatrixBasedOperator):
-    """Linear advection |Operator| for linear finite elements.
+    r"""Linear advection |Operator| for linear finite elements.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        (Lu)(x) = c ∇ ⋅ [ v(x) u(x) ]
+    .. math::
+
+        (Lu)(x) = c \nabla \cdot \left[v(x) u(x)\right]
 
     The function `v` has to be vector-valued.
 
@@ -813,11 +819,13 @@ class AdvectionOperatorP1(NumpyMatrixBasedOperator):
 
 
 class AdvectionOperatorQ1(NumpyMatrixBasedOperator):
-    """Linear advection |Operator| for bilinear finite elements.
+    r"""Linear advection |Operator| for bilinear finite elements.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        (Lu)(x) = c ∇ ⋅ [ v(x) u(x) ]
+    .. math::
+
+        (Lu)(x) = c \nabla \cdot \left[v(x) u(x)\right]
 
     The function `v` has to be vector-valued.
 
@@ -923,13 +931,15 @@ class AdvectionOperatorQ1(NumpyMatrixBasedOperator):
 
 
 class RobinBoundaryOperator(NumpyMatrixBasedOperator):
-    """Robin boundary |Operator| for linear finite elements.
+    r"""Robin boundary |Operator| for linear finite elements.
 
     The operator represents the contribution of Robin boundary conditions to the
     stiffness matrix, where the boundary condition is supposed to be given in the
-    form ::
+    form
 
-        -[ d(x) ∇u(x) ] ⋅ n(x) = c(x) (u(x) - g(x))
+    .. math::
+
+        -\left[d(x) \nabla u(x)\right] \cdot n(x) = c(x) \left(u(x) - g(x)\right)
 
     `d` and `n` are the diffusion function (see :class:`DiffusionOperatorP1`) and
     the unit outer normal in `x`, while `c` is the (scalar) Robin parameter
