@@ -42,18 +42,19 @@ ci_preflight_image: ## build CI image used in preflight stage
 	$(DOCKER) build -t pymor/ci-preflight -f $(THIS_DIR)/docker/Dockerfile.ci-preflight $(THIS_DIR)
 
 CI_EXTRAS= \
-	--extra dev \
 	--extra ann \
-	--extra slycot \
-	--extra ipyparallel \
-	--extra mpi \
-	--extra gui \
-	--extra jupyter \
-	--extra vtk \
+	--extra dev \
 	--extra gmsh \
+	--extra gui \
+	--extra ipyparallel \
+	--extra jupyter \
+	--extra mpi \
 	--extra ngsolve \
+	--extra pooch \
 	--extra scikit-fem \
-	--extra scikit-learn
+	--extra scikit-learn \
+	--extra slycot \
+	--extra vtk
 
 ci_current_requirements:
 	uv pip compile  \
@@ -109,12 +110,13 @@ ci_fenicsx_requirements:
 		./pyproject.toml
 
 CONDA_EXTRAS = \
-	--extras dev \
 	--extras ci-conda \
-	--extras slycot \
-	--extras ipyparallel \
+	--extras dev \
 	--extras gui \
+	--extras ipyparallel \
 	--extras jupyter \
+	--extras pooch \
+	--extras slycot \
 	--extras vtk
 	# ngsolve, scikit-fem (no recent version) not available as conda-forge packages
 	# pytorch not available for win64
