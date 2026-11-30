@@ -68,11 +68,13 @@ class BaseQuadraticHamiltonianModel(InstationaryModel):
         self.nt = nt
 
     def eval_hamiltonian(self, u, mu=None):
-        """Evaluate a quadratic Hamiltonian function.
+        r"""Evaluate a quadratic Hamiltonian function.
 
-        Evaluation follows the formula::
+        Evaluation follows the formula
 
-            Ham(u, t, μ) = 1/2 * u * H_op(t, μ) * u + u * h(t, μ)
+        .. math::
+
+            \mathrm{Ham}(u, t, \mu) = \frac{1}{2} u^T H_{\mathrm{op}}(t, \mu) u + u^T h(t, \mu)
         """
         if not isinstance(mu, Mu):
             mu = self.parameters.parse(mu)
@@ -86,12 +88,14 @@ class BaseQuadraticHamiltonianModel(InstationaryModel):
 
 
 class QuadraticHamiltonianModel(BaseQuadraticHamiltonianModel):
-    """Generic class for quadratic Hamiltonian systems.
+    r"""Generic class for quadratic Hamiltonian systems.
 
-    This class describes Hamiltonian systems given by the equations::
+    This class describes Hamiltonian systems given by the equations
 
-        ∂_t u(t, μ) = J * H_op(t, μ) * u(t, μ) + J * h(t, μ)
-            u(0, μ) = u_0(μ)
+    .. math::
+
+        \partial_t u(t, \mu) &= J H_{\mathrm{op}}(t, \mu) u(t, \mu) + J h(t, \mu), \\
+                   u(0, \mu) &= u_0(\mu),
 
     for t in [0,T], where H_op is a linear time-dependent |Operator|,
     J is a canonical Poisson matrix, h is a (possibly) time-dependent
@@ -99,12 +103,14 @@ class QuadraticHamiltonianModel(BaseQuadraticHamiltonianModel):
     The right-hand side of the Hamiltonian equation is J times the
     gradient of the Hamiltonian
 
-        Ham(u, t, μ) = 1/2* u * H_op(t, μ) * u + u * h(t, μ).
+    .. math::
+
+        \mathrm{Ham}(u, t, \mu) = \frac{1}{2} u^T H_{\mathrm{op}}(t, \mu) u + u^T h(t, \mu).
 
     The `phase_space` is assumed to be a |BlockVectorSpace|. If required, the arguments `H_op`, `h`
     and the `initial_data` are casted to operate on a |BlockVectorSpace|. With this construction,
-    the solution u(t, μ) is based on a |BlockVectorSpace| which is required for the current
-    implementation of the symplectic basis generation techniques.
+    the solution :math:`u(t, \mu)` is based on a |BlockVectorSpace| which is required for the
+    current implementation of the symplectic basis generation techniques.
 
     Parameters
     ----------

@@ -18,11 +18,13 @@ from pymor.tools.random import get_rng
 
 
 class Function(ParametricObject):
-    """Interface for |Parameter| dependent analytical functions.
+    r"""Interface for |Parameter| dependent analytical functions.
 
-    Every |Function| is a map of the form ::
+    Every |Function| is a map of the form
 
-       f(μ): Ω ⊆ R^d -> R^(shape_range)
+    .. math::
+
+        f(\mu)\colon \Omega \subseteq \mathbb{R}^d \to \mathbb{R}^{\mathtt{shape\_range}}
 
     The returned values are |NumPy arrays| of arbitrary (but fixed)
     shape. Note that NumPy distinguishes between one-dimensional
@@ -31,14 +33,16 @@ class Function(ParametricObject):
     expect scalar-valued functions to have `shape_range == ()`.
 
     While the function might raise an error if it is evaluated
-    for an argument not in the domain Ω, the exact behavior is left
+    for an argument not in the domain :math:`\Omega`, the exact behavior is left
     undefined.
 
-    Functions are vectorized in the sense, that if `x.ndim == k`, then ::
+    Functions are vectorized in the sense, that if `x.ndim == k`, then
 
-       f(x, μ)[i0, i1, ..., i(k-2)] == f(x[i0, i1, ..., i(k-2)], μ).
+    .. math::
 
-    In particular, `f(x, μ).shape == x.shape[:-1] + shape_range`.
+        f(x, \mu)[i_0, i_1, \ldots, i_{k-2}] = f(x[i_0, i_1, \ldots, i_{k-2}], \mu).
+
+    In particular, `f(x, mu).shape == x.shape[:-1] + shape_range`.
     """
 
     dim_domain: int

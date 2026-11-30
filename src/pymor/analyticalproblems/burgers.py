@@ -11,12 +11,14 @@ from pymor.analyticalproblems.instationary import InstationaryProblem
 
 
 def burgers_problem(v=1., circle=True, initial_data_type='sin', parameter_range=(1., 2.)):
-    """One-dimensional Burgers-type problem.
+    r"""One-dimensional Burgers-type problem.
 
-    The problem is to solve ::
+    The problem is to solve
 
-        ∂_t u(x, t, μ)  +  ∂_x (v * u(x, t, μ)^μ) = 0
-                                       u(x, 0, μ) = u_0(x)
+    .. math::
+
+        \partial_t u(x, t, \mu) + \partial_x \left(v \, u(x, t, \mu)^\mu\right) &= 0, \\
+                                                              u(x, 0, \mu) &= u_0(x),
 
     for u with t in [0, 0.3] and x in [0, 2].
 
@@ -30,7 +32,7 @@ def burgers_problem(v=1., circle=True, initial_data_type='sin', parameter_range=
     initial_data_type
         Type of initial data (`'sin'` or `'bump'`).
     parameter_range
-        The interval in which μ is allowed to vary.
+        The interval in which :math:`\mu` is allowed to vary.
     """
     assert initial_data_type in ('sin', 'bump')
 
@@ -68,12 +70,14 @@ def burgers_problem(v=1., circle=True, initial_data_type='sin', parameter_range=
 
 
 def burgers_problem_2d(vx=1., vy=1., torus=True, initial_data_type='sin', parameter_range=(1., 2.)):
-    """Two-dimensional Burgers-type problem.
+    r"""Two-dimensional Burgers-type problem.
 
-    The problem is to solve ::
+    The problem is to solve
 
-        ∂_t u(x, t, μ)  +  ∇ ⋅ (v * u(x, t, μ)^μ) = 0
-                                       u(x, 0, μ) = u_0(x)
+    .. math::
+
+        \partial_t u(x, t, \mu) + \nabla \cdot \left(v \, u(x, t, \mu)^\mu\right) &= 0, \\
+                                                               u(x, 0, \mu) &= u_0(x),
 
     for u with t in [0, 0.3], x in [0, 2] x [0, 1].
 
@@ -89,7 +93,7 @@ def burgers_problem_2d(vx=1., vy=1., torus=True, initial_data_type='sin', parame
     initial_data_type
         Type of initial data (`'sin'` or `'bump'`).
     parameter_range
-        The interval in which μ is allowed to vary.
+        The interval in which :math:`\mu` is allowed to vary.
     """
     assert initial_data_type in ('sin', 'bump')
 

@@ -11,12 +11,16 @@ from pymor.tools.frozendict import FrozenDict
 
 
 class StationaryProblem(ParametricObject):
-    """Linear elliptic problem description.
+    r"""Linear elliptic problem description.
 
-    The problem consists in solving ::
+    The problem consists in solving
 
-        - ∇ ⋅ [d(x, μ) ∇ u(x, μ)] + ∇ ⋅ [f_l(x, μ)u(x, μ)]
-        + ∇ ⋅ f_n(u(x, μ), μ) + c_l(x, μ) u(x, μ) + c_n(u(x, μ), μ) = g(x, μ)
+    .. math::
+
+        &-\nabla \cdot \left[d(x, \mu) \nabla u(x, \mu)\right]
+        + \nabla \cdot \left[f_l(x, \mu) u(x, \mu)\right] \\
+        &+ \nabla \cdot f_n(u(x, \mu), \mu) + c_l(x, \mu) u(x, \mu)
+        + c_n(u(x, \mu), \mu) = g(x, \mu)
 
     for u.
 

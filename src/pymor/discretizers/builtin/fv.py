@@ -71,19 +71,24 @@ class NumericalConvectiveFlux(ParametricObject):
 
 
 class LaxFriedrichsFlux(NumericalConvectiveFlux):
-    """Lax-Friedrichs numerical flux.
+    r"""Lax-Friedrichs numerical flux.
 
     If `f` is the analytical flux, the Lax-Friedrichs flux `F` is given
-    by::
+    by
 
-      F(U_in, U_out, normal, vol) = vol * [normal⋅(f(U_in) + f(U_out))/2 + (U_in - U_out)/(2*λ)]
+    .. math::
+
+        F(U_{\mathrm{in}}, U_{\mathrm{out}}, \mathrm{normal}, \mathrm{vol})
+        = \mathrm{vol} \cdot \left[
+        \mathrm{normal} \cdot \frac{f(U_{\mathrm{in}}) + f(U_{\mathrm{out}})}{2}
+        + \frac{U_{\mathrm{in}} - U_{\mathrm{out}}}{2 \lambda}\right]
 
     Parameters
     ----------
     flux
         |Function| defining the analytical flux `f`.
     lxf_lambda
-        The stabilization parameter `λ`.
+        The stabilization parameter :math:`\lambda`.
     """
 
     def __init__(self, flux, lxf_lambda=1.0):
@@ -134,21 +139,21 @@ class SimplifiedEngquistOsherFlux(NumericalConvectiveFlux):
 
 
 class EngquistOsherFlux(NumericalConvectiveFlux):
-    """Engquist-Osher numerical flux.
+    r"""Engquist-Osher numerical flux.
 
     If `f` is the analytical flux, and `f'` its derivative, the Engquist-Osher flux is
-    given by::
+    given by
 
-      F(U_in, U_out, normal, vol) = vol * [c^+(U_in, normal)  +  c^-(U_out, normal)]
+    .. math::
 
-                                         U_in
-      c^+(U_in, normal)  = f(0)⋅normal +  ∫   max(f'(s)⋅normal, 0) ds
-                                         s=0
-
-                                        U_out
-      c^-(U_out, normal) =                ∫   min(f'(s)⋅normal, 0) ds
-                                         s=0
-
+        F(U_{\mathrm{in}}, U_{\mathrm{out}}, \mathrm{normal}, \mathrm{vol})
+        &= \mathrm{vol} \cdot \left[c^+(U_{\mathrm{in}}, \mathrm{normal})
+        + c^-(U_{\mathrm{out}}, \mathrm{normal})\right], \\
+        c^+(U_{\mathrm{in}}, \mathrm{normal})
+        &= f(0) \cdot \mathrm{normal}
+        + \int_0^{U_{\mathrm{in}}} \max(f'(s) \cdot \mathrm{normal}, 0) \, ds, \\
+        c^-(U_{\mathrm{out}}, \mathrm{normal})
+        &= \int_0^{U_{\mathrm{out}}} \min(f'(s) \cdot \mathrm{normal}, 0) \, ds.
 
     Parameters
     ----------
@@ -192,11 +197,13 @@ class EngquistOsherFlux(NumericalConvectiveFlux):
 
 
 class NonlinearAdvectionOperator(Operator):
-    """Nonlinear finite volume advection |Operator|.
+    r"""Nonlinear finite volume advection |Operator|.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        L(u, mu)(x) = ∇ ⋅ f(u(x), mu)
+    .. math::
+
+        L(u, \mu)(x) = \nabla \cdot f(u(x), \mu)
 
     Parameters
     ----------
@@ -457,11 +464,13 @@ def nonlinear_advection_engquist_osher_operator(grid, boundary_info, flux, flux_
 
 
 class LinearAdvectionLaxFriedrichsOperator(NumpyMatrixBasedOperator):
-    """Linear advection finite Volume |Operator| using Lax-Friedrichs flux.
+    r"""Linear advection finite Volume |Operator| using Lax-Friedrichs flux.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        L(u, mu)(x) = ∇ ⋅ (v(x, mu)⋅u(x))
+    .. math::
+
+        L(u, \mu)(x) = \nabla \cdot \left(v(x, \mu) u(x)\right)
 
     See :class:`LaxFriedrichsFlux` for the definition of the Lax-Friedrichs flux.
 
@@ -474,7 +483,7 @@ class LinearAdvectionLaxFriedrichsOperator(NumpyMatrixBasedOperator):
     velocity_field
         |Function| defining the velocity field `v`.
     lxf_lambda
-        The stabilization parameter `λ`.
+        The stabilization parameter :math:`\lambda`.
     solver
         The |Solver| for the operator.
     name
@@ -563,11 +572,13 @@ class L2Product(NumpyMatrixBasedOperator):
 
 
 class ReactionOperator(NumpyMatrixBasedOperator):
-    """Finite Volume reaction |Operator|.
+    r"""Finite Volume reaction |Operator|.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        L(u, mu)(x) = c(x, mu)⋅u(x)
+    .. math::
+
+        L(u, \mu)(x) = c(x, \mu) u(x)
 
     Parameters
     ----------
@@ -802,11 +813,13 @@ class BoundaryL2Functional(NumpyMatrixBasedOperator):
 
 
 class DiffusionOperator(NumpyMatrixBasedOperator):
-    """Finite Volume Diffusion |Operator|.
+    r"""Finite Volume Diffusion |Operator|.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        (Lu)(x) = c ∇ ⋅ [ d(x) ∇ u(x) ]
+    .. math::
+
+        (Lu)(x) = c \nabla \cdot \left[d(x) \nabla u(x)\right]
 
     Parameters
     ----------

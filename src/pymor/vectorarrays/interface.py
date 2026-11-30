@@ -509,7 +509,7 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
             return self.impl.pairwise_inner(other.impl, self.ind, other.ind)
 
     def lincomb(self, coefficients: np.ndarray) -> Self:
-        """Returns linear combinations of the vectors contained in the array.
+        r"""Returns linear combinations of the vectors contained in the array.
 
         Parameters
         ----------
@@ -520,14 +520,18 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        A |VectorArray| `result` such that:
+        A |VectorArray| `result` such that
 
-            result[i] = ∑ self[j] * coefficients[j,i]
+        .. math::
+
+            \mathtt{result}[i] = \sum_j \mathtt{self}[j] \cdot \mathtt{coefficients}[j, i]
 
         in case `coefficients` is of dimension 2, otherwise
         `len(result) == 1` and
 
-            result[0] = ∑ self[j] * coefficients[j].
+        .. math::
+
+            \mathtt{result}[0] = \sum_j \mathtt{self}[j] \cdot \mathtt{coefficients}[j].
         """
         assert 1 <= coefficients.ndim <= 2
         if coefficients.ndim == 1:

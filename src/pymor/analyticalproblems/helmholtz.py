@@ -12,11 +12,13 @@ from pymor.parameters.functionals import ExpressionParameterFunctional
 
 def helmholtz_problem(domain=RectDomain(), rhs=None, parameter_range=(0., 100.),
                       dirichlet_data=None, neumann_data=None):
-    """Helmholtz equation problem.
+    r"""Helmholtz equation problem.
 
-    This problem is to solve the Helmholtz equation ::
+    This problem is to solve the Helmholtz equation
 
-      - ∆ u(x, k) - k^2 u(x, k) = f(x, k)
+    .. math::
+
+        -\Delta u(x, k) - k^2 u(x, k) = f(x, k)
 
     on a given domain.
 
@@ -25,7 +27,7 @@ def helmholtz_problem(domain=RectDomain(), rhs=None, parameter_range=(0., 100.),
     domain
         A |DomainDescription| of the domain the problem is posed on.
     rhs
-        The |Function| f(x, μ).
+        The |Function| :math:`f(x, \mu)`.
     parameter_range
         A tuple `(k_min, k_max)` describing the interval in which k is allowed to vary.
     dirichlet_data

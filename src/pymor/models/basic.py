@@ -12,11 +12,13 @@ from pymor.vectorarrays.numpy import NumpyVectorSpace
 
 
 class StationaryModel(Model):
-    """Generic class for models of stationary problems.
+    r"""Generic class for models of stationary problems.
 
-    This class describes discrete problems given by the equation::
+    This class describes discrete problems given by the equation
 
-        L(u(μ), μ) = F(μ)
+    .. math::
+
+        L(u(\mu), \mu) = F(\mu)
 
     with a vector-like right-hand side F and a (possibly non-linear) operator L.
 
@@ -137,7 +139,7 @@ class StationaryModel(Model):
         super()._compute(quantities, data, mu=mu)
 
     def deaffinize(self, arg):
-        """Build |Model| with linear solution space.
+        r"""Build |Model| with linear solution space.
 
         For many |Models| the solution manifold is contained in an
         affine subspace of the :attr:`~pymor.models.interface.Model.solution_space`,
@@ -151,14 +153,18 @@ class StationaryModel(Model):
         solution space. This method can be used to obtain such a |Model|.
 
         Given a vector `u_0` from the affine solution space, the returned
-        :class:`StationaryModel` is equivalent to solving::
+        :class:`StationaryModel` is equivalent to solving
 
-            L(u(μ) + u_0, μ) = F(μ)
+        .. math::
+
+            L(u(\mu) + u_0, \mu) = F(\mu)
 
         When :attr:`!operator` is linear, the affine shift is
-        moved to the right-hand side to obtain::
+        moved to the right-hand side to obtain
 
-            L(u(μ), μ) = F(μ) - L(u_0, μ)
+        .. math::
+
+            L(u(\mu), \mu) = F(\mu) - L(u_0, \mu)
 
         Solutions of the original |Model| can be obtained by adding `u_0` to the
         solutions of the deaffinized |Model|.
@@ -209,12 +215,14 @@ class StationaryModel(Model):
 
 
 class InstationaryModel(Model):
-    """Generic class for models of instationary problems.
+    r"""Generic class for models of instationary problems.
 
-    This class describes instationary problems given by the equations::
+    This class describes instationary problems given by the equations
 
-        M * ∂_t u(t, μ) + L(u(μ), t, μ) = F(t, μ)
-                                u(0, μ) = u_0(μ)
+    .. math::
+
+        M \partial_t u(t, \mu) + L(u(\mu), t, \mu) &= F(t, \mu), \\
+                                         u(0, \mu) &= u_0(\mu),
 
     for t in [0,T], where L is a (possibly non-linear) time-dependent
     |Operator|, F is a time-dependent vector-like |Operator|, and u_0 the

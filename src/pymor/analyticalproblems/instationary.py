@@ -9,12 +9,14 @@ from pymor.tools.frozendict import FrozenDict
 
 
 class InstationaryProblem(ParametricObject):
-    """Instationary problem description.
+    r"""Instationary problem description.
 
-    This class describes an instationary problem of the form ::
+    This class describes an instationary problem of the form
 
-    |    ∂_t u(x, t, μ) + A(u(x, t, μ), t, μ) = f(x, t, μ),
-    |                              u(x, 0, μ) = u_0(x, μ)
+    .. math::
+
+        \partial_t u(x, t, \mu) + A(u(x, t, \mu), t, \mu) &= f(x, t, \mu), \\
+                                              u(x, 0, \mu) &= u_0(x, \mu),
 
     where A, f are given by the problem's `stationary_part` and
     t is allowed to vary in the interval [0, T].

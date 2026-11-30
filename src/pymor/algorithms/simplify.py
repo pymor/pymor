@@ -23,7 +23,7 @@ from pymor.vectorarrays.numpy import NumpyVectorSpace
 
 
 def expand(obj):
-    """Expand concatenations of |LincombOperators|.
+    r"""Expand concatenations of |LincombOperators|.
 
     To any given |Operator| or |Model|, the following
     transformations are applied recursively:
@@ -44,9 +44,11 @@ def expand(obj):
       single |ConcatenationOperator|.
 
     - :class:`Adjoints <pymor.operators.constructions.AdjointOperator>` of |LincombOperators|
-      are distributed over the linear combination ::
+      are distributed over the linear combination
 
-          (∑ c_i A_i)^* = ∑ conj(c_i) A_i^*.
+      .. math::
+
+          \left(\sum_i c_i A_i\right)^* = \sum_i \overline{c_i} A_i^*.
 
     - |ConcatenationOperators| inside |AdjointOperators| are reversed ::
 

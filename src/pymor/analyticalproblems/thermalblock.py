@@ -13,33 +13,35 @@ from pymor.parameters.functionals import ProjectionParameterFunctional
 
 
 def thermal_block_problem(num_blocks=(3, 3), parameter_range=(0.1, 1)):
-    """Analytical description of a 2D 'thermal block' diffusion problem.
+    r"""Analytical description of a 2D 'thermal block' diffusion problem.
 
-    The problem is to solve the elliptic equation ::
+    The problem is to solve the elliptic equation
 
-      - ∇ ⋅ [ d(x, μ) ∇ u(x, μ) ] = 1
+    .. math::
+
+        -\nabla \cdot \left[d(x, \mu) \nabla u(x, \mu)\right] = 1
 
     on the domain [0,1]^2 with Dirichlet zero boundary values. The domain is
-    partitioned into nx x ny blocks and the diffusion function d(x, μ) is
-    constant on each such block i with value μ_i. ::
+    partitioned into nx x ny blocks and the diffusion function :math:`d(x, \mu)` is
+    constant on each such block i with value :math:`\mu_i`.
 
-           ----------------------------
-           |        |        |        |
-           |  μ_4   |  μ_5   |  μ_6   |
-           |        |        |        |
-           |---------------------------
-           |        |        |        |
-           |  μ_1   |  μ_2   |  μ_3   |
-           |        |        |        |
-           ----------------------------
+    .. math::
+
+        \begin{array}{|c|c|c|}
+            \hline
+            \mu_4 & \mu_5 & \mu_6 \\
+            \hline
+            \mu_1 & \mu_2 & \mu_3 \\
+            \hline
+        \end{array}
 
     Parameters
     ----------
     num_blocks
         The tuple `(nx, ny)`
     parameter_range
-        A tuple `(μ_min, μ_max)`. Each |Parameter| component μ_i is allowed
-        to lie in the interval [μ_min, μ_max].
+        A tuple :math:`(\mu_{\min}, \mu_{\max})`. Each |Parameter| component :math:`\mu_i`
+        is allowed to lie in the interval :math:`[\mu_{\min}, \mu_{\max}]`.
     """
 
     def parameter_functional_factory(ix, iy):

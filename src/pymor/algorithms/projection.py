@@ -28,9 +28,9 @@ from pymor.vectorarrays.numpy import NumpyVectorSpace
 
 
 def project(op, range_basis, source_basis, product=None):
-    """Petrov-Galerkin projection of a given |Operator|.
+    r"""Petrov-Galerkin projection of a given |Operator|.
 
-    Given an inner product `( ⋅, ⋅)`, source vectors `b_1, ..., b_N`
+    Given an inner product :math:`(\cdot, \cdot)`, source vectors `b_1, ..., b_N`
     and range vectors `c_1, ..., c_M`, the projection `op_proj` of `op`
     is defined by ::
 
@@ -44,7 +44,7 @@ def project(op, range_basis, source_basis, product=None):
     orthogonal projection onto `span(c_i)`.
 
     From another point of view, if `op` is viewed as a bilinear form
-    (see :meth:`~pymor.operators.interface.Operator.apply2`) and `( ⋅, ⋅ )` is
+    (see :meth:`~pymor.operators.interface.Operator.apply2`) and :math:`(\cdot, \cdot)` is
     the Euclidean inner product, then `op_proj` represents the matrix of the
     bilinear form restricted to `span(b_i) / span(c_i)` (w.r.t. the `b_i/c_i`
     bases).
