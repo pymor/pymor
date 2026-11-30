@@ -347,6 +347,7 @@ def _static_html(plots, frames, title, legend, columns, height):
                          "} catch (e) {}")
 
     def cell(plot, label):
+        plot.snapshot_type = 'online'  # load k3d from a CDN instead of inlining it
         doc = html.escape(plot.get_snapshot(additional_js_code=time_listener), quote=True)
         frame = (f'<iframe srcdoc="{doc}" loading="lazy" '
                  f'style="width: 100%; height: {height}px; border: none;"></iframe>')
