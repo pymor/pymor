@@ -8,10 +8,12 @@ config.require('IPYWIDGETS')
 config.require('K3D')
 config.require('MATPLOTLIB')
 
+from contextlib import contextmanager, nullcontext
+
 import k3d
 import matplotlib as mpl
 import numpy as np
-from ipywidgets import GridspecLayout, Label, Layout, VBox, jslink
+from ipywidgets import GridspecLayout, Label, Layout, VBox, Widget, jslink
 from k3d.plot import Plot as K3DPlot
 from matplotlib.colors import Colormap
 
@@ -259,19 +261,20 @@ def visualize_k3d(grid, U, bounding_box=None, codim=2, title=None, legend=None,
     else:
         scale_factors = [0] * len(U)
 
-    plots = [VectorArrayPlot(grid, u,
-                             codim=codim,
-                             grid_auto_fit=False,
-                             camera_auto_fit=False,
-                             color_range=[vmin[0], vmax[0]],  # rescale_colorbars not supported yet
-                             color_map=color_map,
-                             colormap_scientific=True,
-                             warp=sf,
-                             show_mesh=show_mesh,
-                             bounding_box=bounding_box,
-                             height=height,
-                             background_color=background_color)
-             for u, vmin, vmax, sf in zip(U, vmins, vmaxs, scale_factors, strict=True)]
+    with nullcontext() if return_widget else _without_comms():
+        plots = [VectorArrayPlot(grid, u,
+                                 codim=codim,
+                                 grid_auto_fit=False,
+                                 camera_auto_fit=False,
+                                 color_range=[vmin[0], vmax[0]],  # rescale_colorbars not supported yet
+                                 color_map=color_map,
+                                 colormap_scientific=True,
+                                 warp=sf,
+                                 show_mesh=show_mesh,
+                                 bounding_box=bounding_box,
+                                 height=height,
+                                 background_color=background_color)
+                 for u, vmin, vmax, sf in zip(U, vmins, vmaxs, scale_factors, strict=True)]
 
     if not return_widget:
         return _static_html(plots, U[0].shape[1], title, legend, columns, height)
@@ -414,3 +417,19 @@ def _static_animation_controls(frames):
             '<label>delay: <input class="pymor-k3d-delay" type="range" min="10" max="1000" value="100" '
             'style="width: 8em; vertical-align: middle;"></label>'
             '</div>')
+
+
+@contextmanager
+def _without_comms():
+    """Create widgets without opening comms to the frontend.
+
+    Widgets created in this context exist only on the Python side. This is used for the static
+    snapshots, which contain all data themselves, so that the widget state is not sent to the
+    frontend and does not end up in saved notebooks.
+    """
+    open_ = Widget.open
+    Widget.open = lambda self: None
+    try:
+        yield
+    finally:
+        Widget.open = open_
