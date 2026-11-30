@@ -1,6 +1,9 @@
 # This file is part of the pyMOR project (https://www.pymor.org).
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
+
+"""Bindings for the NGSolve PDE solver."""
+
 from pathlib import Path
 
 from pymor.core.config import config

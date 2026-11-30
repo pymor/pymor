@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Loewner matrices and data handling for Loewner interpolation."""
+
 from itertools import product
 
 import numpy as np

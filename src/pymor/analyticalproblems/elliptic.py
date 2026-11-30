@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Stationary (elliptic) problem descriptions."""
+
 import numpy as np
 
 from pymor.parameters.base import ParameterSpace, ParametricObject

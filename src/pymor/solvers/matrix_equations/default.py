@@ -2,6 +2,11 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Default matrix equation solvers.
+
+These solvers dispatch to other solvers, which are chosen according to data in the respective
+matrix equation and the available backends.
+"""
 
 from pymor.core.base import ImmutableObject
 from pymor.core.config import config

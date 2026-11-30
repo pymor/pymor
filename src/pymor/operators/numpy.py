@@ -2,9 +2,9 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""|Operators| based on |NumPy| arrays.
+"""|Operators| operating on |NumPy| arrays.
 
-This module provides the following |NumPy|-based |Operators|:
+The following |NumPy|-based |Operators| are provided:
 
 - |NumpyMatrixOperator| wraps a 2D |NumPy array| as an |Operator|.
 - |NumpyMatrixBasedOperator| should be used as base class for all |Operators|

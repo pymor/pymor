@@ -2,10 +2,10 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""Visualization of grid data using OpenGL.
+"""Visualization of |Grid| data using OpenGL.
 
-This module provides a widget for displaying patch plots of
-scalar data assigned to 2D-grids using OpenGL. This widget is not
+Provides a widget for displaying patch plots of
+scalar data assigned to 2D-grids using OpenGL. The widget is not
 intended to be used directly. Instead, use
 :meth:`~pymor.discretizers.builtin.gui.qt.visualize_patch` or
 :class:`~pymor.discretizers.builtin.gui.visualizers.PatchVisualizer`.

@@ -1,3 +1,5 @@
+"""Dynamic Mode Decomposition."""
+
 import numpy as np
 import scipy.linalg as spla
 

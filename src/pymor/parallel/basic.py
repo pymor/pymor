@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module contains a base class for implementing WorkerPool."""
+"""Base class for implementing |WorkerPools|."""
 
 import weakref
 

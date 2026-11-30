@@ -2,11 +2,11 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module contains a basic symbolic expression library.
+"""Basic symbolic expression library.
 
 The library is used by |ExpressionFunction| and |ExpressionParameterFunctional|
 by calling :func:`parse_expression`, which parses `str` expressions by replacing
-the names in the string with objects from this module. The result is an
+the names in the string with objects from this library. The result is an
 :class:`Expression` object, which can be converted to a |NumPy|-vectorized function
 using :meth:`Expression.to_numpy`. In the future, more conversion routines will
 be added to make the same :class:`Expression` usable for :mod:`pymor.discretizers`

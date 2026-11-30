@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Bindings for the FEniCS (legacy DOLFIN) PDE solver."""
+
 from pymor.core.config import config
 
 config.require('FENICS')

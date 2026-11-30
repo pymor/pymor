@@ -2,9 +2,9 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""Visualization of grid data using Qt.
+"""Visualization of |Grid| data in a Qt window.
 
-This module provides a few methods and classes for visualizing data
+Provides a few methods and classes for visualizing data
 associated to grids. We use the `Qt <https://www.qt-project.org>`_ widget
 toolkit for the GUI.
 """

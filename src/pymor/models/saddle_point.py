@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Saddle-point |Models|."""
+
 from pymor.models.basic import StationaryModel
 from pymor.operators.block import BlockColumnOperator, BlockDiagonalOperator, BlockOperator
 from pymor.operators.constructions import AdjointOperator, IdentityOperator, VectorOperator

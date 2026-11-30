@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Structured |Grid| with triangular elements."""
+
 import numpy as np
 
 from pymor.core.cache import cached

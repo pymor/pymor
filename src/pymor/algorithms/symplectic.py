@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Symplectic bases and proper symplectic decomposition (PSD)."""
+
 import numpy as np
 from scipy.linalg import schur
 

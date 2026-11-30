@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Visualization of |Grid| data in Jupyter notebooks using K3D."""
+
 from pymor.core.config import config
 
 config.require('IPYWIDGETS')

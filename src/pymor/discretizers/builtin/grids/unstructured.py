@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Unstructured |Grid| with triangular elements."""
+
 import numpy as np
 
 from pymor.discretizers.builtin.grids.interfaces import Grid

@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""MPI distributed |Models|."""
+
 from collections import namedtuple
 
 from pymor.core.base import ImmutableObject

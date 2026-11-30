@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module imports some commonly used methods and classes.
+"""Import commonly used methods and classes.
 
 You can use ``from pymor.basic import *`` in interactive session
 to have the most important parts of pyMOR directly available.

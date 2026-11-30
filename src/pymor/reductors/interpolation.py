@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Bitangential Hermite interpolation reductors."""
+
 from abc import abstractmethod
 
 import numpy as np

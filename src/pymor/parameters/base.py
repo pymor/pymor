@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module contains the implementation of pyMOR's parameter handling facilities.
+"""Parameter handling facilities.
 
 Use the |ParametricObject| base class to define immutable (mathematical) objects that
 depend on some |Parameters|. Each |Parameter| in pyMOR has a name and a fixed dimension

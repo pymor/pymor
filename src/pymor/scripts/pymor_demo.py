@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Run pyMOR demos."""
+
 import sys
 from importlib import import_module
 from pkgutil import iter_modules

@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module contains algorithms for the empirical interpolation of |Operators|.
+"""Empirical interpolation of |Operators| and |Functions|.
 
 The main work for generating the necessary interpolation data is handled by
 the :func:`ei_greedy` method. The objects returned by this method can be used

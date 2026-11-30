@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Interface for |Solvers|."""
+
 from pymor.core.base import ImmutableObject
 from pymor.core.exceptions import LinAlgError
 

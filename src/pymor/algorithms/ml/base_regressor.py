@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Base class for scikit-learn-style regressors."""
+
 import numpy as np
 
 from pymor.algorithms.ml.base_estimator import BaseEstimator

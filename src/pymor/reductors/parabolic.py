@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Reduced basis reductor for parabolic problems."""
+
 import numpy as np
 
 from pymor.algorithms.image import estimate_image

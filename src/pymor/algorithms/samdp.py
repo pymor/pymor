@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Subspace accelerated MIMO dominant pole algorithm (SAMDP)."""
+
 import numpy as np
 import scipy.linalg as spla
 

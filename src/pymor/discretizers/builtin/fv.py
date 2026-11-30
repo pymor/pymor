@@ -2,7 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module provides some operators for finite volume discretizations."""
+"""Finite volume discretizations."""
+
 from functools import partial
 
 import numpy as np

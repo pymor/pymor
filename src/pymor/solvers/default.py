@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Default |Solver| used when |Operator| has no |Solver|."""
+
 from pymor.core.defaults import defaults
 from pymor.core.exceptions import InversionError
 from pymor.solvers.interface import Solver

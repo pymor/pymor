@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module provides base classes from which most classes in pyMOR inherit.
+"""Base classes from which most classes in pyMOR inherit.
 
 The purpose of these classes is to provide some common functionality for
 all objects in pyMOR. The most notable features provided by :class:`BasicObject`

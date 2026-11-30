@@ -27,6 +27,8 @@ interfaces = """
 .. |Operator| replace:: :class:`Operator <pymor.operators.interface.Operator>`
 .. |ReferenceElements| replace:: :class:`ReferenceElements <pymor.discretizers.builtin.grids.interfaces.ReferenceElement>`
 .. |ReferenceElement| replace:: :class:`ReferenceElement <pymor.discretizers.builtin.grids.interfaces.ReferenceElement>`
+.. |Regressor| replace:: :class:`regressor <pymor.algorithms.ml.base_regressor.BaseRegressor>`
+.. |Regressors| replace:: :class:`regressors <pymor.algorithms.ml.base_regressor.BaseRegressor>`
 .. |RemoteObject| replace:: :class:`RemoteObject <pymor.parallel.interface.RemoteObject>`
 .. |RemoteObjects| replace:: :class:`RemoteObjects <pymor.parallel.interface.RemoteObject>`
 .. |VectorArrays| replace:: :class:`VectorArrays <pymor.vectorarrays.interface.VectorArray>`

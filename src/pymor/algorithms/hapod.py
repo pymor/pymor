@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Hierarchical Approximate Proper Orthogonal Decomposition (HAPOD)."""
+
 import asyncio
 from collections import defaultdict
 from math import ceil

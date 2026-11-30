@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Stabilizing feedback computation via algebraic Bernoulli equations."""
+
 from pymor.operators.constructions import IdentityOperator
 from pymor.solvers.matrix_equations.equations import BernoulliEquation
 

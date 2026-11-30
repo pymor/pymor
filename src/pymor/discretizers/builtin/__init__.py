@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Builtin discretization toolkit."""
+
 from pymor.discretizers.builtin.cg import discretize_instationary_cg, discretize_stationary_cg
 from pymor.discretizers.builtin.fv import discretize_instationary_fv, discretize_stationary_fv
 from pymor.discretizers.builtin.grids.gmsh import load_gmsh
