@@ -21,12 +21,25 @@ UNDOCUMENTED_PUBLIC_MEMBERS = [
     'pymor.auto_load_jupyter_extension',  # internal, called on import
 ]
 
+def _is_rule(obj):
+    from pymor.algorithms.rules import rule
+    return isinstance(obj, list) and bool(obj) and all(isinstance(r, rule) for r in obj)
+
+
+def rule_table_attrgetter(obj, name, *defargs):
+    """Make autodoc document the rules of a RuleTable as methods (their actions)."""
+    from pymor.algorithms.rules import rule
+    value = safe_getattr(obj, name, *defargs)
+    return value.action if isinstance(value, rule) else value
+
 
 def skip(app, what, name, obj, skip, options):
     fullname = f"{getattr(obj, '__module__', None)}.{getattr(obj, '__qualname__', None)}"
     if fullname in DOCUMENTED_PRIVATE_MEMBERS:
         return False
     if fullname in UNDOCUMENTED_PUBLIC_MEMBERS:
+        return True
+    if _is_rule(obj):
         return True
     return None
 
@@ -38,12 +51,12 @@ def _own_members(cls):
         fullname = f'{cls.__module__}.{cls.__qualname__}.{name}'
         if name.startswith('_') and fullname not in DOCUMENTED_PRIVATE_MEMBERS:
             continue
-        if fullname in UNDOCUMENTED_PUBLIC_MEMBERS:
+        if fullname in UNDOCUMENTED_PUBLIC_MEMBERS or _is_rule(value):
             continue
         if isinstance(value, type) and value.__qualname__ == f'{cls.__qualname__}.{name}':  # nested classes
             continue
         # functools.cached_property is a routine according to inspect, but documented as property
-        if inspect.isroutine(safe_getattr(cls, name, None)) and not isproperty(value):
+        if inspect.isroutine(rule_table_attrgetter(cls, name, None)) and not isproperty(value):
             methods.add(name)
         else:
             attributes.add(name)
@@ -196,6 +209,8 @@ class RemoveParameterReferences(SphinxPostTransform):
 
 
 def setup(app):
+    from pymor.algorithms.rules import RuleTableMeta
+    app.add_autodoc_attrgetter(RuleTableMeta, rule_table_attrgetter)
     app.connect('autodoc-skip-member', skip)
     # run after napoleon has converted the docstring
     app.connect('autodoc-process-docstring', add_member_overview, priority=600)

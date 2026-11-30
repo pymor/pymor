@@ -38,6 +38,7 @@ class rule:
             self.action = action
             self.next_rule = None
             self.num_rules = 1
+        self.__doc__ = self.action.__doc__
         return self
 
     @abstractmethod
