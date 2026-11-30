@@ -343,7 +343,7 @@ def _static_html(plots, frames, title, legend, columns, height):
                          "    K3DInstance.setTime(e.data.k3dTime);"
                          "  }"
                          "});"
-                         "try {"  # when loading plots lazily, sliders might change before plots are available
+                         "try {"  # plots load asynchronously, sliders might change before plots are available
                          "  var container = window.frameElement && window.frameElement.closest('.pymor-k3d');"
                          "  var slider = container && container.querySelector('.pymor-k3d-frame');"
                          "  if (slider) K3DInstance.setTime(Number(slider.value));"
@@ -352,7 +352,7 @@ def _static_html(plots, frames, title, legend, columns, height):
     def cell(plot, label):
         plot.snapshot_type = 'online'  # load k3d from a CDN instead of inlining it
         doc = html.escape(plot.get_snapshot(additional_js_code=time_listener), quote=True)
-        frame = (f'<iframe srcdoc="{doc}" loading="lazy" '
+        frame = (f'<iframe srcdoc="{doc}" '
                  f'style="width: 100%; height: {height}px; border: none;"></iframe>')
         cap = f'<div style="text-align: center;">{html.escape(label)}</div>' if label else ''
         return f'<div>{cap}{frame}</div>'
