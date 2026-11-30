@@ -98,6 +98,7 @@ common = """
 .. |ConcatenationOperators| replace:: :class:`ConcatenationOperators <pymor.operators.constructions.ConcatenationOperator>`
 .. |AdjointOperator| replace:: :class:`~pymor.operators.constructions.AdjointOperator`
 .. |AdjointOperators| replace:: :class:`AdjointOperators <pymor.operators.constructions.AdjointOperator>`
+.. |IdentityOperator| replace:: :class:`~pymor.operators.constructions.IdentityOperator`
 .. |ZeroOperator| replace:: :class:`~pymor.operators.constructions.ZeroOperator`
 .. |BlockOperator| replace:: :class:`~pymor.operators.block.BlockOperator`
 .. |BlockOperators| replace:: :class:`BlockOperators <pymor.operators.block.BlockOperator>`
