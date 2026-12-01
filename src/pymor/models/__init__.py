@@ -2,4 +2,4 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""Models (full-order and reduced-order)."""
+"""|Models| (full-order and reduced-order)."""
