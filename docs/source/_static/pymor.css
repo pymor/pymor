@@ -131,3 +131,7 @@ html .md-typeset .admonition > :last-child, html .md-typeset details > :last-chi
 .align-left {
     float: left;
 }
+
+.longtable tr td {
+    width: auto !important;
+}
