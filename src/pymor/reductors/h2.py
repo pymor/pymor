@@ -709,39 +709,30 @@ class GapIRKAReductor(GenericIRKAReductor):
                              tol, maxit, num_prev, conv_crit, False)
 
     def _unstable_rom_to_sigma_b_c(self, rom):
-        poles, b, c, _ = self._unstable_lti_to_poles_b_c(rom)
-        return -poles, b, c
+        pr = self._gap_rom(rom).to_pole_residue()
+        # the first rom.dim_output inputs of the gap ROM correspond to -F
+        return -pr.poles, pr.b[:, rom.dim_output:], pr.c
 
-    def _unstable_lti_to_poles_b_c(self, rom):
+    def _gap_rom(self, rom):
+        r"""Return the stabilized |LTIModel| used by gap-IRKA.
+
+        Its transfer function is :math:`C (s E - A + F C)^{-1} [-F, B]`,
+        where :math:`F` is the observer gain of the normalized left coprime
+        factorization of `rom`.
+        """
         A = to_matrix(rom.A, format='dense')
         B = to_matrix(rom.B, format='dense')
         C = to_matrix(rom.C, format='dense')
+        E = None if isinstance(rom.E, IdentityOperator) else to_matrix(rom.E, format='dense')
 
-        if isinstance(rom.E, IdentityOperator):
-            P = RiccatiEquation(rom.A, None, rom.B.as_range_array(),
-                                rom.C.as_source_array()).solve(solver=self.riccati_solver)
-
-            F = P @ C.T
-            AF = A - F @ C
-            poles, X = spla.eig(AF)
-            EX = X
-        else:
-            P = RiccatiEquation(rom.A, rom.E, rom.B.as_range_array(),
-                                rom.C.as_source_array()).solve(solver=self.riccati_solver)
-            E = to_matrix(rom.E, format='dense')
-            F = E @ P @ C.T
-            AF = A - F @ C
-            poles, X = spla.eig(AF, E)
-            EX = E @ X
-        b = spla.solve(EX, B)
-        c = (C @ X).T
-        mFB = np.concatenate((-F, B), axis=1)
-        gap_rom = LTIModel.from_matrices(AF, mFB, C, E=None if isinstance(rom.E, IdentityOperator) else E)
-        return poles, b, c, gap_rom
+        P = RiccatiEquation(rom.A, None if E is None else rom.E, rom.B.as_range_array(),
+                            rom.C.as_source_array()).solve(solver=self.riccati_solver)
+        F = P @ C.T if E is None else E @ P @ C.T
+        return LTIModel.from_matrices(A - F @ C, np.hstack((-F, B)), C, E=E)
 
     def _conv_quantity(self, conv_crit, sigma, rom):
         if conv_crit == 'htwogap':
-            return self._unstable_lti_to_poles_b_c(rom)[3]
+            return self._gap_rom(rom)
         return super()._conv_quantity(conv_crit, sigma, rom)
 
     def _conv_distance(self, conv_crit, rom):
