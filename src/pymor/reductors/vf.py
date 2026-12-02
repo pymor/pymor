@@ -11,6 +11,7 @@ from scipy.optimize import brentq, linear_sum_assignment
 from pymor.algorithms.loewner import complete_conjugate_pairs, sample_transfer_function
 from pymor.core.base import BasicObject
 from pymor.models.iosys import LTIModel
+from pymor.models.pole_residue import PoleResidueTransferFunction
 
 
 class VectorFittingReductor(BasicObject):
@@ -735,24 +736,13 @@ def _residue_factors(poles, residues, real, rank=None):
 def _pole_residue_to_lti(poles, c, b, D, real):
     """Realization of the pole-residue form with residues `c[j] @ b[j].T`.
 
-    Zero columns of the residue factors are removed. In the real case, a complex conjugate pair
-    is realized using a real 2-by-2 block (see [GS99], Appendix B).
+    Each residue is split into rank-one terms given by the nonzero columns of its factors, which
+    form a `PoleResidueTransferFunction` with repeated poles. In the real case, it is realized
+    using `PoleResidueTransferFunction.to_lti`, where a complex conjugate pair is realized using
+    a real 2-by-2 block (see [GS99], Appendix B). Otherwise, the realization is diagonal.
     """
-    A, B, C = [], [], []
-    for pole, c_j, b_j in zip(poles, c, b, strict=True):
-        nonzero = np.any(c_j != 0, axis=0) | np.any(b_j != 0, axis=0)
-        c_j, b_j = c_j[:, nonzero], b_j[:, nonzero]
-        I = np.eye(c_j.shape[1])
-        if not real:
-            A.append(pole * I)
-            B.append(b_j.T)
-            C.append(c_j)
-        elif pole.imag == 0:
-            A.append(pole.real * I)
-            B.append(b_j.T.real)
-            C.append(c_j.real)
-        elif pole.imag > 0:
-            A.append(np.block([[pole.real * I, pole.imag * I], [-pole.imag * I, pole.real * I]]))
-            B.append(np.vstack((2 * b_j.T.real, -2 * b_j.T.imag)))
-            C.append(np.hstack((c_j.real, c_j.imag)))
-    return LTIModel.from_matrices(spla.block_diag(*A), np.vstack(B), np.hstack(C), D)
+    j, l = np.nonzero(np.any(c != 0, axis=1) | np.any(b != 0, axis=1))
+    tf = PoleResidueTransferFunction(poles[j], b[j, :, l], c[j, :, l], D)
+    if real:
+        return tf.to_lti()
+    return LTIModel.from_matrices(np.diag(tf.poles), tf.b, tf.c.T, tf.D)
