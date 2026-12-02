@@ -81,7 +81,26 @@ def main(
     n: int = 50,
     m: int = 10
 ):
-    """Parametric 1D heat equation example.
+    r"""Data-driven MOR for a parametric 1D heat equation using p-AAA.
+
+    This demo constructs a parametric reduced-order model only from samples of the transfer
+    function :math:`H(s, \mu)` of a parametric full-order model, using the parametric AAA algorithm
+    (p-AAA, :class:`~pymor.reductors.aaa.PAAAReductor`). The full-order model is the parametric 1D
+    heat equation from :ref:`cyclopts-pymor-demo-parametric_heat`, given
+    by :func:`~pymor.models.examples.heat_equation_1d_example` and converted into
+    an :class:`~pymor.models.iosys.LTIModel`, where the parameter :math:`\mu` is the diffusivity in
+    the right half of the domain. The transfer function is sampled
+    at :math:`H(\mathrm{i} \omega_k, \mu_l)` for :math:`n` logarithmically spaced
+    frequencies :math:`\omega_k \in [10^{-1}, 10^4]` and :math:`m` equidistant parameter
+    values :math:`\mu_l \in [10, 100]`. The result is a
+    rational :class:`~pymor.models.transfer_function.TransferFunction` in barycentric form.
+
+    The plots show the magnitudes of the transfer functions of the full-order model, the
+    reduced-order model, and the error system for the median sampled parameter value, as well as the
+    magnitude of the error system over frequency and parameter, including frequencies and parameter
+    values outside of the sampled ranges. The sampling points are marked in red.
+
+    For non-parametric data-driven methods, see :ref:`cyclopts-pymor-demo-dd_heat`.
 
     Parameters
     ----------

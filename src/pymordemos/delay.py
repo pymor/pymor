@@ -19,9 +19,36 @@ def main(
     a: float = -0.1,
     r: int = 8,
 ):
-    """Delay demo.
+    r"""MOR for a system with input delay using only its transfer function.
 
-    Full-order model as a transfer function `exp(-tau*s) / (s - a)`.
+    This demo reduces the single-input single-output system with input delay
+
+    .. math::
+        \begin{aligned}
+            \dot{x}(t) &= a x(t) + u(t - \tau), \\
+            y(t) &= x(t),
+        \end{aligned}
+
+    with transfer function
+
+    .. math::
+        H(s) = \frac{e^{-\tau s}}{s - a},
+
+    given by :func:`~pymor.models.examples.transfer_function_delay_example`. For :math:`\tau > 0`,
+    this system has no finite-dimensional realization. Therefore, the full-order model is given as
+    a :class:`~pymor.models.transfer_function.TransferFunction`, and a
+    reduced-order :class:`~pymor.models.iosys.LTIModel` of order :math:`r` is computed with the
+    realization-independent iterative rational Krylov algorithm
+    (TF-IRKA, :class:`~pymor.reductors.h2.TFIRKAReductor`), which only requires evaluations of the
+    transfer function and its derivative.
+
+    The :math:`\mathcal{H}_2`-norm of the full-order model and the
+    relative :math:`\mathcal{H}_2`-error of the reduced-order model are printed. The plots show the
+    Bode plot of the full-order model, the Bode plots of the full-order and reduced-order models,
+    the poles of the reduced-order model, and the magnitude plot of the error system.
+
+    See :doc:`/tutorial_interpolation` for background on interpolatory model order reduction. For a
+    parametric system with input delay, see :ref:`cyclopts-pymor-demo-parametric_delay`.
 
     Parameters
     ----------
