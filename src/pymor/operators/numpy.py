@@ -295,7 +295,7 @@ class NumpyMatrixOperator(NumpyMatrixBasedOperator):
             else:
                 matrix += (np.eye(matrix.shape[0]) * identity_shift)
 
-        return NumpyMatrixOperator(matrix)
+        return NumpyMatrixOperator(matrix, name=name)
 
     def _format_repr(self, max_width, verbosity):
         if self.sparse:
