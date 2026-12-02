@@ -430,7 +430,7 @@ def h2_quadrature_rule(num_nodes, scale=1.):
 
     obtained using the transformation :math:`\omega = L \cot(t)` (see :cite:`DGB15a`,
     Section 3.4). The terms at :math:`t = 0` and :math:`t = \pi` are omitted.
-    Using these nodes and weights in |VectorFittingReductor| gives a discretized
+    Using these nodes and weights in :class:`VectorFittingReductor` gives a discretized
     :math:`\mathcal{H}_2` approximation problem.
 
     Parameters
