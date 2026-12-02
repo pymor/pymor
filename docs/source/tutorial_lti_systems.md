@@ -25,10 +25,10 @@ we discuss finite-dimensional, continuous-time, linear time-invariant (LTI)
 systems of the form
 
 ```{math}
-\begin{align}
+\begin{aligned}
     E \dot{x}(t) & = A x(t) + B u(t), \\
     y(t) & = C x(t) + D u(t).
-\end{align}
+\end{aligned}
 ```
 
 where
@@ -58,10 +58,10 @@ Discrete-time LTI systems can be constructed by passing positive values for the
 ## Building a model
 
 We consider the following one-dimensional heat equation over {math}`(0, 1)` with
-two inputs {math}`u_1, u_2` and three outputs {math}`y_1, y_2, y_2`:
+two inputs {math}`u_1, u_2` and three outputs {math}`y_1, y_2, y_3`:
 
 ```{math}
-\begin{align}
+\begin{aligned}
     \partial_t T(\xi, t) & = \partial_{\xi \xi} T(\xi, t) + u_1(t),
     & 0 < \xi < 1,\ t > 0, \\
     -\partial_\xi T(0, t) & = -T(0, t) + u_2(t),
@@ -70,7 +70,7 @@ two inputs {math}`u_1, u_2` and three outputs {math}`y_1, y_2, y_2`:
     & t > 0, \\
     y_k(t) & = 3 \int_{\frac{k - 1}{3}}^{\frac{k}{3}} T(\xi, t) \, \mathrm{d}\xi,
     & t > 0,\ k = 1, 2, 3.
-\end{align}
+\end{aligned}
 ```
 
 There are many ways of building an {{ LTIModel }}.
@@ -155,6 +155,21 @@ _ = ax.set(xlabel='$t$', ylabel='$y(t)$', title='Output')
 _ = ax.legend()
 ```
 
+If the input is only known at discrete time points, e.g., from measurements,
+it can be passed as a {{ TimeDiscreteFunction }},
+which interpolates the given values linearly (or piecewise constantly) in time.
+Here, we sample the same input as above at the time points of the time-stepper,
+so the output does not change.
+
+```{code-cell} ipython3
+from pymor.analyticalproblems.functions import TimeDiscreteFunction
+
+t = np.linspace(0, fom.T, fom.time_stepper.nt + 1)
+u = np.stack([np.sin(4 * t), np.sin(6 * t)], axis=1)
+Y_data = fom.output(input=TimeDiscreteFunction(t, u))
+print(np.max(np.abs(Y_data - Y)))
+```
+
 Additionally, there are the `impulse_resp` and `step_resp` methods for computing
 the impulse and step responses, respectively.
 
@@ -218,10 +233,10 @@ The expression for {math}`H` can be found by applying the Laplace transform
 to the system equations to obtain
 
 ```{math}
-\begin{align}
+\begin{aligned}
     s E X(s) & = A X(s) + B U(s), \\
     Y(s) & = C X(s) + D U(s).
-\end{align}
+\end{aligned}
 ```
 
 using that {math}`s X(s)` is the Laplace transform of {math}`\dot{x}(t)`.
@@ -369,7 +384,7 @@ The controllability and observability Gramians of an asymptotically stable
 system with invertible {math}`E` are respectively
 
 ```{math}
-\begin{align*}
+\begin{aligned}
     P & =
     \int_0^\infty
     e^{t E^{-1} A} E^{-1} B
@@ -382,16 +397,16 @@ system with invertible {math}`E` are respectively
     C^{\operatorname{T}} C
     e^{t E^{-1} A}
     \operatorname{d}\!t.
-\end{align*}
+\end{aligned}
 ```
 
 From this,
 it is clear that {math}`P` and {math}`Q` are symmetric positive semidefinite.
 Furthermore,
-it can be shown that {math}`P` and {math}`Q` are solutions to Lyapunov equation
+it can be shown that {math}`P` and {math}`Q` are solutions to the Lyapunov equation
 
 ```{math}
-\begin{align*}
+\begin{aligned}
     A P E^{\operatorname{T}}
     + E P A^{\operatorname{T}}
     + B B^{\operatorname{T}}
@@ -400,11 +415,11 @@ it can be shown that {math}`P` and {math}`Q` are solutions to Lyapunov equation
     + E^{\operatorname{T}} Q A
     + C^{\operatorname{T}} C
     & = 0.
-\end{align*}
+\end{aligned}
 ```
 
-The Gramians can be used to quantify how much does the input influence the state
-(controllability) and state the output (observability).
+The Gramians can be used to quantify how much the input influences the state
+(controllability) and how much the state influences the output (observability).
 This is used to motivate the balanced truncation method
 (see {doc}`tutorial_bt`).
 Also, they can be used to compute the {math}`\mathcal{H}_2` norm (see below).
@@ -412,7 +427,7 @@ Also, they can be used to compute the {math}`\mathcal{H}_2` norm (see below).
 To find the "Gramians" {math}`P` and {math}`Q` of an {{ LTIModel }},
 the {meth}`~pymor.models.iosys.LTIModel.gramian` method can be used.
 Although solutions to Lyapunov equations are generally dense matrices,
-they can be often be very well approximated by a low-rank matrix.
+they can often be very well approximated by a low-rank matrix.
 With {meth}`~pymor.models.iosys.LTIModel.gramian`,
 it is possible to compute the dense solution or only the low-rank
 factor.
@@ -445,7 +460,7 @@ As expected for a heat equation, the Hankel singular values decay rapidly.
 ## System norms
 
 There are various system norms,
-used for quantifying the sensitivity of system's outputs to its inputs.
+used for quantifying the sensitivity of the system's outputs to its inputs.
 pyMOR currently has methods for computing:
 the {math}`\mathcal{H}_2` norm,
 the {math}`\mathcal{H}_\infty` norm, and

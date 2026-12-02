@@ -68,6 +68,7 @@ common = """
 .. |ConstantFunctions| replace:: :class:`ConstantFunctions <pymor.analyticalproblems.functions.ConstantFunction>`
 .. |ExpressionFunction| replace:: :class:`~pymor.analyticalproblems.functions.ExpressionFunction`
 .. |ExpressionFunctions| replace:: :class:`ExpressionFunctions <pymor.analyticalproblems.functions.ExpressionFunction>`
+.. |TimeDiscreteFunction| replace:: :class:`~pymor.analyticalproblems.functions.TimeDiscreteFunction`
 .. |LincombFunction| replace:: :class:`~pymor.analyticalproblems.functions.LincombFunction`
 .. |LincombFunctions| replace:: :class:`LincombFunctions <pymor.analyticalproblems.functions.LincombFunction>`
 
@@ -155,8 +156,6 @@ common = """
 .. |NumPy| replace:: :mod:`NumPy <numpy>`
 .. |NumPy array| replace:: :class:`NumPy array <numpy.ndarray>`
 .. |NumPy arrays| replace:: :class:`NumPy arrays <numpy.ndarray>`
-.. |Numpy array| replace:: :class:`NumPy array <numpy.ndarray>`
-.. |Numpy arrays| replace:: :class:`NumPy arrays <numpy.ndarray>`
 .. |array| replace:: :class:`NumPy array <numpy.ndarray>`
 .. |Array| replace:: :class:`NumPy array <numpy.ndarray>`
 
@@ -189,6 +188,8 @@ common = """
 .. |PositiveRiccatiEquations| replace:: :class:`PositiveRiccatiEquations <pymor.solvers.matrix_equations.equations.PositiveRiccatiEquation>`
 .. |SylvesterEquation| replace:: :class:`~pymor.solvers.matrix_equations.equations.SylvesterEquation`
 .. |SylvesterEquations| replace:: :class:`SylvesterEquations <pymor.solvers.matrix_equations.equations.SylvesterEquation>`
+.. |BernoulliEquation| replace:: :class:`~pymor.solvers.matrix_equations.equations.BernoulliEquation`
+.. |BernoulliEquations| replace:: :class:`BernoulliEquations <pymor.solvers.matrix_equations.equations.BernoulliEquation>`
 
 .. |LyapunovSolver| replace:: :class:`~pymor.solvers.matrix_equations.interface.LyapunovSolver`
 .. |LyapunovSolverLR| replace:: :class:`~pymor.solvers.matrix_equations.interface.LyapunovSolverLR`
@@ -197,6 +198,7 @@ common = """
 .. |PositiveRiccatiSolver| replace:: :class:`~pymor.solvers.matrix_equations.interface.PositiveRiccatiSolver`
 .. |PositiveRiccatiSolverLR| replace:: :class:`~pymor.solvers.matrix_equations.interface.PositiveRiccatiSolverLR`
 .. |SylvesterSolver| replace:: :class:`~pymor.solvers.matrix_equations.interface.SylvesterSolver`
+.. |BernoulliSolver| replace:: :class:`~pymor.solvers.matrix_equations.interface.BernoulliSolver`
 
 .. |RNG| replace:: :class:`random number generator <pymor.tools.random.RNG>`
 .. |RandomizedRangeFinder| replace:: :class:`randmomized range finder <pymor.algorithms.rand_la.RandomizedRangeFinder>`

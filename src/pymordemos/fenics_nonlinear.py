@@ -29,7 +29,7 @@ def main(
     order
         Finite element order.
     visualize
-        Visualize solution and reduczed solution.
+        Visualize solution and reduced solution.
     """
     if not config.HAVE_FENICS and not config.HAVE_FENICSX:
         from pymor.core.exceptions import DependencyMissingError
@@ -155,7 +155,10 @@ def discretize_fenics(dim, n, order):
 def discretize_fenicsx(dim, n, order):
     # ### problem definition
     import numpy as np
-    import ufl
+    try:
+        import ufl
+    except ImportError:
+        import ufl_legacy as ufl
     from dolfinx import fem, mesh
     from mpi4py import MPI
 

@@ -20,7 +20,7 @@ kernelspec:
 
 # Tutorial: Model order reduction for PDE-constrained optimization problems
 
-A typical application of model order reduction for PDEs are
+A typical application of model order reduction for PDEs is
 PDE-constrained parameter optimization problems. These problems aim to
 find a local minimizer of an objective functional depending on an
 underlying PDE which has to be solved for all evaluations.
@@ -79,7 +79,7 @@ We consider a domain {math}`\Omega:= [-1, 1]^2`, a parameter set
 with data functions
 
 ```{math}
-\begin{align}
+\begin{aligned}
 l(x, y) &= \tfrac{1}{2} \pi^2 \cos(\tfrac{1}{2} \pi x) \cos(\tfrac{1}{2} \pi y),\\
 \lambda(\mu) &= \theta_0(\mu) \lambda_0 + \theta_1(\mu) \lambda_1,\\
 \theta_0(\mu) &= 1.1 + \sin(\mu_0)\mu_1,\\
@@ -87,7 +87,7 @@ l(x, y) &= \tfrac{1}{2} \pi^2 \cos(\tfrac{1}{2} \pi x) \cos(\tfrac{1}{2} \pi y),
 \lambda_0 &= \chi_{\Omega \backslash \omega},\\
 \lambda_1 &= \chi_\omega,\\
 \omega &:= [-\tfrac{2}{3}, -\tfrac{1}{3}]^2 \cup ([-\tfrac{2}{3}, -\tfrac{1}{3}] \times [\tfrac{1}{3}, \tfrac{2}{3}]).
-\end{align}
+\end{aligned}
 ```
 
 The diffusion is thus given as the linear combination of scaled
@@ -196,7 +196,7 @@ print(data['grid'])
 ```
 
 We can see that our FOM model has 20201 DoFs which just about suffices
-to resolve the data structure in the diffusion. This suggests to use an
+to resolve the data structure in the diffusion. This suggests using an
 even finer mesh. However, for enabling a faster runtime for this
 tutorial, we stick with this mesh and remark that refining the mesh does
 not change the interpretation of the methods that are discussed below.
@@ -304,7 +304,7 @@ def report(result, data, reference_mu=None):
 
 ## Optimizing with the FOM using finite differences
 
-There exist plenty optimization methods, and this tutorial is not meant
+There exist plenty of optimization methods, and this tutorial is not meant
 to discuss the design and implementation of optimization methods. We
 simply use the {func}`~scipy.optimize.minimize` function
 from `scipy.optimize` and use the
@@ -376,10 +376,10 @@ For computing the gradient of the linear objective functional
 {math}`i= 1, \dots, P`
 
 ```{math}
-\begin{align} \label{gradient:sens} \tag{1}
+\begin{aligned} \label{gradient:sens} \tag{1}
 d_{\mu_i} \mathcal{J}(\mu) = \partial_{\mu_i} J(u_{\mu}, \mu) + \partial_u J(u_{\mu}, \mu)[d_{\mu_i} u_{\mu}]
    =   \partial_{\mu_i} J(u_{\mu}, \mu) + J(d_{\mu_i} u_{\mu}, \mu)
-\end{align}
+\end{aligned}
 ```
 
 Thus, we need to compute the derivative of the
@@ -429,11 +429,11 @@ using the solution of the dual problem, we can then derive the gradient of the o
 functional by
 
 ```{math}
-\begin{align}
+\begin{aligned}
 d_{\mu_i} \mathcal{J}(\mu) &= \partial_{\mu_i} J(u_{\mu}, \mu) + \partial_u J(u_{\mu}, \mu)[d_{\mu_i} u_{\mu}] \\
    &=   \partial_{\mu_i} J(u_{\mu}, \mu) + a_\mu(d_{\mu_i} u_{\mu}, p_\mu) \\
    &=   \partial_{\mu_i} J(u_{\mu}, \mu) + \partial_{\mu_i} r_\mu^{\text{pr}}(u_{\mu})[p_\mu]
-\end{align}
+\end{aligned}
 ```
 
 We conclude that we only need to solve for {math}`u_{\mu}` and
@@ -481,7 +481,7 @@ As a simple idea to circumvent the costly solutions of the FOM, one could build 
 offline and use it online as a replacement for the FOM. However, in the context of PDE-constrained
 optimization, it is not meaningful to ignore the offline time required to build the RB surrogate since
 it can happen that FOM optimization methods would already converge before the surrogate model is even
-ready. Building a RB model that is accurate in the whole parameter space is thus usually too expensive.
+ready. Building an RB model that is accurate in the whole parameter space is thus usually too expensive.
 Thinking about this issue again, it is important to notice that
 we are solving an optimization problem which will eventually converge to
 a certain parameter. Thus, it only matters that the surrogate is good in
@@ -607,7 +607,7 @@ in the respective {ref}`cyclopts-pymor-demo-trust_region` demo script.
 
 ## Conclusion and some general words about MOR methods for optimization
 
-In this tutorial we have seen how pyMOR can be used to speedup the optimizer
+In this tutorial we have seen how pyMOR can be used to speed up the optimizer
 for PDE-constrained optimization problems.
 The trust-region algorithm shown here is able to efficiently use local surrogate
 models to reduce the number of FOM evaluations required during optimization.

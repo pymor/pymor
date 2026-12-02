@@ -137,7 +137,7 @@ reductor = CoerciveRBReductor(
 We use here {class}`~pymor.reductors.coercive.CoerciveRBReductor`, which
 also assembles an a posterior error estimator for the error w.r.t. the
 $H^1_0$-seminorm.
-For that estimator, an parameter-dependent lower bound for the coercivity constant
+For that estimator, a parameter-dependent lower bound for the coercivity constant
 of the problem is provided as an {class}`~pymor.parameters.functionals.ExpressionParameterFunctional`.
 
 Using this reductor and its error estimator, we can build a reduced space with corresponding
@@ -189,10 +189,10 @@ print(f't_fom: {toc-tic}  t_rom: {tac-toc}  speedup: {(toc-tic)/(tac-toc)}')
 Here we consider a synthetic linear time-invariant (LTI) system of the form
 
 $$
-\begin{align*}
+\begin{aligned}
   \dot{x}(t) & = A x(t) + B u(t), \\
   y(t) & = C x(t),
-\end{align*}
+\end{aligned}
 $$
 
 where $x$ is the state, $u$ is the input, and $y$ is the output.

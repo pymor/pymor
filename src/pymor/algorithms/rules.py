@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from weakref import WeakValueDictionary
 
 import numpy as np
@@ -24,12 +24,10 @@ class rule:
 
     If an action is decorated by multiple rules, all these rules
     must match for the action to apply.
-
-    Attributes
-    ----------
-    action
-        Method to call in case the rule matches.
     """
+
+    action: Callable
+    """Method to call in case the rule matches."""
 
     def __call__(self, action):
         if isinstance(action, rule):
@@ -196,12 +194,10 @@ class RuleTable(BasicObject, metaclass=RuleTableMeta):
     ----------
     use_caching
         If `True`, cache results of :meth:`apply`.
-
-    Attributes
-    ----------
-    rules
-        `list` of all defined |rules|.
     """
+
+    rules: list[rule]
+    """`list` of all defined |rules|."""
 
     def __init__(self, use_caching=False):
         self.use_caching = use_caching
@@ -214,7 +210,7 @@ class RuleTable(BasicObject, metaclass=RuleTableMeta):
         cls.rules.insert(index, rule_)
 
     @insert_rule.instancemethod
-    def insert_rule(self, index, rule_):
+    def _(self, index, rule_):
         """:noindex:"""  # noqa: D400
         assert isinstance(rule_, rule)
         self.rules.insert(index, rule_)
@@ -225,7 +221,7 @@ class RuleTable(BasicObject, metaclass=RuleTableMeta):
         cls.rules.append(rule_)
 
     @append_rule.instancemethod
-    def append_rule(self, rule_):
+    def _(self, rule_):
         """:noindex:"""  # noqa: D400
         assert isinstance(rule_, rule)
         self.rules.append(rule_)
@@ -375,7 +371,7 @@ class RuleTable(BasicObject, metaclass=RuleTableMeta):
         attributes `a`, for which one of the following is true:
 
             1. `a` is an |Operator|.
-            2. `a` is a dict` and each of its values is either an |Operator| or `None`.
+            2. `a` is a `dict` and each of its values is either an |Operator| or `None`.
             3. `a` is a `list` or `tuple` and each of its elements is either an |Operator|
                or `None`.
             4. `a` is an 'np.ndarray` of `dtype=object` and each of its elements is either

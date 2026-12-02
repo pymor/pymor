@@ -4,7 +4,7 @@
 
 """Generic time-stepping algorithms for the solution of instationary problems.
 
-The algorithms are generic in the sense that each algorithms operates exclusively
+The algorithms are generic in the sense that each algorithm operates exclusively
 on |Operators| and |VectorArrays|. In particular, the algorithms
 can also be used to turn an arbitrary stationary |Model| provided
 by an external library into an instationary |Model|.
@@ -163,7 +163,8 @@ class ImplicitEulerTimeStepper(TimeStepper):
     """
 
     def __init__(self, nt, solver=None):
-        self.__auto_init(locals())
+        self.nt = nt
+        self.solver = solver
 
     def estimate_time_step_count(self, initial_time, end_time):
         return self.nt
@@ -252,7 +253,7 @@ class ExplicitEulerTimeStepper(TimeStepper):
     """
 
     def __init__(self, nt):
-        self.__auto_init(locals())
+        self.nt = nt
 
     def estimate_time_step_count(self, initial_time, end_time):
         return self.nt
@@ -342,7 +343,8 @@ class ImplicitMidpointTimeStepper(TimeStepper):
     """
 
     def __init__(self, nt, solver=None):
-        self.__auto_init(locals())
+        self.nt = nt
+        self.solver = solver
 
     def estimate_time_step_count(self, initial_time, end_time):
         return self.nt
@@ -496,7 +498,7 @@ class DiscreteTimeStepper(TimeStepper):
             U = M.apply_inverse(rhs, mu=mu_t, initial_guess=U)
             while sign * (k - k0) + 1 + (min(sign*dt, sign*DT) * 0.5) >= sign * num_ret_values * DT:
                 num_ret_values += 1
-                yield U, k
+                yield U, k + sign
 
 
 def _depends_on_time(obj, mu):

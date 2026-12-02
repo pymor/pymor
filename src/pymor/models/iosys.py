@@ -36,6 +36,7 @@ from pymor.operators.constructions import (
     VectorOperator,
     ZeroOperator,
 )
+from pymor.operators.interface import Operator
 from pymor.operators.numpy import NumpyMatrixOperator
 from pymor.parameters.base import Mu, Parameters
 from pymor.parameters.functionals import ExpressionParameterFunctional, ProjectionParameterFunctional
@@ -134,30 +135,27 @@ class LTIModel(Model):
         the visualizer's `visualize` method.
     name
         Name of the system.
-
-    Attributes
-    ----------
-    order
-        The order of the system.
-    dim_input
-        The number of inputs.
-    dim_output
-        The number of outputs.
-    A
-        The |Operator| A.
-    B
-        The |Operator| B.
-    C
-        The |Operator| C.
-    D
-        The |Operator| D.
-    E
-        The |Operator| E.
-    transfer_function
-        The transfer function.
     """
 
     cache_region = 'memory'
+
+    A: Operator
+    """The |Operator| A."""
+
+    B: Operator
+    """The |Operator| B."""
+
+    C: Operator
+    """The |Operator| C."""
+
+    D: Operator
+    """The |Operator| D."""
+
+    E: Operator
+    """The |Operator| E."""
+
+    transfer_function: FactorizedTransferFunction
+    """The transfer function."""
 
     def __init__(self, A, B, C, D=None, E=None, sampling_time=0,
                  T=None, initial_data=None, time_stepper=None, num_values=None, presets=None,
@@ -221,7 +219,21 @@ class LTIModel(Model):
 
 
         super().__init__(dim_input=B.source.dim, error_estimator=error_estimator, visualizer=visualizer, name=name)
-        self.__auto_init(locals())
+        self.A = A
+        self.B = B
+        self.C = C
+        self.D = D
+        self.E = E
+        self.sampling_time = sampling_time
+        self.T = T
+        self.initial_data = initial_data
+        self.time_stepper = time_stepper
+        self.num_values = num_values
+        self.presets = presets
+        self.matrix_equation_solvers = matrix_equation_solvers
+        self.shifted_system_solver = shifted_system_solver
+        self.ast_pole_data = ast_pole_data
+
         self.solution_space = A.source
         self.dim_output = C.range.dim
 
@@ -240,7 +252,7 @@ class LTIModel(Model):
         self.transfer_function = FactorizedTransferFunction(
             self.dim_input, self.dim_output,
             K, B, C, D, dK, dB, dC, dD,
-            parameters=parameters, sampling_time=sampling_time, name=self.name + '_transfer_function')
+            parameters=parameters, sampling_time=sampling_time)
 
     def __str__(self):
         string = (
@@ -937,12 +949,12 @@ class LTIModel(Model):
         """Compute system poles.
 
         .. note::
-            Assumes the systems is small enough to use a dense eigenvalue solver.
+            Assumes the system is small enough to use a dense eigenvalue solver.
 
         Parameters
         ----------
         mu
-            |Parameter values| for which to compute the systems poles.
+            |Parameter values| for which to compute the system's poles.
 
         Returns
         -------
@@ -989,14 +1001,16 @@ class LTIModel(Model):
             return solver.solve(LyapunovEquation(A, E, C, trans=True, cont_time=cont_time))
         elif typ == 'bs_c_lr':
             ast_spectrum = self.get_ast_spectrum(mu=mu)
-            K = bernoulli_stabilize(A, E, B, ast_spectrum, trans=True)
+            K = bernoulli_stabilize(A, E, B, ast_spectrum, trans=True,
+                                    solver=self.matrix_equation_solvers.bernoulli)
             BK = LowRankOperator(B, np.eye(len(K)), K)
             return LyapunovEquation(A - BK, E, B, trans=False).solve_lr(
                 solver=self.matrix_equation_solvers.lyapunov_lr
             )
         elif typ == 'bs_o_lr':
             ast_spectrum = self.get_ast_spectrum(mu=mu)
-            K = bernoulli_stabilize(A, E, C, ast_spectrum, trans=False)
+            K = bernoulli_stabilize(A, E, C, ast_spectrum, trans=False,
+                                    solver=self.matrix_equation_solvers.bernoulli)
             KC = LowRankOperator(K, np.eye(len(K)), C)
             return LyapunovEquation(A - KC, E, C, trans=True).solve_lr(
                 solver=self.matrix_equation_solvers.lyapunov_lr
@@ -1012,14 +1026,14 @@ class LTIModel(Model):
         elif typ == 'pr_c_lr' or typ == 'pr_c_dense':
             solver = self.matrix_equation_solvers.positive_riccati_lr if typ == 'pr_c_lr' \
                 else self.matrix_equation_solvers.positive_riccati
-            return solver.solve(PositiveRiccatiEquation(A, E, Z, -C, R=DDH, S=B, trans=False))
+            return solver.solve(PositiveRiccatiEquation(A, E, Z, -C, Q=DDH, S=B, trans=False))
         elif typ == 'pr_o_lr' or typ == 'pr_o_dense':
             solver = self.matrix_equation_solvers.positive_riccati_lr if typ == 'pr_o_lr' \
                 else self.matrix_equation_solvers.positive_riccati
             return solver.solve(PositiveRiccatiEquation(A, E, -B, Z, R=DDH, S=C, trans=True))
         elif typ[0] == 'br_c_lr':
-            R = typ[1] ** 2 * np.eye(self.dim_output) if typ[1] != 1 else None
-            return PositiveRiccatiEquation(A, E, B, C, R=R, trans=False).solve_lr(
+            Q = typ[1] ** 2 * np.eye(self.dim_output) if typ[1] != 1 else None
+            return PositiveRiccatiEquation(A, E, B, C, Q=Q, trans=False).solve_lr(
                 solver=self.matrix_equation_solvers.positive_riccati_lr
             )
         elif typ[0] == 'br_o_lr':
@@ -1210,7 +1224,7 @@ class LTIModel(Model):
         r"""Compute the :math:`\mathcal{H}_\infty`-norm of the |LTIModel|.
 
         .. note::
-            Assumes the system is asymptotically stable. Under this is assumption the
+            Assumes the system is asymptotically stable. Under this assumption, the
             :math:`\mathcal{H}_\infty`-norm is equal to the :math:`\mathcal{L}_\infty`-norm.
             Accordingly, this method calls :meth:`~pymor.models.iosys.LTIModel.linf_norm`.
 
@@ -1232,20 +1246,20 @@ class LTIModel(Model):
         fpeak
             Frequency at which the maximum is achieved (if `return_fpeak` is `True`).
         """
-        if 'hinf_norm' in self.presets:
-            hinf_norm = self.presets['hinf_norm']
-        elif not return_fpeak:
-            hinf_norm = self.linf_norm(mu=mu, ab13dd_equilibrate=ab13dd_equilibrate, tol=tol)
-        else:
-            hinf_norm, fpeak = self.linf_norm(
-                mu=mu, return_fpeak=return_fpeak, ab13dd_equilibrate=ab13dd_equilibrate, tol=tol
-            )
-
         if return_fpeak:
+            if {'fpeak', 'hinf_norm'} <= self.presets.keys():
+                hinf_norm, fpeak = self.presets['hinf_norm'], self.presets['fpeak']
+            else:
+                hinf_norm, fpeak = self.linf_norm(mu=mu, return_fpeak=True, ab13dd_equilibrate=ab13dd_equilibrate,
+                                                  tol=tol)
             assert isinstance(fpeak, Number)
             assert hinf_norm >= 0
             return hinf_norm, fpeak
         else:
+            if 'hinf_norm' in self.presets:
+                hinf_norm = self.presets['hinf_norm']
+            else:
+                hinf_norm = self.linf_norm(mu=mu, ab13dd_equilibrate=ab13dd_equilibrate, tol=tol)
             assert hinf_norm >= 0
             return hinf_norm
 
@@ -1277,7 +1291,8 @@ class LTIModel(Model):
         if len(ast_spectrum[0]) == 0:
             return self.h2_norm()
 
-        K = bernoulli_stabilize(A, E, C.as_source_array(mu=mu), ast_spectrum, trans=False)
+        K = bernoulli_stabilize(A, E, C.as_source_array(mu=mu), ast_spectrum, trans=False,
+                                solver=self.matrix_equation_solvers.bernoulli)
         KC = LowRankOperator(K, np.eye(len(K)), C.as_source_array(mu=mu))
 
         if not isinstance(D, ZeroOperator):
@@ -1661,36 +1676,30 @@ class PHLTIModel(LTIModel):
         The |Solver| for the shifted systems arising in transfer function evaluation.
     name
         Name of the system.
-
-    Attributes
-    ----------
-    order
-        The order of the system.
-    dim_input
-        The number of inputs.
-    dim_output
-        The number of outputs.
-    J
-        The |Operator| J.
-    R
-        The |Operator| R.
-    G
-        The |Operator| G.
-    P
-        The |Operator| P.
-    S
-        The |Operator| S.
-    N
-        The |Operator| N.
-    E
-        The |Operator| E.
-    Q
-        The |Operator| Q.
-    transfer_function
-        The transfer function.
     """
 
     cache_region = 'memory'
+
+    J: Operator
+    """The |Operator| J."""
+
+    R: Operator
+    """The |Operator| R."""
+
+    G: Operator
+    """The |Operator| G."""
+
+    P: Operator
+    """The |Operator| P."""
+
+    S: Operator
+    """The |Operator| S."""
+
+    N: Operator
+    """The |Operator| N."""
+
+    Q: Operator
+    """The |Operator| Q."""
 
     def __init__(self, J, R, G, P=None, S=None, N=None, E=None, Q=None,
                  sampling_time=0, T=None, initial_data=None, time_stepper=None,
@@ -1740,7 +1749,13 @@ class PHLTIModel(LTIModel):
                          shifted_system_solver=shifted_system_solver,
                          error_estimator=error_estimator, visualizer=visualizer,
                          name=name)
-        self.__auto_init(locals())
+        self.J = J
+        self.R = R
+        self.G = G
+        self.P = P
+        self.S = S
+        self.N = N
+        self.Q = Q
 
     def to_berlin_form(self):
         """Convert the |PHLTIModel| into its Berlin form.
@@ -2052,34 +2067,33 @@ class SecondOrderModel(Model):
         the model which forwards its arguments to the visualizer's `visualize` method.
     name
         Name of the system.
-
-    Attributes
-    ----------
-    order
-        The order of the system (equal to M.source.dim).
-    dim_input
-        The number of inputs.
-    dim_output
-        The number of outputs.
-    M
-        The |Operator| M.
-    E
-        The |Operator| E.
-    K
-        The |Operator| K.
-    B
-        The |Operator| B.
-    Cp
-        The |Operator| Cp.
-    Cv
-        The |Operator| Cv.
-    D
-        The |Operator| D.
-    transfer_function
-        The transfer function.
     """
 
     cache_region = 'memory'
+
+    M: Operator
+    """The |Operator| M."""
+
+    E: Operator
+    """The |Operator| E."""
+
+    K: Operator
+    """The |Operator| K."""
+
+    B: Operator
+    """The |Operator| B."""
+
+    Cp: Operator
+    """The |Operator| Cp."""
+
+    Cv: Operator
+    """The |Operator| Cv."""
+
+    D: Operator
+    """The |Operator| D."""
+
+    transfer_function: FactorizedTransferFunction
+    """The transfer function."""
 
     def __init__(self, M, E, K, B, Cp, Cv=None, D=None, sampling_time=0,
                  matrix_equation_solvers=None, error_estimator=None, visualizer=None, name=None):
@@ -2113,7 +2127,16 @@ class SecondOrderModel(Model):
         assert matrix_equation_solvers is None or isinstance(matrix_equation_solvers, MatrixEquationSolvers)
 
         super().__init__(dim_input=B.source.dim, error_estimator=error_estimator, visualizer=visualizer, name=name)
-        self.__auto_init(locals())
+        self.M = M
+        self.E = E
+        self.K = K
+        self.B = B
+        self.Cp = Cp
+        self.Cv = Cv
+        self.D = D
+        self.sampling_time = sampling_time
+        self.matrix_equation_solvers = matrix_equation_solvers
+
         self.solution_space = M.source
         self.dim_output = Cp.range.dim
 
@@ -2133,7 +2156,7 @@ class SecondOrderModel(Model):
         self.transfer_function = FactorizedTransferFunction(
             self.dim_input, self.dim_output,
             K, B, C, D, dK, dB, dC, dD,
-            parameters=parameters, sampling_time=sampling_time, name=self.name + '_transfer_function')
+            parameters=parameters, sampling_time=sampling_time)
 
         self._lti_model = LTIModel(A=SecondOrderModelOperator(0, 1, -self.E, -self.K),
                                    B=BlockColumnOperator([ZeroOperator(self.B.range, self.B.source), self.B]),
@@ -2145,8 +2168,7 @@ class SecondOrderModel(Model):
                                    sampling_time=self.sampling_time,
                                    matrix_equation_solvers=self.matrix_equation_solvers,
                                    error_estimator=self.error_estimator,
-                                   visualizer=self.visualizer,
-                                   name=self.name + '_first_order')
+                                   visualizer=self.visualizer)
 
     def __str__(self):
         string = (
@@ -2487,7 +2509,7 @@ class SecondOrderModel(Model):
         """Compute system poles.
 
         .. note::
-            Assumes the systems is small enough to use a dense eigenvalue solver.
+            Assumes the system is small enough to use a dense eigenvalue solver.
 
         Parameters
         ----------
@@ -2656,7 +2678,7 @@ class SecondOrderModel(Model):
         mu
             |Parameter values|.
         return_fpeak
-            Should the frequency at which the maximum is achieved should be returned.
+            Should the frequency at which the maximum is achieved be returned.
         ab13dd_equilibrate
             Should `slycot.ab13dd` use equilibration.
         tol
@@ -2759,36 +2781,36 @@ class LinearDelayModel(Model):
         the model which forwards its arguments to the visualizer's `visualize` method.
     name
         Name of the system.
-
-    Attributes
-    ----------
-    order
-        The order of the system (equal to A.source.dim).
-    dim_input
-        The number of inputs.
-    dim_output
-        The number of outputs.
-    q
-        The number of delay terms.
-    tau
-        The tuple of delay times.
-    A
-        The |Operator| A.
-    Ad
-        The tuple of |Operators| A_i.
-    B
-        The |Operator| B.
-    C
-        The |Operator| C.
-    D
-        The |Operator| D.
-    E
-        The |Operator| E.
-    transfer_function
-        The transfer function.
     """
 
     cache_region = 'memory'
+
+    q: int
+    """The number of delay terms."""
+
+    tau: tuple[float, ...]
+    """The tuple of delay times."""
+
+    A: Operator
+    """The |Operator| A."""
+
+    Ad: tuple[Operator, ...]
+    """The tuple of |Operators| A_i."""
+
+    B: Operator
+    """The |Operator| B."""
+
+    C: Operator
+    """The |Operator| C."""
+
+    D: Operator
+    """The |Operator| D."""
+
+    E: Operator
+    """The |Operator| E."""
+
+    transfer_function: FactorizedTransferFunction
+    """The transfer function."""
 
     def __init__(self, A, Ad, tau, B, C, D=None, E=None, sampling_time=0,
                  error_estimator=None, visualizer=None, name=None):
@@ -2822,7 +2844,15 @@ class LinearDelayModel(Model):
         assert sampling_time >= 0
 
         super().__init__(dim_input=B.source.dim, error_estimator=error_estimator, visualizer=visualizer, name=name)
-        self.__auto_init(locals())
+        self.A = A
+        self.Ad = Ad
+        self.tau = tau
+        self.B = B
+        self.C = C
+        self.D = D
+        self.E = E
+        self.sampling_time = sampling_time
+
         self.solution_space = A.source
         self.dim_output = C.range.dim
         self.q = len(Ad)
@@ -2843,7 +2873,7 @@ class LinearDelayModel(Model):
         self.transfer_function = FactorizedTransferFunction(
             self.dim_input, self.dim_output,
             K, B, C, D, dK, dB, dC, dD,
-            parameters=parameters, sampling_time=sampling_time, name=self.name + '_transfer_function')
+            parameters=parameters, sampling_time=sampling_time)
 
     def __str__(self):
         string = (
@@ -3020,7 +3050,7 @@ class LinearStochasticModel(Model):
         y(k)
         & =
             C x(k)
-            + D u(t),
+            + D u(k),
 
     if discrete-time, where :math:`E`, :math:`A`, :math:`A_i`, :math:`B`, :math:`C`, and :math:`D`
     are linear operators and :math:`\omega_i` are stochastic processes.
@@ -3053,32 +3083,30 @@ class LinearStochasticModel(Model):
         the model which forwards its arguments to the visualizer's `visualize` method.
     name
         Name of the system.
-
-    Attributes
-    ----------
-    order
-        The order of the system (equal to A.source.dim).
-    dim_input
-        The number of inputs.
-    dim_output
-        The number of outputs.
-    q
-        The number of stochastic processes.
-    A
-        The |Operator| A.
-    As
-        The tuple of |Operators| A_i.
-    B
-        The |Operator| B.
-    C
-        The |Operator| C.
-    D
-        The |Operator| D.
-    E
-        The |Operator| E.
     """
 
     cache_region = 'memory'
+
+    q: int
+    """The number of stochastic processes."""
+
+    A: Operator
+    """The |Operator| A."""
+
+    As: tuple[Operator, ...]
+    """The tuple of |Operators| A_i."""
+
+    B: Operator
+    """The |Operator| B."""
+
+    C: Operator
+    """The |Operator| C."""
+
+    D: Operator
+    """The |Operator| D."""
+
+    E: Operator
+    """The |Operator| E."""
 
     def __init__(self, A, As, B, C, D=None, E=None, sampling_time=0,
                  error_estimator=None, visualizer=None, name=None):
@@ -3109,7 +3137,14 @@ class LinearStochasticModel(Model):
         assert sampling_time >= 0
 
         super().__init__(dim_input=B.source.dim, error_estimator=error_estimator, visualizer=visualizer, name=name)
-        self.__auto_init(locals())
+        self.A = A
+        self.As = As
+        self.B = B
+        self.C = C
+        self.D = D
+        self.E = E
+        self.sampling_time = sampling_time
+
         self.solution_space = A.source
         self.dim_output = C.range.dim
         self.q = len(As)
@@ -3161,7 +3196,7 @@ class BilinearModel(Model):
         y(k)
         & =
             C x(k)
-            + D u(t),
+            + D u(k),
 
     if discrete-time, where :math:`E`, :math:`A`, :math:`N_i`, :math:`B`, :math:`C`, and :math:`D`
     are linear operators and :math:`m` is the number of inputs.
@@ -3194,30 +3229,27 @@ class BilinearModel(Model):
         the model which forwards its arguments to the visualizer's `visualize` method.
     name
         Name of the system.
-
-    Attributes
-    ----------
-    order
-        The order of the system (equal to A.source.dim).
-    dim_input
-        The number of inputs.
-    dim_output
-        The number of outputs.
-    A
-        The |Operator| A.
-    N
-        The tuple of |Operators| N_i.
-    B
-        The |Operator| B.
-    C
-        The |Operator| C.
-    D
-        The |Operator| D.
-    E
-        The |Operator| E.
     """
 
     cache_region = 'memory'
+
+    A: Operator
+    """The |Operator| A."""
+
+    N: tuple[Operator, ...]
+    """The tuple of |Operators| N_i."""
+
+    B: Operator
+    """The |Operator| B."""
+
+    C: Operator
+    """The |Operator| C."""
+
+    D: Operator
+    """The |Operator| D."""
+
+    E: Operator
+    """The |Operator| E."""
 
     def __init__(self, A, N, B, C, D, E=None, sampling_time=0,
                  error_estimator=None, visualizer=None, name=None):
@@ -3248,7 +3280,14 @@ class BilinearModel(Model):
         assert sampling_time >= 0
 
         super().__init__(dim_input=B.source.dim, error_estimator=error_estimator, visualizer=visualizer, name=name)
-        self.__auto_init(locals())
+        self.A = A
+        self.N = N
+        self.B = B
+        self.C = C
+        self.D = D
+        self.E = E
+        self.sampling_time = sampling_time
+
         self.solution_space = A.source
         self.dim_output = C.range.dim
         self.linear = False
@@ -3355,7 +3394,10 @@ class StepFunction(Function):
 
     def __init__(self, dim_input, component, sampling_time):
         super().__init__()
-        self.__auto_init(locals())
+        self.dim_input = dim_input
+        self.component = component
+        self.sampling_time = sampling_time
+
         self.shape_range = (dim_input,)
 
     def evaluate(self, x, mu=None):
@@ -3373,7 +3415,10 @@ class ImpulseFunction(Function):
 
     def __init__(self, dim_input, component, sampling_time):
         super().__init__()
-        self.__auto_init(locals())
+        self.dim_input = dim_input
+        self.component = component
+        self.sampling_time = sampling_time
+
         self.shape_range = (dim_input,)
 
     def evaluate(self, x, mu=None):

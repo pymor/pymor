@@ -22,6 +22,7 @@ from scipy.sparse.linalg import LinearOperator, bicgstab, lgmres, lsqr, spilu, s
 from pymor.core.config import config, is_scipy_mkl, is_windows_platform
 from pymor.core.defaults import defaults
 from pymor.core.exceptions import InversionError
+from pymor.solvers.default import _convert_to_matrix_and_cache
 from pymor.solvers.interface import Solver
 from pymor.solvers.matrix_equations.interface import (
     LyapunovSolver,
@@ -64,16 +65,16 @@ class ScipyLinearSolver(Solver):
 
     @defaults('check_finite')
     def __init__(self, check_finite=True):
-        self.__auto_init(locals())
+        self.check_finite = check_finite
 
     def _solve(self, operator, V, mu, initial_guess):
-        operator = operator.assemble(mu)
+        assembled = operator.assemble(mu)
         from pymor.operators.numpy import NumpyMatrixOperator
-        if isinstance(operator, NumpyMatrixOperator):
-            matrix = operator.matrix
+        if isinstance(assembled, NumpyMatrixOperator):
+            matrix = assembled.matrix
         else:
-            from pymor.algorithms.to_matrix import to_matrix
-            matrix = to_matrix(operator)
+            matrix = _convert_to_matrix_and_cache(operator, assembled).matrix
+
         V = V.to_numpy()
         initial_guess = initial_guess.to_numpy() if initial_guess is not None else None
         promoted_type = np.promote_types(matrix.dtype, V.dtype)
@@ -84,7 +85,7 @@ class ScipyLinearSolver(Solver):
             if not np.isfinite(np.sum(R)):
                 raise InversionError('Result contains non-finite values')
 
-        return operator.source.from_numpy(R), {}
+        return assembled.source.from_numpy(R), {}
 
     def _solve_impl(self, matrix, V, initial_guess, promoted_type):
         raise NotImplementedError
@@ -95,7 +96,8 @@ class ScipyBicgStabSolver(ScipyLinearSolver):
     @defaults('tol', 'maxiter')
     def __init__(self, check_finite=None, tol=1e-15, maxiter=None):
         super().__init__(check_finite)
-        self.__auto_init(locals())
+        self.tol = tol
+        self.maxiter = maxiter
 
     def _solve_impl(self, matrix, V, initial_guess, promoted_type):
         R = np.empty((matrix.shape[1], V.shape[1]), dtype=promoted_type, order='F')
@@ -120,7 +122,12 @@ class ScipyBicgStabSpILUSolver(ScipyLinearSolver):
     def __init__(self, check_finite=None, tol=1e-15, maxiter=None,
                  spilu_drop_tol=1e-4, spilu_fill_factor=10, spilu_drop_rule=None, spilu_permc_spec='COLAMD'):
         super().__init__(check_finite)
-        self.__auto_init(locals())
+        self.tol = tol
+        self.maxiter = maxiter
+        self.spilu_drop_tol = spilu_drop_tol
+        self.spilu_fill_factor = spilu_fill_factor
+        self.spilu_drop_rule = spilu_drop_rule
+        self.spilu_permc_spec = spilu_permc_spec
 
     def _solve_impl(self, matrix, V, initial_guess, promoted_type):
         R = np.empty((matrix.shape[1], V.shape[1]), dtype=promoted_type, order='F')
@@ -149,7 +156,9 @@ class ScipySpSolveSolver(ScipyLinearSolver):
     @defaults('permc_spec', 'keep_factorization', 'use_umfpack')
     def __init__(self, check_finite=None, permc_spec='COLAMD', keep_factorization=True, use_umfpack=True):
         super().__init__(check_finite)
-        self.__auto_init(locals())
+        self.permc_spec = permc_spec
+        self.keep_factorization = keep_factorization
+        self.use_umfpack = use_umfpack
 
     def _solve_impl(self, matrix, V, initial_guess, promoted_type):
         # cache_key keeps a reference to the ORIGINAL matrix object, which stays alive as long
@@ -212,7 +221,10 @@ class ScipyLGMRESSolver(ScipyLinearSolver):
     @defaults('tol', 'maxiter', 'inner_m', 'outer_k')
     def __init__(self, check_finite=None, tol=1e-5, maxiter=1000, inner_m=39, outer_k=3):
         super().__init__(check_finite)
-        self.__auto_init(locals())
+        self.tol = tol
+        self.maxiter = maxiter
+        self.inner_m = inner_m
+        self.outer_k = outer_k
 
     def _solve_impl(self, matrix, V, initial_guess, promoted_type):
         R = np.empty((matrix.shape[1], V.shape[1]), dtype=promoted_type, order='F')
@@ -244,7 +256,12 @@ class ScipyLSMRSolver(ScipyLinearSolver):
     @defaults('damp', 'atol', 'btol', 'conlim', 'maxiter', 'show')
     def __init__(self, check_finite=None, damp=0.0, atol=1e-6, btol=1e-6, conlim=1e8, maxiter=None, show=False):
         super().__init__(check_finite)
-        self.__auto_init(locals())
+        self.damp = damp
+        self.atol = atol
+        self.btol = btol
+        self.conlim = conlim
+        self.maxiter = maxiter
+        self.show = show
 
     def _solve_impl(self, matrix, V, initial_guess, promoted_type):
         from scipy.sparse.linalg import lsmr
@@ -272,7 +289,12 @@ class ScipyLSQRSolver(ScipyLinearSolver):
     @defaults('damp', 'atol', 'btol', 'conlim', 'iter_lim', 'show')
     def __init__(self, check_finite=None, damp=0.0, atol=1e-6, btol=1e-6, conlim=1e8, iter_lim=None, show=False):
         super().__init__(check_finite)
-        self.__auto_init(locals())
+        self.damp = damp
+        self.atol = atol
+        self.btol = btol
+        self.conlim = conlim
+        self.iter_lim = iter_lim
+        self.show = show
 
     def _solve_impl(self, matrix, V, initial_guess, promoted_type):
         R = np.empty((matrix.shape[1], V.shape[1]), dtype=promoted_type, order='F')
@@ -299,7 +321,7 @@ class ScipyLUSolveSolver(ScipyLinearSolver):
     @defaults('check_cond')
     def __init__(self, check_finite=None, check_cond=True):
         super().__init__(check_finite)
-        self.__auto_init(locals())
+        self.check_cond = check_cond
 
     def _solve_impl(self, matrix, V, initial_guess, promoted_type):
         try:
@@ -425,19 +447,24 @@ class ScipyRiccatiSolver(RiccatiSolver):
     """
 
     def _solve(self, equation):
-        A, E, B, C, R, S = equation.to_matrices()
+        A, E, B, C, R, Q, S = equation.to_matrices()
         trans = equation.trans
 
         if R is None:
-            R = np.eye(C.shape[0] if not trans else B.shape[1])
+            R = np.eye(B.shape[1])
+        if Q is None:
+            Q = np.eye(C.shape[0])
         if not trans:
+            A = A.T
+            B, C = C.T, B.T
+            R, Q = Q, R
             if E is not None:
                 E = E.T
             if S is not None:
                 S = S.T
-            return solve_continuous_are(A.T, C.T, B.dot(B.T), R, e=E, s=S)
-        else:
-            return solve_continuous_are(A, B, C.T.dot(C), R, e=E, s=S)
+
+        CTQC = C.T @ Q @ C
+        return solve_continuous_are(A, B, CTQC, R, e=E, s=S)
 
 
 class ScipyRiccatiSolverLR(RiccatiSolverLR):
@@ -465,11 +492,14 @@ class ScipyPositiveRiccatiSolver(PositiveRiccatiSolver):
     """
 
     def _solve(self, equation):
-        R = equation.R
-        if R is None:
-            R = np.eye(len(equation.C) if not equation.trans else len(equation.B))
+        R = equation.R if equation.R is not None else np.eye(len(equation.B))
+        Q = equation.Q if equation.Q is not None else np.eye(len(equation.C))
 
-        temp_equation = equation.with_(R=-R if R is not None else None)
+        if equation.trans:
+            temp_equation = equation.with_(R=-R)
+        else:
+            temp_equation = equation.with_(Q=-Q)
+
         return ScipyRiccatiSolver()._solve(temp_equation)
 
 

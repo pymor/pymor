@@ -21,26 +21,22 @@ class Model(CacheableObject, ParametricObject):
     Furthermore, models can be
     :meth:`solved <Model.solve>` for given
     |parameter values| resulting in a solution |VectorArray|.
-
-    Attributes
-    ----------
-    solution_space
-        |VectorSpace| of the solution |VectorArrays| returned by :meth:`solve`.
-    dim_output
-        Dimension of the model output returned by :meth:`output`. 0 if the
-        model has no output.
-    linear
-        `True` if the model describes a linear problem.
-    products
-        Dict of inner product operators associated with the model.
-    order
-        Dimension of the `solution_space`.
     """
 
     solution_space = None
+    """|VectorSpace| of the solutions returned by :meth:`~pymor.models.interface.Model.solve`."""
+
     dim_output = 0
+    """The number of outputs."""
+
     linear = False
+    """`True` if the model describes a linear problem."""
+
     products = FrozenDict()
+    """Dict of inner product operators associated with the model."""
+
+    dim_input: int
+    """The number of inputs."""
 
     def __init__(self, dim_input=0, products=None, error_estimator=None, visualizer=None,
                  name=None):
@@ -50,17 +46,22 @@ class Model(CacheableObject, ParametricObject):
                 setattr(self, f'{k}_product', v)
                 setattr(self, f'{k}_norm', induced_norm(v))
 
-        self.parameters_internal = {'input': dim_input}
+        self.dim_input = dim_input
+        self.products = products
+        self.error_estimator = error_estimator
+        self.visualizer = visualizer
+        self.name = name
 
-        self.__auto_init(locals())
+        self.parameters_internal = {'input': dim_input}
 
     @property
     def order(self):
+        """Dimension of the `solution_space`."""
         return self.solution_space.dim
 
     @cached_property
     def computable_quantities(self):
-        """Set of quantities that can be compute via :meth:`compute`."""
+        """Set of quantities that can be computed via :meth:`compute`."""
         return (
             {'solution', 'output', 'output_d_mu', 'solution_error_estimate', 'output_error_estimate'}
             | {('solution_d_mu', param, idx) for param, dim in self.parameters.items() for idx in range(dim)}
@@ -105,6 +106,7 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
         kwargs
             Additional keyword arguments to select further quantities that should
@@ -229,7 +231,7 @@ class Model(CacheableObject, ParametricObject):
     def solve(self, mu=None, input=None, return_error_estimate=False):
         """Solve the discrete problem for the |parameter values| `mu`.
 
-        This method returns a |VectorArray| with a internal state
+        This method returns a |VectorArray| with an internal state
         representation of the model's solution for given
         |parameter values|. It is a convenience wrapper around
         :meth:`compute`.
@@ -246,6 +248,7 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
         return_error_estimate
             If `True`, also return an error estimate for the computed solution.
@@ -280,6 +283,7 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
         return_error_estimate
             If `True`, also return an error estimate for the computed output.
@@ -320,6 +324,7 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
 
         Returns
@@ -345,14 +350,15 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
 
         Returns
         -------
         The output sensitivities as a dict `{(parameter, index): sensitivity}` where
-        `sensitivity` is a 2D |NumPy arrays| with axis 0 corresponding to time and axis 1
+        `sensitivity` is a 2D |NumPy array| with axis 0 corresponding to time and axis 1
         corresponding to the output component.
-        The returned :class:`OutputDMuResult` object has a `meth`:~OutputDMuResult.to_numpy`
+        The returned :class:`OutputDMuResult` object has a :meth:`~OutputDMuResult.to_numpy`
         method to convert it into a single NumPy array, e.g., for use in optimization
         libraries.
         """
@@ -384,6 +390,7 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
 
         Returns
@@ -421,6 +428,7 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
 
         Returns
@@ -461,7 +469,7 @@ class Model(CacheableObject, ParametricObject):
         computing its output or other :attr:`computable_quantities`.
 
         `_compute` is passed a :class:`set` of quantities to compute.
-        If `_compute` knows how to compute a given quantities, the computed value
+        If `_compute` knows how to compute a given quantity, the computed value
         has to be added to the provided `data` dict. After that, the quantity
         should be removed from `quantities` so that a ::
 
@@ -475,7 +483,7 @@ class Model(CacheableObject, ParametricObject):
         obtain the output. `solution_error_estimate` and `output_error_estimate` defer
         the error estimation to the model's :attr:`error_estimator`.
 
-        In case a requested quantity depends on another quantities, implementations should
+        In case a requested quantity depends on other quantities, implementations should
         call ::
 
             self._compute_required_quantities({'quantity_a', 'quantity_b'}, data, mu)

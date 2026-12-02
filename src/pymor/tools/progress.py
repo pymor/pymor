@@ -46,7 +46,7 @@ class ProgressDisplay(ABC):
         label
             If not `None`, the label for the corresponding progress bar.
         total
-            If not `None`, the the length of the iterable.
+            If not `None`, the length of the iterable.
         """
         if total is None:
             try:
@@ -194,7 +194,8 @@ class RichProgressDisplay(ProgressDisplay):
                 pass
 
 
-progress_display = RichProgressDisplay() if int(os.environ.get('PYMOR_PROGRESS', 0)) == 1 else DummyProgressDisplay()
+progress_display = (DummyProgressDisplay() if int(os.environ.get('PYMOR_PROGRESS_DISABLE', 0)) == 1
+                    else RichProgressDisplay())
 
 
 def get_progress_display():
@@ -233,6 +234,6 @@ def track(iterable, label=None, total=None):
     label
         If not `None`, the label for the corresponding progress bar.
     total
-        If not `None`, the the length of the iterable.
+        If not `None`, the length of the iterable.
     """
     return get_progress_display().track(iterable, label=label, total=total)

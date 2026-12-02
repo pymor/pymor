@@ -32,7 +32,7 @@ class VectorArray(BasicObject):
     of memory' implementations, :meth:`~VectorSpace.zeros` provides a `reserve`
     keyword argument which allows to specify to what size the array is assumed to grow.
 
-    As with |Numpy array|, |VectorArrays| can be indexed with numbers, slices and
+    As with |NumPy array|, |VectorArrays| can be indexed with numbers, slices and
     lists or one-dimensional |NumPy arrays|. Indexing will always return a new
     |VectorArray| which acts as a view into the original data. Thus, if the indexed
     array is modified via :meth:`~VectorArray.scal` or :meth:`~VectorArray.axpy`,
@@ -48,25 +48,6 @@ class VectorArray(BasicObject):
         advisable to make a :meth:`~VectorArray.copy` of a view for long
         term storage. Since :meth:`~VectorArray.copy` has copy-on-write
         semantics, this will usually cause little overhead.
-
-    Attributes
-    ----------
-    dim
-        The dimension of the vectors in the array.
-    is_view
-        `True` if the array is a view obtained by indexing another array.
-    space
-        The |VectorSpace| the array belongs to.
-    base
-        In case the array is a view, the |VectorArray| this array refers to. `None`
-        otherwise.
-    ind
-        In case the array is a view, the indices with which the :attr:`~VectorArray.base`
-        array is indexed with.
-    real
-        The real part of the vectors in the array.
-    imag
-        The imaginary part of the vectors in the array.
     """
 
     # override NumPy binary operations and ufuncs
@@ -75,9 +56,17 @@ class VectorArray(BasicObject):
 
     impl_type = None
     is_view = False
+    """`True` if the array is a view obtained by indexing another array."""
+
     _impl = None
     base = None
+    """In case the array is a view, the |VectorArray| this array refers to. `None` otherwise."""
+
     ind = None
+    """In case the array is a view, the indices with which :attr:`~VectorArray.base` is indexed."""
+
+    space: 'VectorSpace'
+    """The |VectorSpace| the array belongs to."""
 
     @property
     def impl(self):
@@ -207,6 +196,7 @@ class VectorArray(BasicObject):
 
     @property
     def dim(self):
+        """The dimension of the vectors in the array."""
         return self.space.dim
 
     def __len__(self):
@@ -259,7 +249,7 @@ class VectorArray(BasicObject):
         self._len = len(self.impl)
 
     def to_numpy(self, ensure_copy=False):
-        """Return (self.dim, len(self)) NumPy Array with the data stored in the array.
+        """Return (self.dim, len(self)) NumPy array with the data stored in the array.
 
         Parameters
         ----------
@@ -412,7 +402,7 @@ class VectorArray(BasicObject):
         Complex conjugation is done in the first argument because
         most numerical software in the community handles it this way:
         Numpy, DUNE, FEniCS, Eigen, Matlab and BLAS do complex conjugation
-        in the first argument, only PetSc and deal.ii do complex
+        in the first argument, only PETSc and deal.II do complex
         conjugation in the second argument.
 
         Parameters
@@ -466,7 +456,7 @@ class VectorArray(BasicObject):
         Complex conjugation is done in the first argument because
         most numerical software in the community handles it this way:
         Numpy, DUNE, FEniCS, Eigen, Matlab and BLAS do complex conjugation
-        in the first argument, only PetSc and deal.ii do complex
+        in the first argument, only PETSc and deal.II do complex
         conjugation in the second argument.
 
 
@@ -667,6 +657,7 @@ class VectorArray(BasicObject):
 
     @property
     def real(self):
+        """The real part of the vectors in the array."""
         impl = self.impl.real(self.ind)
         if impl is self.impl:
             return self.copy()
@@ -675,7 +666,7 @@ class VectorArray(BasicObject):
 
     @property
     def imag(self):
-        """Imaginary part."""
+        """The imaginary part of the vectors in the array."""
         return type(self)(self.space, self.impl.imag(self.ind))
 
     def conj(self):
@@ -806,31 +797,22 @@ class VectorSpace(ImmutableObject):
     :meth:`~VectorSpace.zeros`.  The
     :meth:`~VectorSpace.make_array` method builds a new
     |VectorArray| from given raw data of the underlying linear algebra
-    backend (e.g. a |Numpy array| in the case  of |NumpyVectorSpace|).
+    backend (e.g. a |NumPy array| in the case  of |NumpyVectorSpace|).
     Some vector spaces can create new |VectorArrays| from a given
-    |Numpy array| via the :meth:`~VectorSpace.from_numpy`
+    |NumPy array| via the :meth:`~VectorSpace.from_numpy`
     method.
 
     Vector spaces can be compared for equality via the `==` and `!=`
     operators. To test if a given |VectorArray| is an element of
     the space, the `in` operator can be used.
 
-
-    Attributes
-    ----------
-    id
-        None, or a string describing the mathematical identity
-        of the vector space (for instance to distinguish different
-        components in an equation system).
-    dim
-        The dimension (number of degrees of freedom) of the
-        vectors contained in the space.
-    is_scalar
-        Equivalent to `isinstance(space, NumpyVectorSpace) and space.dim == 1`.
     """
 
     dim = None
+    """The dimension (number of degrees of freedom) of the vectors contained in the space."""
+
     is_scalar = False
+    """Equivalent to `isinstance(space, NumpyVectorSpace) and space.dim == 1`."""
 
     @abstractmethod
     def make_array(*args, **kwargs):

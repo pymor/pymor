@@ -128,7 +128,7 @@ class WorkerPool(BasicObject):
     def apply_only(self, function, worker, *args, **kwargs):
         """Apply function on a single worker.
 
-        This calls `function` on on the worker with number `worker`, passing
+        This calls `function` on the worker with number `worker`, passing
         `args` as positional and `kwargs` as keyword arguments. Keyword arguments
         which are |RemoteObjects| are automatically mapped to the
         respective object on the worker. Moreover, keyword arguments which
@@ -201,14 +201,10 @@ class RemoteObject:
     Remote objects can be used as a context manager: when leaving the
     context, the remote object's :meth:`~RemoteObject.remove`
     method is called to ensure proper cleanup of remote resources.
-
-    Attributes
-    ----------
-    removed
-        `True`, after :meth:`remove` has been called.
     """
 
     removed = False
+    """`True`, after :meth:`~pymor.parallel.interface.RemoteObject.remove` has been called."""
 
     @abstractmethod
     def _remove(self):

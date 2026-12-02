@@ -13,18 +13,13 @@ KNOWN_BOUNDARY_TYPES = {'dirichlet', 'neumann', 'robin'}
 
 
 class DomainDescription(ImmutableObject):
-    """Describes a geometric domain along with its boundary.
-
-    Attributes
-    ----------
-    dim
-        The dimension of the domain
-    boundary_types
-        Set of boundary types the domain has.
-    """
+    """Describes a geometric domain along with its boundary."""
 
     dim = None
+    """The dimension of the domain"""
+
     boundary_types = frozenset()
+    """Set of boundary types the domain has."""
 
     @property
     def has_dirichlet(self):
@@ -57,14 +52,6 @@ class RectDomain(DomainDescription):
         The boundary type of the top edge.
     bottom
         The boundary type of the bottom edge.
-
-    Attributes
-    ----------
-    domain
-    left
-    right
-    top
-    bottom
     """
 
     dim = 2
@@ -77,7 +64,13 @@ class RectDomain(DomainDescription):
             if bt is not None and bt not in KNOWN_BOUNDARY_TYPES:
                 self.logger.warning(f'Unknown boundary type: {bt}')
         domain = np.array(domain)
-        self.__auto_init(locals())
+
+        self.domain = domain
+        self.left = left
+        self.right = right
+        self.top = top
+        self.bottom = bottom
+
         self.boundary_types = frozenset({left, right, top, bottom})
 
     @property
@@ -119,12 +112,6 @@ class CylindricalDomain(DomainDescription):
         The boundary type of the top edge.
     bottom
         The boundary type of the bottom edge.
-
-    Attributes
-    ----------
-    domain
-    top
-    bottom
     """
 
     dim = 2
@@ -136,7 +123,11 @@ class CylindricalDomain(DomainDescription):
             if bt is not None and bt not in KNOWN_BOUNDARY_TYPES:
                 self.logger.warning(f'Unknown boundary type: {bt}')
         domain = np.array(domain)
-        self.__auto_init(locals())
+
+        self.domain = domain
+        self.top = top
+        self.bottom = bottom
+
         self.boundary_types = frozenset({top, bottom})
 
     @property
@@ -173,10 +164,6 @@ class TorusDomain(DomainDescription):
         List of two points defining the lower-left and upper-right corner
         of the domain. The left and right edge are identified, as well as the
         bottom and top edge
-
-    Attributes
-    ----------
-    domain
     """
 
     dim = 2
@@ -225,12 +212,6 @@ class LineDomain(DomainDescription):
         The boundary type of the left endpoint.
     right
         The boundary type of the right endpoint.
-
-    Attributes
-    ----------
-    domain
-    left
-    right
     """
 
     dim = 1
@@ -241,7 +222,11 @@ class LineDomain(DomainDescription):
             if bt is not None and bt not in KNOWN_BOUNDARY_TYPES:
                 self.logger.warning(f'Unknown boundary type: {bt}')
         domain = np.array(domain)
-        self.__auto_init(locals())
+
+        self.domain = domain
+        self.left = left
+        self.right = right
+
         self.boundary_types = frozenset({left, right})
 
     @property
@@ -256,10 +241,6 @@ class CircleDomain(DomainDescription):
     ----------
     domain
         List [x_l, x_r] providing the left and right endpoint.
-
-    Attributes
-    ----------
-    domain
     """
 
     dim = 1
@@ -288,12 +269,6 @@ class PolygonalDomain(DomainDescription):
     holes
         List of 2D |NumPy arrays| of points that describe the polygonal chains that bound the holes
         inside the domain.
-
-    Attributes
-    ----------
-    points
-    boundary_types
-    holes
     """
 
     dim = 2
@@ -328,9 +303,11 @@ class PolygonalDomain(DomainDescription):
             if bt is not None and bt not in KNOWN_BOUNDARY_TYPES:
                 self.logger.warning(f'Unknown boundary type: {bt}')
 
-        self.boundary_types = frozenset(boundary_description.keys())
-        self.__auto_init(locals())
+        self.points = points
+        self.boundary_description = boundary_description
+        self.holes = holes
 
+        self.boundary_types = frozenset(boundary_description.keys())
 
 class CircularSectorDomain(PolygonalDomain):
     """Describes a circular sector domain of variable radius.
@@ -348,14 +325,6 @@ class CircularSectorDomain(PolygonalDomain):
     num_points
         The number of points of the polygonal chain approximating the circular
         boundary.
-
-    Attributes
-    ----------
-    angle
-    radius
-    arc
-    radii
-    num_points
     """
 
     def __init__(self, angle, radius, arc='dirichlet', radii='dirichlet', num_points=100):
@@ -378,7 +347,11 @@ class CircularSectorDomain(PolygonalDomain):
             del boundary_description[None]
 
         super().__init__(points, boundary_description)
-        self.__auto_init(locals())
+        self.angle = angle
+        self.radius = radius
+        self.arc = arc
+        self.radii = radii
+        self.num_points = num_points
 
 
 class DiscDomain(PolygonalDomain):
@@ -392,12 +365,6 @@ class DiscDomain(PolygonalDomain):
         The boundary type of the boundary.
     num_points
         The number of points of the polygonal chain approximating the boundary.
-
-    Attributes
-    ----------
-    radius
-    boundary
-    num_points
     """
 
     def __init__(self, radius, boundary='dirichlet', num_points=100):
@@ -409,4 +376,6 @@ class DiscDomain(PolygonalDomain):
         boundary_description = {} if boundary is None else {boundary: list(range(1, len(points)+1))}
 
         super().__init__(points, boundary_description)
-        self.__auto_init(locals())
+        self.radius = radius
+        self.boundary = boundary
+        self.num_points = num_points

@@ -24,8 +24,14 @@ from importing the Slycot library.
 
 ```{envvar} PYMOR_DEFAULTS
 If empty or `NONE`, do not load any {mod}`~pymor.core.defaults`
-from file. Otherwise, a `:`-separated list of the paths to a
+from file. Otherwise, a `:`-separated list of the paths to
 Python scripts containing defaults.
+```
+
+```{envvar} PYMOR_DOCS_BUILD
+If set, {meth}`~pymor.core.config.Config.require` does not raise an exception
+for missing dependencies. This is used when building pyMOR's documentation,
+where missing dependencies are replaced by mock objects.
 ```
 
 ```{envvar} PYMOR_FIXTURES_DISABLE_BUILTIN
@@ -55,6 +61,6 @@ is unset the value of `mpi4py.rc.finalize` remains unchanged, unless
 Required threading level to require when pyMOR calls `mpi4py.MPI.Init_thread`.
 ```
 
-```{envvar} PYMOR_PROGRESS
-If set, display progress bars for long running operations. (EXPERIMENTAL)
+```{envvar} PYMOR_PROGRESS_DISABLE
+If set, disable progress bars for long running operations.
 ```

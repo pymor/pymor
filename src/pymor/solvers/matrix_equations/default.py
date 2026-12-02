@@ -6,6 +6,7 @@
 from pymor.core.base import ImmutableObject
 from pymor.core.config import config
 from pymor.solvers.matrix_equations.interface import (
+    BernoulliSolver,
     LyapunovSolver,
     LyapunovSolverLR,
     PositiveRiccatiSolver,
@@ -99,7 +100,7 @@ class DefaultRiccatiSolverLR(RiccatiSolverLR):
     - for sparse problems (minimum size specified by
         :func:`~pymor.solvers.matrix_equations.utils.mat_eqn_sparse_min_size`)
 
-        1. `lrradi` (see :class:`pymor.solvers.matrix_equations.radi.RADIRiccatiSolver`),
+        1. `radi` (see :class:`pymor.solvers.matrix_equations.radi.RADIRiccatiSolver`),
 
     - for dense problems (smaller than
         :func:`~pymor.solvers.matrix_equations.utils.mat_eqn_sparse_min_size`)
@@ -109,8 +110,8 @@ class DefaultRiccatiSolverLR(RiccatiSolverLR):
     """
 
     def _solve(self, equation):
-        backend = 'lrradi' if equation.dim >= mat_eqn_sparse_min_size() else _dense_backend()
-        if backend == 'lrradi':
+        backend = 'radi' if equation.dim >= mat_eqn_sparse_min_size() else _dense_backend()
+        if backend == 'radi':
             from pymor.solvers.matrix_equations.radi import RADIRiccatiSolver
             solver = RADIRiccatiSolver()
         else:
@@ -150,19 +151,31 @@ class DefaultPositiveRiccatiSolverLR(PositiveRiccatiSolverLR):
 
     A solver backend is chosen based on availability in the following order:
 
-    1. `slycot` (see :class:`pymor.bindings.slycot.SlycotPositiveRiccatiSolverLR`),
-    2. `scipy` (see :class:`pymor.bindings.scipy.ScipyPositiveRiccatiSolverLR`).
+    - for sparse problems (minimum size specified by
+        :func:`~pymor.solvers.matrix_equations.utils.mat_eqn_sparse_min_size`)
 
-    Currently, only dense solvers are supported.
+        1. `radi` (see :class:`pymor.solvers.matrix_equations.radi.RADIPositiveRiccatiSolver`),
+
+    - for dense problems (smaller than
+        :func:`~pymor.solvers.matrix_equations.utils.mat_eqn_sparse_min_size`)
+
+        1. `slycot` (see :class:`pymor.bindings.slycot.SlycotPositiveRiccatiSolverLR`),
+        2. `scipy` (see :class:`pymor.bindings.scipy.ScipyPositiveRiccatiSolverLR`).
     """
 
     def _solve(self, equation):
-        if _dense_backend() == 'slycot':
-            from pymor.bindings.slycot import SlycotPositiveRiccatiSolverLR
-            solver = SlycotPositiveRiccatiSolverLR()
+        backend = 'radi' if equation.dim >= mat_eqn_sparse_min_size() else _dense_backend()
+        if backend == 'radi':
+            from pymor.solvers.matrix_equations.radi import RADIPositiveRiccatiSolver
+            solver = RADIPositiveRiccatiSolver()
         else:
-            from pymor.bindings.scipy import ScipyPositiveRiccatiSolverLR
-            solver = ScipyPositiveRiccatiSolverLR()
+            _warn_dense_fallback(self, equation, backend)
+            if _dense_backend() == 'slycot':
+                from pymor.bindings.slycot import SlycotPositiveRiccatiSolverLR
+                solver = SlycotPositiveRiccatiSolverLR()
+            else:
+                from pymor.bindings.scipy import ScipyPositiveRiccatiSolverLR
+                solver = ScipyPositiveRiccatiSolverLR()
 
         return solver.solve(equation)
 
@@ -177,6 +190,20 @@ class DefaultSylvesterSolver(SylvesterSolver):
     def _solve(self, equation):
         from pymor.solvers.matrix_equations.sylvester import SylvesterSchurSolver
         solver = SylvesterSchurSolver()
+
+        return solver.solve(equation)
+
+
+class DefaultBernoulliSolver(BernoulliSolver):
+    r"""Default |BernoulliSolver|.
+
+    As solver backend the :class:`pymor.solvers.matrix_equations.bernoulli.SignBernoulliSolver`
+    is chosen.
+    """
+
+    def _solve(self, equation):
+        from pymor.solvers.matrix_equations.bernoulli import SignBernoulliSolver
+        solver = SignBernoulliSolver()
 
         return solver.solve(equation)
 
@@ -202,10 +229,13 @@ class MatrixEquationSolvers(ImmutableObject):
         :class:`DefaultPositiveRiccatiSolverLR` is used.
     sylvester
         A |SylvesterSolver| or `None`, then :class:`DefaultSylvesterSolver` is used.
+    bernoulli
+        A |BernoulliSolver| or `None`, then :class:`DefaultBernoulliSolver` is used.
     """
 
     def __init__(self, lyapunov=None, lyapunov_lr=None, riccati=None, riccati_lr=None,
-                 positive_riccati=None, positive_riccati_lr=None, sylvester=None):
+                 positive_riccati=None, positive_riccati_lr=None, sylvester=None,
+                 bernoulli=None):
 
         lyapunov = lyapunov or DefaultLyapunovSolver()
         lyapunov_lr = lyapunov_lr or DefaultLyapunovSolverLR()
@@ -214,6 +244,7 @@ class MatrixEquationSolvers(ImmutableObject):
         positive_riccati = positive_riccati or DefaultPositiveRiccatiSolver()
         positive_riccati_lr = positive_riccati_lr or DefaultPositiveRiccatiSolverLR()
         sylvester = sylvester or DefaultSylvesterSolver()
+        bernoulli = bernoulli or DefaultBernoulliSolver()
 
         assert isinstance(lyapunov, LyapunovSolver)
         assert isinstance(lyapunov_lr, LyapunovSolverLR)
@@ -222,8 +253,16 @@ class MatrixEquationSolvers(ImmutableObject):
         assert isinstance(positive_riccati, PositiveRiccatiSolver)
         assert isinstance(positive_riccati_lr, PositiveRiccatiSolverLR)
         assert isinstance(sylvester, SylvesterSolver)
+        assert isinstance(bernoulli, BernoulliSolver)
 
-        self.__auto_init(locals())
+        self.lyapunov = lyapunov
+        self.lyapunov_lr = lyapunov_lr
+        self.riccati = riccati
+        self.riccati_lr = riccati_lr
+        self.positive_riccati = positive_riccati
+        self.positive_riccati_lr = positive_riccati_lr
+        self.sylvester = sylvester
+        self.bernoulli = bernoulli
 
 def _dense_backend():
     return 'slycot' if config.HAVE_SLYCOT else 'scipy'

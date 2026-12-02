@@ -69,7 +69,13 @@ class LyapunovEquation(ImmutableObject):
             assert E.source == E.range
             assert E.source == A.source
         assert B in A.source
-        self.__auto_init(locals())
+
+        self.A = A
+        self.E = E
+        self.B = B
+        self.trans = trans
+        self.cont_time = cont_time
+        self.name = name
 
     @property
     def dim(self):
@@ -149,7 +155,7 @@ class RiccatiData(ImmutableObject):
     Not intended to be used directly.
     """
 
-    def __init__(self, A, E, B, C, R=None, S=None, trans=False, name=None):
+    def __init__(self, A, E, B, C, R=None, Q=None, S=None, trans=False, name=None):
         assert isinstance(A, Operator)
         assert A.linear
         assert not A.parametric
@@ -165,11 +171,25 @@ class RiccatiData(ImmutableObject):
             assert isinstance(R, np.ndarray)
             assert R.ndim == 2
             assert R.shape[0] == R.shape[1]
-            assert R.shape[0] == (len(C) if not trans else len(B))
+            assert R.shape[0] == len(B)
+        if Q is not None:
+            assert isinstance(Q, np.ndarray)
+            assert Q.ndim == 2
+            assert Q.shape[0] == Q.shape[1]
+            assert Q.shape[0] == len(C)
         if S is not None:
             assert S in A.source
             assert len(S) == (len(C) if not trans else len(B))
-        self.__auto_init(locals())
+
+        self.A = A
+        self.E = E
+        self.B = B
+        self.C = C
+        self.R = R
+        self.Q = Q
+        self.S = S
+        self.trans = trans
+        self.name = name
 
     @property
     def dim(self):
@@ -191,6 +211,8 @@ class RiccatiData(ImmutableObject):
             The |NumPy array| C.
         R
             The |NumPy array| R or `None`.
+        Q
+            The |NumPy array| Q or `None`.
         S
             The |NumPy array| S or `None`.
         """
@@ -202,10 +224,10 @@ class RiccatiData(ImmutableObject):
         S = self.S.to_numpy() if self.S is not None else None
         if S is not None and not self.trans:
             S = S.T
-        return A, E, B, C, self.R, S
+        return A, E, B, C, self.R, self.Q, S
 
     @classmethod
-    def from_matrices(cls, A, E, B, C, R=None, S=None, trans=False, name=None):
+    def from_matrices(cls, A, E, B, C, R=None, Q=None, S=None, trans=False, name=None):
         """Create the |RiccatiEquation| or |PositiveRiccatiEquation| from matrices.
 
         Parameters
@@ -220,6 +242,8 @@ class RiccatiData(ImmutableObject):
             The |NumPy array| C.
         R
             The |NumPy array| R or `None`.
+        Q
+            The |NumPy array| Q or `None`.
         S
             The |NumPy array| S or `None`.
         trans
@@ -235,6 +259,7 @@ class RiccatiData(ImmutableObject):
         assert isinstance(B, np.ndarray)
         assert isinstance(C, np.ndarray)
         assert isinstance(R, np.ndarray | type(None))
+        assert isinstance(Q, np.ndarray | type(None))
         assert isinstance(S, np.ndarray | type(None))
 
         A = NumpyMatrixOperator(A)
@@ -244,7 +269,7 @@ class RiccatiData(ImmutableObject):
         if S is not None:
             S = A.source.from_numpy(S.T if not trans else S)
 
-        return cls(A, E, B, C, R=R, S=S, trans=trans, name=name)
+        return cls(A, E, B, C, R=R, Q=Q, S=S, trans=trans, name=name)
 
 
 class RiccatiEquation(RiccatiData):
@@ -257,15 +282,15 @@ class RiccatiEquation(RiccatiData):
 
       .. math::
           A X E^T + E X A^T
-          - (E X C^T + S^T) R^{-1} (C X E^T + S)
-          + B B^T = 0,
+          - (E X C^T + S^T) Q^{-1} (C X E^T + S)
+          + B R B^T = 0,
 
     - if `trans` is `True`:
 
       .. math::
           A^T X E + E^T X A
           - (E^T X B + S) R^{-1} (B^T X E + S^T)
-          + C^T C = 0.
+          + C^T Q C = 0.
 
     Only the continuous-time equation is supported.
 
@@ -281,6 +306,8 @@ class RiccatiEquation(RiccatiData):
         The operator C as a |VectorArray| from `A.source`.
     R
         The matrix R as a 2D |NumPy array| or `None`.
+    Q
+        The matrix Q as a 2D |NumPy array| or `None`.
     S
         The operator S as a |VectorArray| from `A.source` or `None`.
     trans
@@ -315,15 +342,15 @@ class PositiveRiccatiEquation(RiccatiData):
 
       .. math::
           A X E^T + E X A^T
-          + (E X C^T + S^T) R^{-1} (C X E^T + S)
-          + B B^T = 0,
+          + (E X C^T + S^T) Q^{-1} (C X E^T + S)
+          + B R B^T = 0,
 
     - if `trans` is `True`:
 
       .. math::
           A^T X E + E^T X A
           + (E^T X B + S) R^{-1} (B^T X E + S^T)
-          + C^T C = 0.
+          + C^T Q C = 0.
 
     Parameters
     ----------
@@ -337,6 +364,8 @@ class PositiveRiccatiEquation(RiccatiData):
         The operator C as a |VectorArray| from `A.source`.
     R
         The matrix R as a 2D |NumPy array| or `None`.
+    Q
+        The matrix Q as a 2D |NumPy array| or `None`.
     S
         The operator S as a |VectorArray| from `A.source` or `None`.
     trans
@@ -425,7 +454,15 @@ class SylvesterEquation(ImmutableObject):
 
         assert not (B is None and C is None)
 
-        self.__auto_init(locals())
+        self.A = A
+        self.Ar = Ar
+        self.E = E
+        self.Er = Er
+        self.B = B
+        self.Br = Br
+        self.C = C
+        self.Cr = Cr
+        self.name = name
 
     @property
     def dim(self):
@@ -446,7 +483,7 @@ class SylvesterEquation(ImmutableObject):
         Returns
         -------
         A
-            The The |NumPy array| or |SciPy spmatrix| A or `None`.
+            The |NumPy array| or |SciPy spmatrix| A or `None`.
         Ar
             The |NumPy array| or |SciPy spmatrix| Ar or `None`.
         E
@@ -496,7 +533,7 @@ class SylvesterEquation(ImmutableObject):
         Br
             The |NumPy array| or |SciPy spmatrix| Br or `None`.
         C
-            The |NumPy array| or |SciPy spmatrix| C `None`.
+            The |NumPy array| or |SciPy spmatrix| C or `None`.
         Cr
             The |NumPy array| or |SciPy spmatrix| Cr or `None`.
         name
@@ -524,3 +561,118 @@ class SylvesterEquation(ImmutableObject):
         Cr = NumpyMatrixOperator(Cr) if Cr is not None else None
 
         return cls(A, Ar, E=E, Er=Er, B=B, Br=Br, C=C, Cr=Cr, name=name)
+
+
+class BernoulliEquation(ImmutableObject):
+    r"""A (generalized) algebraic Bernoulli equation.
+
+    With :math:`E` taken to be the identity if `None`:
+
+    - if `trans` is `False`:
+
+      .. math::
+          A X E^H + E X A^H
+          - E X B^H B X E^H = 0,
+
+    - if `trans` is `True`:
+
+      .. math::
+          A^H X E + E^H X A
+          - E^H X B B^H X E = 0.
+
+    Use :meth:`solve` to obtain the dense stabilizing solution :math:`X`.
+
+    Parameters
+    ----------
+    A
+        The non-parametric |Operator| A.
+    E
+        The non-parametric |Operator| E or `None`.
+    B
+        The operator B as a |VectorArray| from `A.source`.
+    trans
+        Whether the first |Operator| in the equation is transposed.
+    name
+        Name of the equation.
+    """
+
+    def __init__(self, A, E, B, trans=False, name=None):
+        assert isinstance(A, Operator)
+        assert A.linear
+        assert not A.parametric
+        assert A.source == A.range
+        if E is not None:
+            assert isinstance(E, Operator)
+            assert E.linear
+            assert not E.parametric
+            assert E.source == E.range
+            assert E.source == A.source
+        assert B in A.source
+
+        self.A = A
+        self.E = E
+        self.B = B
+        self.trans = trans
+        self.name = name
+
+    @property
+    def dim(self):
+        r"""Dimension of the unknown :math:`X`."""
+        return self.A.source.dim
+
+    def solve(self, solver=None):
+        r"""Compute the dense solution :math:`X` as a |NumPy array|."""
+        from pymor.solvers.matrix_equations.default import DefaultBernoulliSolver
+        from pymor.solvers.matrix_equations.interface import BernoulliSolver
+        solver = DefaultBernoulliSolver() if solver is None else solver
+        assert isinstance(solver, BernoulliSolver)
+        return solver.solve(self)
+
+    def to_matrices(self):
+        """Return operators as matrices.
+
+        Returns
+        -------
+        A
+            The |NumPy array| A.
+        E
+            The |NumPy array| E or `None`.
+        B
+            The |NumPy array| B.
+        """
+        from pymor.algorithms.to_matrix import to_matrix
+        A = to_matrix(self.A, format='dense')
+        E = to_matrix(self.E, format='dense') if self.E is not None else None
+        B = self.B.to_numpy()
+
+        return A, E, (B if self.trans else B.T)
+
+    @classmethod
+    def from_matrices(cls, A, E, B, trans=False, name=None):
+        r"""Create a |BernoulliEquation| from matrices.
+
+        Parameters
+        ----------
+        A
+            The |NumPy array| or |SciPy spmatrix| A.
+        E
+            The |NumPy array| or |SciPy spmatrix| E or `None`.
+        B
+            The |NumPy array| B.
+        trans
+            Whether the first matrix in the equation is transposed.
+        name
+            Name of the equation.
+        """
+        from pymor.bindings.scipy import sparray
+        from pymor.operators.numpy import NumpyMatrixOperator
+
+        assert isinstance(A, np.ndarray | sps.spmatrix | sparray)
+        assert isinstance(E, np.ndarray | sps.spmatrix | sparray | type(None))
+        assert isinstance(B, np.ndarray)
+
+        A = NumpyMatrixOperator(A)
+        E = NumpyMatrixOperator(E) if E is not None else None
+        B = A.source.from_numpy(B if trans else B.T)
+
+        return cls(A, E, B, trans=trans, name=name)
