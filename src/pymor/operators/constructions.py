@@ -1519,6 +1519,8 @@ class LinearInputOperator(Operator):
 
     def __init__(self, B, solver=None, name=None):
         self.B = B
+        self.solver = solver
+        self.name = name
         self.source = NumpyVectorSpace(1)
         self.range = B.range
         self.parameters_own = {'input': B.source.dim}
