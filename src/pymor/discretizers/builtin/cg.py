@@ -479,7 +479,7 @@ class DiffusionOperatorP1(NumpyMatrixBasedOperator):
 
     .. math::
 
-        (Lu)(x) = c \nabla \cdot \left[d(x) \nabla u(x)\right]
+        (Lu)(x) = c \nabla \cdot [d(x) \nabla u(x)]
 
     The function `d` can be scalar- or matrix-valued.
 
@@ -595,7 +595,7 @@ class DiffusionOperatorQ1(NumpyMatrixBasedOperator):
 
     .. math::
 
-        (Lu)(x) = c \nabla \cdot \left[d(x) \nabla u(x)\right]
+        (Lu)(x) = c \nabla \cdot [d(x) \nabla u(x)]
 
     The function `d` can be scalar- or matrix-valued.
 
@@ -714,7 +714,7 @@ class AdvectionOperatorP1(NumpyMatrixBasedOperator):
 
     .. math::
 
-        (Lu)(x) = c \nabla \cdot \left[v(x) u(x)\right]
+        (Lu)(x) = c \nabla \cdot [v(x) u(x)]
 
     The function `v` has to be vector-valued.
 
@@ -826,7 +826,7 @@ class AdvectionOperatorQ1(NumpyMatrixBasedOperator):
 
     .. math::
 
-        (Lu)(x) = c \nabla \cdot \left[v(x) u(x)\right]
+        (Lu)(x) = c \nabla \cdot [v(x) u(x)]
 
     The function `v` has to be vector-valued.
 
@@ -940,7 +940,7 @@ class RobinBoundaryOperator(NumpyMatrixBasedOperator):
 
     .. math::
 
-        -\left[d(x) \nabla u(x)\right] \cdot n(x) = c(x) \left(u(x) - g(x)\right)
+        -[d(x) \nabla u(x)] \cdot n(x) = c(x) (u(x) - g(x))
 
     `d` and `n` are the diffusion function (see :class:`DiffusionOperatorP1`) and
     the unit outer normal in `x`, while `c` is the (scalar) Robin parameter

@@ -73,15 +73,15 @@ class NumericalConvectiveFlux(ParametricObject):
 class LaxFriedrichsFlux(NumericalConvectiveFlux):
     r"""Lax-Friedrichs numerical flux.
 
-    If `f` is the analytical flux, the Lax-Friedrichs flux `F` is given
-    by
+    If `f` is the analytical flux, the Lax-Friedrichs flux `F` is given by
 
     .. math::
 
         F(U_{\mathrm{in}}, U_{\mathrm{out}}, \mathrm{normal}, \mathrm{vol})
-        = \mathrm{vol} \cdot \left[
-        \mathrm{normal} \cdot \frac{f(U_{\mathrm{in}}) + f(U_{\mathrm{out}})}{2}
-        + \frac{U_{\mathrm{in}} - U_{\mathrm{out}}}{2 \lambda}\right]
+            = \mathrm{vol} \cdot \left[
+                  \mathrm{normal} \cdot \frac{f(U_{\mathrm{in}}) + f(U_{\mathrm{out}})}{2}
+                  + \frac{U_{\mathrm{in}} - U_{\mathrm{out}}}{2 \lambda}
+              \right]
 
     Parameters
     ----------
@@ -147,13 +147,13 @@ class EngquistOsherFlux(NumericalConvectiveFlux):
     .. math::
 
         F(U_{\mathrm{in}}, U_{\mathrm{out}}, \mathrm{normal}, \mathrm{vol})
-        &= \mathrm{vol} \cdot \left[c^+(U_{\mathrm{in}}, \mathrm{normal})
-        + c^-(U_{\mathrm{out}}, \mathrm{normal})\right], \\
+            &= \mathrm{vol} \cdot [c^+(U_{\mathrm{in}}, \mathrm{normal})
+                                   + c^-(U_{\mathrm{out}}, \mathrm{normal})], \\
         c^+(U_{\mathrm{in}}, \mathrm{normal})
-        &= f(0) \cdot \mathrm{normal}
-        + \int_0^{U_{\mathrm{in}}} \max(f'(s) \cdot \mathrm{normal}, 0) \, ds, \\
+            &= f(0) \cdot \mathrm{normal}
+               + \int_0^{U_{\mathrm{in}}} \max(f'(s) \cdot \mathrm{normal}, 0) \, ds, \\
         c^-(U_{\mathrm{out}}, \mathrm{normal})
-        &= \int_0^{U_{\mathrm{out}}} \min(f'(s) \cdot \mathrm{normal}, 0) \, ds.
+            &= \int_0^{U_{\mathrm{out}}} \min(f'(s) \cdot \mathrm{normal}, 0) \, ds.
 
     Parameters
     ----------
@@ -470,7 +470,7 @@ class LinearAdvectionLaxFriedrichsOperator(NumpyMatrixBasedOperator):
 
     .. math::
 
-        L(u, \mu)(x) = \nabla \cdot \left(v(x, \mu) u(x)\right)
+        L(u, \mu)(x) = \nabla \cdot (v(x, \mu) u(x))
 
     See :class:`LaxFriedrichsFlux` for the definition of the Lax-Friedrichs flux.
 
@@ -819,7 +819,7 @@ class DiffusionOperator(NumpyMatrixBasedOperator):
 
     .. math::
 
-        (Lu)(x) = c \nabla \cdot \left[d(x) \nabla u(x)\right]
+        (Lu)(x) = c \nabla \cdot [d(x) \nabla u(x)]
 
     Parameters
     ----------

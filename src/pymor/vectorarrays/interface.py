@@ -520,18 +520,19 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        A |VectorArray| `result` such that
+        result
+            A |VectorArray| such that
 
-        .. math::
+            .. math::
 
-            \mathtt{result}[i] = \sum_j \mathtt{self}[j] \cdot \mathtt{coefficients}[j, i]
+                \mathtt{result[i]} = \sum_j \mathtt{self[j]} \cdot \mathtt{coefficients[j,i]}
 
-        in case `coefficients` is of dimension 2, otherwise
-        `len(result) == 1` and
+            in case `coefficients` is of dimension 2, otherwise
+            `len(result) == 1` and
 
-        .. math::
+            .. math::
 
-            \mathtt{result}[0] = \sum_j \mathtt{self}[j] \cdot \mathtt{coefficients}[j].
+                \mathtt{result[0]} = \sum_j \mathtt{self[j]} \cdot \mathtt{coefficients[j]}.
         """
         assert 1 <= coefficients.ndim <= 2
         if coefficients.ndim == 1:

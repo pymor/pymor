@@ -17,10 +17,9 @@ class StationaryProblem(ParametricObject):
 
     .. math::
 
-        &-\nabla \cdot \left[d(x, \mu) \nabla u(x, \mu)\right]
-        + \nabla \cdot \left[f_l(x, \mu) u(x, \mu)\right] \\
-        &+ \nabla \cdot f_n(u(x, \mu), \mu) + c_l(x, \mu) u(x, \mu)
-        + c_n(u(x, \mu), \mu) = g(x, \mu)
+        &-\nabla \cdot [d(x, \mu) \nabla u(x, \mu)] + \nabla \cdot [f_l(x, \mu) u(x, \mu)] \\
+        &+ \nabla \cdot f_n(u(x, \mu), \mu) + c_l(x, \mu) u(x, \mu) + c_n(u(x, \mu), \mu)
+            = g(x, \mu)
 
     for u.
 

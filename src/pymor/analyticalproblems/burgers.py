@@ -17,8 +17,8 @@ def burgers_problem(v=1., circle=True, initial_data_type='sin', parameter_range=
 
     .. math::
 
-        \partial_t u(x, t, \mu) + \partial_x \left(v \, u(x, t, \mu)^\mu\right) &= 0, \\
-                                                              u(x, 0, \mu) &= u_0(x),
+        \partial_t u(x, t, \mu) + \partial_x (v \, u(x, t, \mu)^\mu) &= 0, \\
+                                                  u(x, 0, \mu) &= u_0(x),
 
     for u with t in [0, 0.3] and x in [0, 2].
 
@@ -76,8 +76,8 @@ def burgers_problem_2d(vx=1., vy=1., torus=True, initial_data_type='sin', parame
 
     .. math::
 
-        \partial_t u(x, t, \mu) + \nabla \cdot \left(v \, u(x, t, \mu)^\mu\right) &= 0, \\
-                                                               u(x, 0, \mu) &= u_0(x),
+        \partial_t u(x, t, \mu) + \nabla \cdot (v \, u(x, t, \mu)^\mu) &= 0, \\
+                                                   u(x, 0, \mu) &= u_0(x),
 
     for u with t in [0, 0.3], x in [0, 2] x [0, 1].
 

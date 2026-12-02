@@ -19,7 +19,7 @@ def thermal_block_problem(num_blocks=(3, 3), parameter_range=(0.1, 1)):
 
     .. math::
 
-        -\nabla \cdot \left[d(x, \mu) \nabla u(x, \mu)\right] = 1
+        -\nabla \cdot [d(x, \mu) \nabla u(x, \mu)] = 1
 
     on the domain [0,1]^2 with Dirichlet zero boundary values. The domain is
     partitioned into nx x ny blocks and the diffusion function :math:`d(x, \mu)` is
