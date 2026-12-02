@@ -8,6 +8,7 @@ from weakref import WeakValueDictionary
 import numpy as np
 
 from pymor.core.base import BasicObject, UberMeta, abstractmethod, classinstancemethod
+from pymor.core.config import config
 from pymor.core.exceptions import NoMatchingRuleError, RuleNotMatchingError
 from pymor.operators.interface import Operator
 from pymor.tools.formatsrc import format_source, print_source
@@ -60,6 +61,9 @@ class rule:
         print_source(self.action)
 
     def __repr__(self):
+        # in the docs, show rules by their name (e.g. in the value of RuleTable.rules)
+        if config.building_docs:
+            return self.action.__name__
         return format_source(self.action)
 
     @property

@@ -196,10 +196,6 @@ class RemoveParameterReferences(SphinxPostTransform):
 
 
 def setup(app):
-    from pymor.algorithms.rules import rule
-    # docs build only: show rules by their name (e.g. in the value of RuleTable.rules)
-    # instead of their highlighted source
-    rule.__repr__ = lambda self: self.action.__name__
     app.connect('autodoc-skip-member', skip)
     # run after napoleon has converted the docstring
     app.connect('autodoc-process-docstring', add_member_overview, priority=600)
