@@ -131,7 +131,7 @@ SYS_MOR_ARGS = (
 
 DD_MOR_ARGS = (
     ('dd_parametric_heat', [0.01, 50, 10]),
-    ('dd_heat', [0.1, 10]),
+    ('dd_heat', [0.1, 50]),
     ('era', [10]),
 )
 
