@@ -84,10 +84,10 @@ class NumpyListVectorArrayMatrixOperator(ListVectorArrayOperatorBase, NumpyMatri
         self.source = NumpyListVectorSpace(matrix.shape[1])
         self.range = NumpyListVectorSpace(matrix.shape[0])
 
-    def _apply_one_vector(self, u, mu=None, prepare_data=None):
+    def _apply_one_vector(self, u, mu=None):
         return self.matrix.dot(u._array)
 
-    def _apply_adjoint_one_vector(self, v, mu=None, prepare_data=None):
+    def _apply_adjoint_one_vector(self, v, mu=None):
         raise NotImplementedError
 
     def _assemble_lincomb(self, operators, coefficients, identity_shift=0., name=None):
