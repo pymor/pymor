@@ -34,7 +34,7 @@ class GenericIRKAReductor(BasicObject):
     computing a reduced-order model from interpolation data and computing
     new interpolation data from that reduced-order model.
     Subclasses implement `reduce` by passing these two steps to
-    :meth:`_iterate`.
+    `_iterate`.
 
     Parameters
     ----------
