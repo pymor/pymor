@@ -40,20 +40,19 @@ class PoleResidueTransferFunction(TransferFunction):
         sampling time (in seconds).
     name
         Name of the system.
-
-    Attributes
-    ----------
-    order
-        The number of poles.
-    poles
-        The poles.
-    b
-        The right residue factors.
-    c
-        The left residue factors.
-    D
-        The feedthrough term.
     """
+
+    poles: np.ndarray
+    """The poles."""
+
+    b: np.ndarray
+    """The right residue factors."""
+
+    c: np.ndarray
+    """The left residue factors."""
+
+    D: np.ndarray | None
+    """The feedthrough term."""
 
     def __init__(self, poles, b, c, D=None, sampling_time=0, name=None):
         poles = np.array(poles)
@@ -86,6 +85,7 @@ class PoleResidueTransferFunction(TransferFunction):
 
     @property
     def order(self):
+        """The number of poles."""
         return len(self.poles)
 
     def __str__(self):
