@@ -856,8 +856,8 @@ class VectorOperator(VectorArrayOperator):
 
     .. math::
 
-        \mathrm{op}\colon \mathbb{R}^1 &\to \mathbb{R}^d, \\
-                                     x &\mapsto x \cdot v.
+        \mathrm{op}\colon \R^1 &\to \R^d, \\
+                       x &\mapsto x \cdot v.
 
     In particular::
 
