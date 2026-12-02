@@ -67,28 +67,36 @@ class VectorFittingReductor(BasicObject):
         (see :func:`~pymor.algorithms.loewner.complete_conjugate_pairs`), poles are real or come
         in complex conjugate pairs, and all computations for identifying the poles are done in
         real arithmetic.
-
-    Attributes
-    ----------
-    poles_list
-        List of poles in each iteration.
-    errors
-        List of relative weighted least squares errors in each iteration.
-    conv_crit
-        List of backward error bounds :math:`\theta` (see :cite:`DGB15`, Section 3.1.1) in each
-        iteration.
-    dists
-        List of relative distances of the new poles to the poles in the previous `num_prev`
-        iterations.
-    poles
-        Poles of the returned reduced-order model.
-    residues
-        Residues of the returned reduced-order model as a |NumPy array| of shape `(r, p, m)`.
-    D
-        Feedthrough of the returned reduced-order model as a |NumPy array| of shape `(p, m)`.
     """
 
     generate_samples = staticmethod(sample_transfer_function)
+
+    poles_list: list[np.ndarray]
+    """List of poles in each iteration."""
+
+    errors: list[float]
+    """List of relative weighted least squares errors in each iteration."""
+
+    conv_crit: list[float]
+    r"""List of backward error bounds :math:`\theta` in each iteration.
+
+    See :cite:`DGB15`, Section 3.1.1.
+    """
+
+    dists: list[float]
+    """List of relative distances of the new poles to the poles in previous iterations.
+
+    Each entry is the minimal distance to the poles in the previous `num_prev` iterations.
+    """
+
+    poles: np.ndarray
+    """Poles of the returned reduced-order model."""
+
+    residues: np.ndarray
+    """Residues of the returned reduced-order model as a |NumPy array| of shape `(r, p, m)`."""
+
+    D: np.ndarray
+    """Feedthrough of the returned reduced-order model as a |NumPy array| of shape `(p, m)`."""
 
     def __init__(self, s, Hs, weights=None, force_real=True):
         assert isinstance(s, np.ndarray)
