@@ -30,7 +30,7 @@ def main(
     vx: float = 1.,
     vy: float = 1.,
 ):
-    r"""Solves a two-dimensional Burgers-type equation.
+    r"""Built-in discretization toolkit: Solve a two-dimensional Burgers-type equation.
 
     This demo solves a two-dimensional Burgers-type equation for a given exponent :math:`\mu`
     in the flux. The analytical problem is given

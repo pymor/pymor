@@ -20,7 +20,7 @@ def main(
     num_points: int,
     clscale: float
 ):
-    r"""Solves the 2D-Poisson equation on a circular sector of radius 1 with an unstructured mesh.
+    r"""Built-in discretization toolkit: Solve the Poisson equation on an unstructured mesh.
 
     This demo solves the Laplace equation :math:`\Delta u = 0` on a circular sector with
     angle :math:`\alpha` and radius 1

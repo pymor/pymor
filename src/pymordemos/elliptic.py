@@ -26,7 +26,7 @@ def main(
     fv: bool = False,
     rect: bool = False
 ):
-    r"""Solves the Poisson equation in 2D using pyMOR's builtin discretization toolkit.
+    r"""Built-in discretization toolkit: Solve 2D Poisson equation.
 
     This demo solves a Poisson equation :math:`-\Delta u = f` on the unit square with Dirichlet
     and Neumann boundary conditions. The analytical problem is given as

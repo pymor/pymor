@@ -37,7 +37,7 @@ def main(
     plot_err: bool = False,
     plot_error_sequence: bool = False
 ):
-    r"""Reduced basis approximation of the heat equation.
+    r"""RB approximation of a parametric 2D heat conduction problem.
 
     This demo constructs reduced order models for a parametric heat equation on the unit square
     with a high-conductivity channel and two parametrized channels, where the

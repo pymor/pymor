@@ -22,7 +22,7 @@ def main(
     training_samples: int,
     modes: int
 ):
-    """Demo script for using DWR-based output error estimation.
+    """Estimate ROM output error using dual-weighted residual approach.
 
     This demo compares the standard a posteriori output error estimation of reduced basis
     models with the dual-weighted residual (DWR) approach :cite:`Haa17`. The full-order model is

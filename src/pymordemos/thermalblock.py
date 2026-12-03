@@ -42,7 +42,7 @@ def main(
     reductor: Literal['traditional', 'residual_basis'] = 'residual_basis',
     test: int = 10
 ):
-    """Reduced basis approximation of the thermal block problem.
+    """RB approximation of the thermal-block benchmark problem.
 
     This demo constructs reduced order models for the thermal block problem given
     by :func:`~pymor.analyticalproblems.thermalblock.thermal_block_problem`, where the diffusion

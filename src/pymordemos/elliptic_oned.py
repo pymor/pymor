@@ -23,7 +23,7 @@ def main(
     /, *,
     fv: bool = False,
 ):
-    r"""Solves a parametric elliptic problem in 1D using pyMOR's builtin discretization toolkit.
+    r"""Built-in discretization toolkit: Solve a parametric elliptic problem in 1D.
 
     This demo solves the parametric elliptic problem
 

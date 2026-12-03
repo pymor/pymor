@@ -52,7 +52,7 @@ def main(
     vx: float = 1.,
     vy: float = 1.
 ):
-    r"""Reduction of a two-dimensional Burgers-type equation using empirical interpolation.
+    r"""RB approximation of a two-dimensional Burgers-type equation using empirical interpolation.
 
     This demo constructs a reduced order model for the two-dimensional Burgers-type equation
     from :ref:`cyclopts-pymor-demo-burgers`, where the exponent :math:`\mu` in the flux is the

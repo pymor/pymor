@@ -33,7 +33,7 @@ def main(
     plot_solutions: bool = False,
     test: int = 10
 ):
-    r"""Reduction of a problem without parameter separability using empirical interpolation.
+    r"""Reduction of a linear problem without parameter separability using empirical interpolation.
 
     This demo constructs a reduced order model for the stationary diffusion problem
 

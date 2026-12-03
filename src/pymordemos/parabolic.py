@@ -28,7 +28,7 @@ def heat(
     nt: int = 100,
     rect: bool = False,
 ):
-    """Heat conduction problem.
+    """Built-in discretization toolkit: Solve 2D Heat conduction problem.
 
     Solves the heat equation on the unit square with a high-conductivity bar in the middle and
     two bars at the top, whose conductivity is given by the parameter `top`. The initial

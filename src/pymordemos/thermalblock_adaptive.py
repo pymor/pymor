@@ -43,7 +43,7 @@ def main(
     validation_mus: int = 0,
     visualize_refinement: bool = True
 ):
-    r"""Thermal block demo using the adaptive greedy basis generation algorithm.
+    r"""Thermal block demo using adaptive greedy method for basis generation.
 
     This demo constructs a reduced basis for a 2x2 thermal block problem
     (see :func:`~pymor.analyticalproblems.thermalblock.thermal_block_problem`) using the weak

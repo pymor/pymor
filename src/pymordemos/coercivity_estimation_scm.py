@@ -31,7 +31,7 @@ def main(
     max_extensions: int = 10,
     num_neighbors: int = 5
 ):
-    """Simplified version of the thermalblock demo to showcase the successive constraints method.
+    """Successive constraints method applied to thermal-block model.
 
     This demo estimates the coercivity constant of a parametric operator using the successive
     constraints method (SCM, :cite:`HRSP07`). The full-order model is a 2x2 thermal block
