@@ -20,18 +20,23 @@ from pymor.vectorarrays.numpy import NumpyVectorSpace
 
 
 class EmpiricalInterpolatedOperator(Operator):
-    """Interpolate an |Operator| using Empirical Operator Interpolation.
+    r"""Interpolate an |Operator| using Empirical Operator Interpolation.
 
-    Let `L` be an |Operator|, `0 <= c_1, ..., c_M < L.range.dim` indices
-    of interpolation DOFs and let `b_1, ..., b_M in R^(L.range.dim)` be collateral
-    basis vectors. If moreover `ψ_j(U)` denotes the j-th component of `U`, the
-    empirical interpolation `L_EI` of `L` w.r.t. the given data is given by ::
+    Let :math:`L` be an |Operator|, :math:`0 \leq c_1, \ldots, c_M < \mathtt{L.range.dim}`
+    indices of interpolation DOFs and let :math:`b_1, \ldots, b_M \in \R^{\mathtt{L.range.dim}}`
+    be collateral basis vectors. If moreover :math:`\psi_j(U)` denotes the :math:`j`-th
+    component of :math:`U`, the empirical interpolation :math:`L_{\mathrm{EI}}` of :math:`L`
+    w.r.t. the given data is given by
 
-      |                M
-      |   L_EI(U, μ) = ∑ b_i⋅λ_i     such that
-      |               i=1
-      |
-      |   ψ_(c_i)(L_EI(U, μ)) = ψ_(c_i)(L(U, μ))   for i=0,...,M
+    .. math::
+
+        L_{\mathrm{EI}}(U, \mu) = \sum_{i=1}^M b_i \lambda_i,
+
+    where the coefficients :math:`\lambda_i` are chosen such that
+
+    .. math::
+
+        \psi_{c_i}(L_{\mathrm{EI}}(U, \mu)) = \psi_{c_i}(L(U, \mu)), \qquad i = 1, \ldots, M.
 
     Since the original operator only has to be evaluated at the given interpolation
     DOFs, |EmpiricalInterpolatedOperator| calls
@@ -50,11 +55,11 @@ class EmpiricalInterpolatedOperator(Operator):
     operator
         The |Operator| to interpolate.
     interpolation_dofs
-        List or 1D |NumPy array| of the interpolation DOFs `c_1, ..., c_M`.
+        List or 1D |NumPy array| of the interpolation DOFs :math:`c_1, \ldots, c_M`.
     collateral_basis
-        |VectorArray| containing the collateral basis `b_1, ..., b_M`.
+        |VectorArray| containing the collateral basis :math:`b_1, \ldots, b_M`.
     triangular
-        If `True`, assume that ψ_(c_i)(b_j) = 0  for i < j, which means
+        If `True`, assume that :math:`\psi_{c_i}(b_j) = 0` for :math:`i < j`, which means
         that the interpolation matrix is triangular.
     solver
         The |Solver| for the operator.
