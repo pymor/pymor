@@ -40,11 +40,11 @@ def main(
     r"""Reduced basis approximation of the heat equation.
 
     This demo constructs reduced order models for a parametric heat equation on the unit square
-    with a high-conductivity channel and two parametrized channels, where the conductivity
-    :math:`\mu \in [1, 100]` of the two parametrized channels is the parameter. The problem is
-    given by :func:`~pymor.models.examples.heat_equation_example` and is discretized with linear
-    finite elements using pyMOR's builtin discretizer or with quadratic finite elements using
-    FEniCS. The reduced basis is computed using one of the following algorithms:
+    with a high-conductivity channel and two parametrized channels, where the
+    conductivity :math:`\mu \in [1, 100]` of the two parametrized channels is the parameter. The
+    problem is given by :func:`~pymor.models.examples.heat_equation_example` and is discretized
+    with linear finite elements using pyMOR's builtin discretizer or with quadratic finite elements
+    using FEniCS. The reduced basis is computed using one of the following algorithms:
 
     - the POD-greedy algorithm (:cite:`HO08`) on a uniform training set
       ('greedy', :func:`~pymor.algorithms.greedy.rb_greedy`), which in each step extends the
@@ -55,11 +55,11 @@ def main(
     - POD of all solution trajectories on a uniform training set, compressing in time and
       parameter at once ('pod', :func:`~pymor.algorithms.pod.pod`).
 
-    The reduced order model is constructed by Galerkin projection using
-    :class:`~pymor.reductors.parabolic.ParabolicRBReductor`, which also provides an a posteriori
-    error estimator. Finally, the reduced order model is evaluated on random test parameters
-    using :func:`~pymor.algorithms.error.reduction_error_analysis`, where the error is measured
-    in a discrete :math:`L^2`-in-time :math:`H^1_0`-seminorm, and the results are printed.
+    The reduced order model is constructed by Galerkin projection
+    using :class:`~pymor.reductors.parabolic.ParabolicRBReductor`, which also provides an a
+    posteriori error estimator. Finally, the reduced order model is evaluated on random test
+    parameters using :func:`~pymor.algorithms.error.reduction_error_analysis`, where the error is
+    measured in a discrete :math:`L^2`-in-time :math:`H^1_0`-seminorm, and the results are printed.
     Optionally, the reduced order model and the results are pickled, the reduction error is
     plotted over the basis size, and the full-order solution, the reduced solution and the
     error are visualized for the test parameter with the largest error.

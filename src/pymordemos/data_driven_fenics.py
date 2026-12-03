@@ -60,8 +60,8 @@ def main(
     and the absolute and relative errors and the speedup are printed.
 
     See :doc:`/tutorial_mor_with_ml` for background on machine learning methods for model order
-    reduction. For the same problem reduced using POD and empirical interpolation, see
-    :ref:`cyclopts-pymor-demo-fenics_nonlinear`, and for a linear problem discretized with
+    reduction. For the same problem reduced using POD and empirical interpolation,
+    see :ref:`cyclopts-pymor-demo-fenics_nonlinear`, and for a linear problem discretized with
     pyMOR's builtin discretizer, see :ref:`cyclopts-pymor-demo-data_driven`.
 
     Parameters

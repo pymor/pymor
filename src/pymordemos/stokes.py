@@ -24,10 +24,10 @@ def main(mu_low: float = 0.01, mu_high: float = 1000, modes: int = 50, n_tests: 
     r"""MOR for a parametric Stokes equation on the unit disk.
 
     This demo compares three projection methods for the reduced basis approximation of a
-    stationary Stokes equation. The full-order model is a
-    :class:`~pymor.models.saddle_point.SaddlePointModel` given by
-    :func:`~pymor.models.examples.stokes_2Dexample` with the body force
-    :math:`f(x) = (0, x_1)^\top`, where the dynamic viscosity :math:`\mu` is the parameter.
+    stationary Stokes equation. The full-order model is
+    a :class:`~pymor.models.saddle_point.SaddlePointModel` given
+    by :func:`~pymor.models.examples.stokes_2Dexample` with the body
+    force :math:`f(x) = (0, x_1)^\top`, where the dynamic viscosity :math:`\mu` is the parameter.
     First, the full-order model is solved for randomly sampled viscosities, and separate POD
     bases (:func:`~pymor.algorithms.pod.pod`) for the velocity and the pressure are computed
     from these snapshots. Then, reduced order models are constructed using

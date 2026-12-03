@@ -42,8 +42,8 @@ def main(
 
     See :class:`~pymor.algorithms.ml.nn.regressor.NeuralNetworkRegressor` for the implementation
     and :doc:`/tutorial_mor_with_ml` for background on neural networks and their use in model
-    order reduction. For the approximation of the same function using kernel methods, see
-    :ref:`cyclopts-pymor-demo-vkoga`.
+    order reduction. For the approximation of the same function using kernel methods,
+    see :ref:`cyclopts-pymor-demo-vkoga`.
 
     Parameters
     ----------

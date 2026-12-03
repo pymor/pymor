@@ -20,9 +20,9 @@ def main(
     r"""DMD system identification demo.
 
     This demo identifies a linear discrete-time system :math:`x_{k+1} = A x_k` from trajectory
-    data using dynamic mode decomposition (DMD). The system matrix :math:`A` is a random
-    :math:`n \times n` matrix normalized to Frobenius norm one, and the trajectory is generated
-    from the initial state :math:`x_0 = (1, \dots, 1)^\top`. The DMD
+    data using dynamic mode decomposition (DMD). The system matrix :math:`A` is a
+    random :math:`n \times n` matrix normalized to Frobenius norm one, and the trajectory is
+    generated from the initial state :math:`x_0 = (1, \dots, 1)^\top`. The DMD
     (:func:`~pymor.algorithms.dmd.dmd`, :cite:`TRLBK14`) of the trajectory yields a low-rank
     approximation of :math:`A`, and the original matrix, its approximation and the error in the
     Frobenius norm are printed. If the trajectory spans the whole state space, :math:`A` is

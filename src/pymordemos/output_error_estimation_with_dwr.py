@@ -44,8 +44,8 @@ def main(
     training parameter, as well as the minimum and maximum output errors and estimates of the
     standard and DWR approaches over the training set for increasing reduced basis sizes.
 
-    For output error estimation without the DWR approach, including instationary problems, see
-    :ref:`cyclopts-pymor-demo-output_error_estimation`.
+    For output error estimation without the DWR approach, including instationary problems,
+    see :ref:`cyclopts-pymor-demo-output_error_estimation`.
 
     Parameters
     ----------

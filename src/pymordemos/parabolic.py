@@ -34,8 +34,8 @@ def heat(
     two bars at the top, whose conductivity is given by the parameter `top`. The initial
     temperature is 10 on the middle bar and 0 elsewhere. A heat flux is prescribed on the bottom
     boundary below the middle bar, and homogeneous Dirichlet boundary conditions are imposed on
-    the remaining edges. For a reduced basis approximation of a similar problem, see
-    :ref:`cyclopts-pymor-demo-parabolic_mor`.
+    the remaining edges. For a reduced basis approximation of a similar problem,
+    see :ref:`cyclopts-pymor-demo-parabolic_mor`.
 
     Parameters
     ----------
@@ -96,9 +96,9 @@ def dar(
     """Diffusion advection reaction problem.
 
     Solves a diffusion-advection-reaction equation on the unit square with diffusion coefficient
-    0.01, reaction coefficient 0.5 and an advection field pointing in the negative
-    :math:`x_1`-direction, whose speed is the parameter. The initial data is 10 on the square
-    :math:`[0.3, 0.7]^2` and 0 elsewhere, and homogeneous Dirichlet boundary conditions are
+    0.01, reaction coefficient 0.5 and an advection field pointing in the
+    negative :math:`x_1`-direction, whose speed is the parameter. The initial data is 10 on the
+    square :math:`[0.3, 0.7]^2` and 0 elsewhere, and homogeneous Dirichlet boundary conditions are
     imposed.
 
     Parameters

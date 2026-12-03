@@ -57,15 +57,15 @@ def main(
     The reduced basis is computed by one of the algorithms 'naive', 'greedy', 'adaptive_greedy'
     or 'pod' (see :ref:`cyclopts-pymor-demo-thermalblock`), and the reduced order model is
     constructed by Galerkin projection using :class:`~pymor.reductors.coercive.CoerciveRBReductor`.
-    Finally, the reduced order model is evaluated on random test parameters using
-    :func:`~pymor.algorithms.error.reduction_error_analysis`. The results are printed and
+    Finally, the reduced order model is evaluated on random test parameters
+    using :func:`~pymor.algorithms.error.reduction_error_analysis`. The results are printed and
     plotted, and the reduced order model and the results are pickled to the files
     `reduced_model.out` and `results.out`. Optionally, the full-order solution, the reduced
     solution and the error are visualized for the test parameter with the largest error.
 
     See :doc:`/tutorial_external_solver` for an introduction to coupling pyMOR with external
-    solvers. For more options to configure the reduction process, see
-    :ref:`cyclopts-pymor-demo-thermalblock`.
+    solvers. For more options to configure the reduction process,
+    see :ref:`cyclopts-pymor-demo-thermalblock`.
 
     Parameters
     ----------

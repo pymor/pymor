@@ -19,8 +19,8 @@ Analysis of pickled reduced order models.
 
 This demo analyzes a pickled reduced order model by evaluating it for random parameters
 and comparing its error estimates with the actual reduction errors. The required files are
-created by :ref:`cyclopts-pymor-demo-thermalblock` or
-:ref:`cyclopts-pymor-demo-thermalblock_adaptive` with the `--pickle` option, which writes the
+created by :ref:`cyclopts-pymor-demo-thermalblock`
+or :ref:`cyclopts-pymor-demo-thermalblock_adaptive` with the `--pickle` option, which writes the
 reduced model and the parameter space to `<prefix>_reduced` and the full-order model and the
 reductor to `<prefix>_detailed`. The command `histogram` shows the distribution of the
 estimated and actual errors, and the command `convergence` shows how the errors and the

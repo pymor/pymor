@@ -41,18 +41,18 @@ def main(
 
         \partial_t u + \partial_x (v u^\mu) = 0, \qquad x \in [0, 2],\ t \in [0, 0.3],
 
-    given by :func:`~pymor.analyticalproblems.burgers.burgers_problem` for a fixed exponent
-    :math:`\mu`. The problem is discretized with finite volumes using the Engquist-Osher flux
-    (:func:`~pymor.discretizers.builtin.fv.discretize_instationary_fv`). The full-order solution
-    is computed and visualized, and its DMD is computed using
-    :func:`~pymor.algorithms.dmd.dmd` (:cite:`TRLBK14`) in the standard and the exact variant,
-    where the number of modes is determined by truncating the singular values of the snapshot
-    matrix. The plots show the real and imaginary parts of the standard and exact DMD modes, as
-    well as the DMD eigenvalues, either as discrete-time eigenvalues together with the unit
-    circle or as continuous-time eigenvalues.
+    given by :func:`~pymor.analyticalproblems.burgers.burgers_problem` for a fixed
+    exponent :math:`\mu`. The problem is discretized with finite volumes using the Engquist-Osher
+    flux (:func:`~pymor.discretizers.builtin.fv.discretize_instationary_fv`). The full-order
+    solution is computed and visualized, and its DMD is computed
+    using :func:`~pymor.algorithms.dmd.dmd` (:cite:`TRLBK14`) in the standard and the exact
+    variant, where the number of modes is determined by truncating the singular values of the
+    snapshot matrix. The plots show the real and imaginary parts of the standard and exact DMD
+    modes, as well as the DMD eigenvalues, either as discrete-time eigenvalues together with the
+    unit circle or as continuous-time eigenvalues.
 
-    For the identification of a linear system from trajectory data using DMD, see
-    :ref:`cyclopts-pymor-demo-dmd_identification`. For the two-dimensional Burgers-type
+    For the identification of a linear system from trajectory data using DMD,
+    see :ref:`cyclopts-pymor-demo-dmd_identification`. For the two-dimensional Burgers-type
     equation, see :ref:`cyclopts-pymor-demo-burgers`.
 
     Parameters

@@ -29,8 +29,8 @@ def main(
     r"""Solves the Poisson equation in 2D using pyMOR's builtin discretization toolkit.
 
     This demo solves a Poisson equation :math:`-\Delta u = f` on the unit square with Dirichlet
-    and Neumann boundary conditions. The analytical problem is given as a
-    :class:`~pymor.analyticalproblems.elliptic.StationaryProblem`, where the data can be chosen
+    and Neumann boundary conditions. The analytical problem is given as
+    a :class:`~pymor.analyticalproblems.elliptic.StationaryProblem`, where the data can be chosen
     as follows:
 
     - right-hand side: :math:`f = 10` (0) or :math:`f = 1000 (x_1 - 0.5)^2` (1),
@@ -47,8 +47,8 @@ def main(
     outputs of the problem, are printed.
 
     See :doc:`/tutorial_builtin_discretizer` for an introduction to pyMOR's builtin
-    discretization toolkit. For parametric elliptic problems, see
-    :ref:`cyclopts-pymor-demo-elliptic2` and :ref:`cyclopts-pymor-demo-elliptic_oned`, and for
+    discretization toolkit. For parametric elliptic problems,
+    see :ref:`cyclopts-pymor-demo-elliptic2` and :ref:`cyclopts-pymor-demo-elliptic_oned`, and for
     an unstructured mesh, see :ref:`cyclopts-pymor-demo-elliptic_unstructured`.
 
     Parameters

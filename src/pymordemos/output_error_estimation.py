@@ -41,16 +41,16 @@ def main(
     The thermal block problems are discretized with linear finite elements using pyMOR's
     builtin discretizer. A reduced basis is computed by POD (:func:`~pymor.algorithms.pod.pod`)
     from the solution snapshots for uniformly sampled training parameters. The reduced order
-    model is constructed by Galerkin projection using
-    :class:`~pymor.reductors.coercive.SimpleCoerciveRBReductor` or
-    :class:`~pymor.reductors.coercive.CoerciveRBReductor` for the stationary problems and by
-    :class:`~pymor.reductors.parabolic.ParabolicRBReductor` for the instationary problems.
+    model is constructed by Galerkin projection
+    using :class:`~pymor.reductors.coercive.SimpleCoerciveRBReductor`
+    or :class:`~pymor.reductors.coercive.CoerciveRBReductor` for the stationary problems and
+    by :class:`~pymor.reductors.parabolic.ParabolicRBReductor` for the instationary problems.
     The plots show the output error and its estimate for each training parameter, as well as
     the maximum and minimum output errors and estimates over the training set for increasing
     reduced basis sizes.
 
-    For output error estimation using the dual-weighted residual approach, see
-    :ref:`cyclopts-pymor-demo-output_error_estimation_with_dwr`.
+    For output error estimation using the dual-weighted residual approach,
+    see :ref:`cyclopts-pymor-demo-output_error_estimation_with_dwr`.
 
     Parameters
     ----------

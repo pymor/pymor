@@ -44,8 +44,8 @@ def main(
 ):
     """Reduced basis approximation of the thermal block problem.
 
-    This demo constructs reduced order models for the thermal block problem given by
-    :func:`~pymor.analyticalproblems.thermalblock.thermal_block_problem`, where the diffusion
+    This demo constructs reduced order models for the thermal block problem given
+    by :func:`~pymor.analyticalproblems.thermalblock.thermal_block_problem`, where the diffusion
     coefficient on each of the XBLOCKS x YBLOCKS blocks is a parameter in :math:`[0.1, 1]`.
     The problem is discretized with linear finite elements using either pyMOR's builtin
     discretizer or FEniCS. The reduced basis is computed using one of the following algorithms:
@@ -58,21 +58,21 @@ def main(
     - POD of solution snapshots on a uniform training set
       ('pod', :func:`~pymor.algorithms.pod.pod`).
 
-    The reduced order model is constructed by Galerkin projection using
-    :class:`~pymor.reductors.coercive.CoerciveRBReductor` or
-    :class:`~pymor.reductors.coercive.SimpleCoerciveRBReductor`, which differ in how the
+    The reduced order model is constructed by Galerkin projection
+    using :class:`~pymor.reductors.coercive.CoerciveRBReductor`
+    or :class:`~pymor.reductors.coercive.SimpleCoerciveRBReductor`, which differ in how the
     residual-based a posteriori error estimator is computed. The greedy algorithms can use
     this error estimator or the true error for selecting parameters. Finally, the reduced
-    order model is evaluated on random test parameters using
-    :func:`~pymor.algorithms.error.reduction_error_analysis`, and the maximum errors, the error
-    estimator effectivities and the condition numbers of the reduced systems are printed.
+    order model is evaluated on random test parameters
+    using :func:`~pymor.algorithms.error.reduction_error_analysis`, and the maximum errors, the
+    error estimator effectivities and the condition numbers of the reduced systems are printed.
     Optionally, the computation can be parallelized using IPython, and the reduced model can
     be pickled for later analysis with :ref:`cyclopts-pymor-demo-analyze_pickle`.
 
     See :doc:`/tutorial_basis_generation` for an introduction to reduced basis generation. For a
     simplified version of this demo, see :ref:`cyclopts-pymor-demo-thermalblock_simple`, and for
-    a closer look at the adaptive greedy algorithm, see
-    :ref:`cyclopts-pymor-demo-thermalblock_adaptive`.
+    a closer look at the adaptive greedy algorithm,
+    see :ref:`cyclopts-pymor-demo-thermalblock_adaptive`.
 
     Parameters
     ----------

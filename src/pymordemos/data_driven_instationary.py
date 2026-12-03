@@ -40,15 +40,15 @@ def main(
     learning methods. Problem number 0 considers the incompressible Navier-Stokes equations in a
     two-dimensional lid-driven cavity with the Reynolds number in :math:`[1, 50]` as parameter,
     discretized with Taylor-Hood finite elements using FEniCS. Problem number 1 considers a
-    one-dimensional Burgers-type equation given by
-    :func:`~pymor.analyticalproblems.burgers.burgers_problem` with the exponent in the flux as
-    parameter, discretized with finite volumes using
-    :func:`~pymor.discretizers.builtin.fv.discretize_instationary_fv`. First, the full-order
-    solutions and outputs are computed for uniformly sampled training parameters. Then, a
-    :class:`~pymor.reductors.data_driven.DataDrivenPODReductor` computes a reduced basis by POD
-    and trains a regressor to predict the reduced coefficients. A separate
-    :class:`~pymor.reductors.data_driven.DataDrivenReductor` is trained to predict the output.
-    One of the following regressors can be selected:
+    one-dimensional Burgers-type equation given
+    by :func:`~pymor.analyticalproblems.burgers.burgers_problem` with the exponent in the flux as
+    parameter, discretized with finite volumes
+    using :func:`~pymor.discretizers.builtin.fv.discretize_instationary_fv`. First, the full-order
+    solutions and outputs are computed for uniformly sampled training parameters. Then,
+    a :class:`~pymor.reductors.data_driven.DataDrivenPODReductor` computes a reduced basis by POD
+    and trains a regressor to predict the reduced coefficients. A
+    separate :class:`~pymor.reductors.data_driven.DataDrivenReductor` is trained to predict the
+    output. One of the following regressors can be selected:
 
     - a fully connected neural network using PyTorch
       ('fcnn', :class:`~pymor.algorithms.ml.nn.regressor.NeuralNetworkRegressor`),

@@ -35,12 +35,12 @@ def main(
 ):
     r"""Compression of snapshot data with the HAPOD algorithm.
 
-    This demo compares the hierarchical approximate proper orthogonal decomposition (HAPOD)
-    :cite:`HLR18` with the standard POD for compressing solution snapshots. The snapshots
+    This demo compares the hierarchical approximate proper orthogonal decomposition
+    (HAPOD) :cite:`HLR18` with the standard POD for compressing solution snapshots. The snapshots
     are the solution trajectories of a two-dimensional Burgers-type equation
     (:func:`~pymor.analyticalproblems.burgers.burgers_problem_2d`) for randomly sampled
-    parameters, discretized with finite volumes using
-    :func:`~pymor.discretizers.builtin.fv.discretize_instationary_fv`. The snapshot data is
+    parameters, discretized with finite volumes
+    using :func:`~pymor.discretizers.builtin.fv.discretize_instationary_fv`. The snapshot data is
     compressed using
 
     - the standard POD (:func:`~pymor.algorithms.pod.pod`),
@@ -56,8 +56,8 @@ def main(
     processes or threads. A table with the mean approximation errors, the numbers of modes and
     the computation times of all methods is printed.
 
-    For the use of the POD in reduced basis methods, see
-    :ref:`cyclopts-pymor-demo-thermalblock`.
+    For the use of the POD in reduced basis methods,
+    see :ref:`cyclopts-pymor-demo-thermalblock`.
 
     Parameters
     ----------

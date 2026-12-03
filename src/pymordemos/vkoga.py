@@ -52,8 +52,8 @@ def main(training_points_sampling: Literal['random', 'uniform'] = 'random',
 
     See :class:`~pymor.algorithms.ml.vkoga.regressor.VKOGARegressor` for the implementation
     and :doc:`/tutorial_mor_with_ml` for a background on kernel methods and their use in
-    model order reduction. For a function of two variables, see
-    :ref:`cyclopts-pymor-demo-vkoga_2d_input`.
+    model order reduction. For a function of two variables,
+    see :ref:`cyclopts-pymor-demo-vkoga_2d_input`.
 
     Parameters
     ----------

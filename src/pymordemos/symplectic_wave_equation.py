@@ -52,8 +52,8 @@ def main(final_time: float = 10., rbsize: int = 80):
     respective projection error. Note that compared to the experiments in :cite:`PM16`, the POD
     gives better results here.
 
-    For structure-preserving model order reduction of port-Hamiltonian systems, see
-    :ref:`cyclopts-pymor-demo-phlti`.
+    For structure-preserving model order reduction of port-Hamiltonian systems,
+    see :ref:`cyclopts-pymor-demo-phlti`.
 
     Parameters
     ----------

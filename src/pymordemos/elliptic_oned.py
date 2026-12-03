@@ -31,9 +31,9 @@ def main(
 
         -\big(((1 - x)\mu + x) u'\big)' = f
 
-    on the unit interval with homogeneous Dirichlet boundary conditions, where
-    :math:`\mu \in [0.1, 1]` is the parameter and the right-hand side is :math:`f = 10` (0) or
-    :math:`f = 1000 (x - 0.5)^2` (1). The problem is discretized with finite elements
+    on the unit interval with homogeneous Dirichlet boundary conditions,
+    where :math:`\mu \in [0.1, 1]` is the parameter and the right-hand side is :math:`f = 10` (0)
+    or :math:`f = 1000 (x - 0.5)^2` (1). The problem is discretized with finite elements
     (:func:`~pymor.discretizers.builtin.cg.discretize_stationary_cg`) or finite volumes
     (:func:`~pymor.discretizers.builtin.fv.discretize_stationary_fv`) and solved for ten
     uniformly sampled parameters, and the solutions are visualized.

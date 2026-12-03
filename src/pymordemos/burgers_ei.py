@@ -56,12 +56,12 @@ def main(
 
     This demo constructs a reduced order model for the two-dimensional Burgers-type equation
     from :ref:`cyclopts-pymor-demo-burgers`, where the exponent :math:`\mu` in the flux is the
-    parameter. The problem is given by
-    :func:`~pymor.analyticalproblems.burgers.burgers_problem_2d` and is discretized with finite
+    parameter. The problem is given
+    by :func:`~pymor.analyticalproblems.burgers.burgers_problem_2d` and is discretized with finite
     volumes using :func:`~pymor.discretizers.builtin.fv.discretize_instationary_fv`. Since the
-    nonlinear finite volume operator cannot be projected efficiently, it is replaced by an
-    :class:`~pymor.operators.ei.EmpiricalInterpolatedOperator` using
-    :func:`~pymor.algorithms.ei.interpolate_operators`. The collateral basis and the
+    nonlinear finite volume operator cannot be projected efficiently, it is replaced by
+    an :class:`~pymor.operators.ei.EmpiricalInterpolatedOperator`
+    using :func:`~pymor.algorithms.ei.interpolate_operators`. The collateral basis and the
     interpolation DOFs are computed from evaluations of the operator on solution snapshots for
     uniformly sampled parameters, using one of the following algorithms:
 
@@ -80,9 +80,9 @@ def main(
     visualized.
 
     See :doc:`/tutorial_basis_generation` for an introduction to reduced basis generation. For
-    empirical interpolation of a parameter-dependent coefficient function, see
-    :ref:`cyclopts-pymor-demo-function_ei`, and for a nonlinear problem discretized with FEniCS,
-    see :ref:`cyclopts-pymor-demo-fenics_nonlinear`.
+    empirical interpolation of a parameter-dependent coefficient function,
+    see :ref:`cyclopts-pymor-demo-function_ei`, and for a nonlinear problem discretized with
+    FEniCS, see :ref:`cyclopts-pymor-demo-fenics_nonlinear`.
 
     Parameters
     ----------

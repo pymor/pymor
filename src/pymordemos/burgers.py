@@ -33,10 +33,10 @@ def main(
     r"""Solves a two-dimensional Burgers-type equation.
 
     This demo solves a two-dimensional Burgers-type equation for a given exponent :math:`\mu`
-    in the flux. The analytical problem is given by
-    :func:`~pymor.analyticalproblems.burgers.burgers_problem_2d`, where the initial data can be
-    chosen as a sine or a bump function. It is discretized with finite volumes using
-    :func:`~pymor.discretizers.builtin.fv.discretize_instationary_fv` on a rectangular
+    in the flux. The analytical problem is given
+    by :func:`~pymor.analyticalproblems.burgers.burgers_problem_2d`, where the initial data can be
+    chosen as a sine or a bump function. It is discretized with finite volumes
+    using :func:`~pymor.discretizers.builtin.fv.discretize_instationary_fv` on a rectangular
     (:class:`~pymor.discretizers.builtin.grids.rect.RectGrid`) or triangular
     (:class:`~pymor.discretizers.builtin.grids.tria.TriaGrid`) grid, and the numerical flux can
     be chosen from the Lax-Friedrichs, Engquist-Osher and simplified Engquist-Osher fluxes.
@@ -45,8 +45,8 @@ def main(
     See :doc:`/tutorial_builtin_discretizer` for an introduction to pyMOR's builtin
     discretization toolkit. For model order reduction of this problem using empirical
     interpolation, see :ref:`cyclopts-pymor-demo-burgers_ei`, and for dynamic mode
-    decomposition applied to a one-dimensional Burgers-type equation, see
-    :ref:`cyclopts-pymor-demo-burgers_dmd`.
+    decomposition applied to a one-dimensional Burgers-type equation,
+    see :ref:`cyclopts-pymor-demo-burgers_dmd`.
 
     Parameters
     ----------

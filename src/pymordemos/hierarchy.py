@@ -44,13 +44,13 @@ def main(
 
     This demo evaluates an adaptive :class:`~pymor.models.hierarchy.ModelHierarchy` consisting
     of the full-order model, a reduced basis model and, optionally, a data-driven surrogate.
-    Problem number 0 is a stationary parametric diffusion problem given by
-    :func:`~pymor.models.examples.two_dimensional_parametric_diffusion`, and problem number 1 is
-    a parabolic problem with the diffusion coefficient given by
-    :func:`~pymor.analyticalproblems.text.text_problem`, discretized using
-    :func:`~pymor.discretizers.builtin.cg.discretize_instationary_cg`. The reduced basis model
-    is constructed by :class:`~pymor.reductors.coercive.CoerciveRBReductor` or
-    :class:`~pymor.reductors.parabolic.ParabolicRBReductor`, respectively. The data-driven
+    Problem number 0 is a stationary parametric diffusion problem given
+    by :func:`~pymor.models.examples.two_dimensional_parametric_diffusion`, and problem number 1 is
+    a parabolic problem with the diffusion coefficient given
+    by :func:`~pymor.analyticalproblems.text.text_problem`, discretized
+    using :func:`~pymor.discretizers.builtin.cg.discretize_instationary_cg`. The reduced basis
+    model is constructed by :class:`~pymor.reductors.coercive.CoerciveRBReductor`
+    or :class:`~pymor.reductors.parabolic.ParabolicRBReductor`, respectively. The data-driven
     surrogate is constructed by :class:`~pymor.reductors.data_driven.AdaptiveDataDrivenReductor`
     and approximates the reduced coefficients of the reduced basis model using one of the
     following regressors:
@@ -70,10 +70,10 @@ def main(
     relative errors and the number of evaluations of each model are printed. Optionally, the
     model usage, the runtimes and the estimated errors are plotted.
 
-    For non-adaptive model order reduction with machine learning methods, see
-    :ref:`cyclopts-pymor-demo-data_driven` and :ref:`cyclopts-pymor-demo-data_driven_instationary`.
-    See :doc:`/tutorial_mor_with_ml` for background on machine learning methods for model order
-    reduction.
+    For non-adaptive model order reduction with machine learning methods,
+    see :ref:`cyclopts-pymor-demo-data_driven`
+    and :ref:`cyclopts-pymor-demo-data_driven_instationary`. See :doc:`/tutorial_mor_with_ml` for
+    background on machine learning methods for model order reduction.
 
     Parameters
     ----------
