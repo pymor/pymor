@@ -119,3 +119,11 @@ def test_order_zero_norms(sampling_time, parametric):
         assert m.hankel_norm(mu=mu) == 0
         if sampling_time > 0:
             assert np.isclose(m.h2_norm(mu=mu), 5)
+    if sampling_time > 0:
+        assert np.isclose(lti.l2_norm(mu=mu), 5)
+
+
+def test_l2_norm_parametric():
+    # for mu = 0.5, A = -0.5 and B = C = D = 1, so the impulse response is 1, 1, -0.5, 0.25, ...
+    m = get_model('LTIModel', 1, True)
+    assert np.isclose(m.l2_norm(mu=0.5), np.sqrt(7 / 3))

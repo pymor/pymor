@@ -1379,7 +1379,7 @@ class LTIModel(Model):
         ast_spectrum = self.get_ast_spectrum(mu=mu)
 
         if len(ast_spectrum[0]) == 0:
-            return self.h2_norm()
+            return self.h2_norm(mu=mu)
 
         K = bernoulli_stabilize(A, E, C.as_source_array(mu=mu), ast_spectrum, trans=False,
                                 solver=self.matrix_equation_solvers.bernoulli)
