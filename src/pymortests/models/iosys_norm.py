@@ -79,6 +79,16 @@ def get_order_zero_models(sampling_time, parametric):
 
 @pytest.mark.parametrize('parametric', [False, True])
 @pytest.mark.parametrize('sampling_time', [0, 1])
+def test_order_zero_poles(sampling_time, parametric):
+    lti, som, mu = get_order_zero_models(sampling_time, parametric)
+    assert lti.poles(mu=mu).shape == (0,)
+    assert som.poles(mu=mu).shape == (0,)
+    lev, ew, rev = lti.get_ast_spectrum(mu=mu)
+    assert len(lev) == len(ew) == len(rev) == 0
+
+
+@pytest.mark.parametrize('parametric', [False, True])
+@pytest.mark.parametrize('sampling_time', [0, 1])
 def test_order_zero_gramians(sampling_time, parametric):
     lti, som, mu = get_order_zero_models(sampling_time, parametric)
 

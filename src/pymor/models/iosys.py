@@ -1016,6 +1016,9 @@ class LTIModel(Model):
 
     @cached
     def _poles(self, mu=None):
+        if self.order == 0:
+            return np.empty(0)
+
         A = self.A.assemble(mu=mu)
         E = self.E.assemble(mu=mu)
 
@@ -1245,6 +1248,8 @@ class LTIModel(Model):
             of = self.gramian(('br_o_lr', gamma), mu=mu)
         else:
             raise ValueError(f'Unknown typ ({typ}).')
+        if self.order == 0:
+            return np.empty((0, 0)), np.empty(0), np.empty((0, 0))
         return spla.svd(self.E.apply2(of, cf, mu=mu), lapack_driver=svd_lapack_driver())
 
     def hsv(self, mu=None):
@@ -1537,6 +1542,9 @@ class LTIModel(Model):
         if not isinstance(mu, Mu):
             mu = self.parameters.parse(mu)
         assert self.parameters.assert_compatible(mu)
+
+        if self.order == 0:
+            return self.A.source.empty(), np.empty(0), self.A.range.empty()
 
         A, B, C, D, E = (op.assemble(mu=mu) for op in [self.A, self.B, self.C, self.D, self.E])
 
