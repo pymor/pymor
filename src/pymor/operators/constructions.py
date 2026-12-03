@@ -1222,7 +1222,7 @@ class AdjointOperator(Operator):
 
     def _apply_inverse(self, V, mu, initial_guess):
         if self.source_product:
-            V = self.source_product(V)
+            V = self.source_product.apply(V)
         U = self.operator.apply_inverse_adjoint(V, mu=mu,
                                                 initial_guess=initial_guess if not self.range_product else None)
         if self.range_product:
