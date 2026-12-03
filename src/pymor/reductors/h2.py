@@ -131,6 +131,8 @@ class GenericIRKAReductor(BasicObject):
         elif isinstance(rom0_params, np.ndarray):
             sigma = rom0_params
             _, b, c = self._order_to_sigma_b_c(len(rom0_params))
+            b = _conjugate_directions(sigma, b)
+            c = _conjugate_directions(sigma, c)
         elif isinstance(rom0_params, dict):
             sigma = rom0_params['sigma']
             b = rom0_params['b']
@@ -897,3 +899,22 @@ class VectorFittingReductor(BasicObject):
         psis = spla.lstsq(A, b)[0]
 
         return PoleResidueTransferFunction(lambdas, psis[:, np.newaxis], np.ones((r, 1))).to_lti()
+
+
+def _conjugate_directions(sigma, directions):
+    """Make tangential directions at complex conjugate points conjugates.
+
+    The direction at the conjugate partner of each point in the upper half-plane
+    is replaced by the conjugate of the direction at that point.
+    Points without a conjugate partner keep their directions.
+    """
+    directions = directions.copy()
+    tol = 100 * np.finfo(float).eps
+    paired = np.zeros(len(sigma), dtype=bool)
+    for i in np.flatnonzero(np.imag(sigma) > 0):
+        partners = np.flatnonzero(~paired & (np.imag(sigma) < 0)
+                                  & np.isclose(sigma, np.conj(sigma[i]), rtol=tol, atol=tol))
+        if len(partners) > 0:
+            directions[partners[0]] = directions[i].conj()
+            paired[partners[0]] = True
+    return directions

@@ -110,13 +110,14 @@ def test_gap_irka_conv_crit_independent_of_projection(conv_crit, rng):
     assert np.allclose(*conv_crits)
 
 
-@pytest.mark.parametrize('rom0_kind', ['order', 'sigma', 'dict', 'rom'])
+@pytest.mark.parametrize('rom0_kind', ['order', 'sigma', 'complex_sigma', 'dict', 'rom'])
 @pytest.mark.parametrize('name', IRKA_TYPE_REDUCTORS)
 def test_irka_type_reductors(name, rom0_kind, rng):
     fom = _random_mimo_lti(rng)
     rom0_params = {
         'order': 2,
         'sigma': np.array([1., 2.]),
+        'complex_sigma': np.array([1 + 1j, 1 - 1j]),
         'dict': {'sigma': np.array([1., 2.]), 'b': np.ones((2, 2)), 'c': np.ones((2, 2))},
         'rom': LTIModel.from_matrices(-np.diag([1., 2.]), np.ones((2, 2)), np.ones((2, 2))),
     }[rom0_kind]
