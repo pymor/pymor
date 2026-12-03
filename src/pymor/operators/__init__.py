@@ -2,4 +2,4 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""Discrete |Operators|."""
+"""|Operators| (linear and nonlinear, parametric and nonparametric)."""
