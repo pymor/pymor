@@ -857,15 +857,11 @@ class LTIModel(Model):
         if alpha is not None:
             if alpha == 0:
                 X = NumpyVectorSpace(0)
-                presets = None if self.parametric else {
-                    'c_lr': X.empty(), 'o_lr': X.empty(),
-                    'c_dense': np.zeros((0, 0)), 'o_dense': np.zeros((0, 0)), 'hsv': np.zeros(0),
-                    'h2_norm': 0., 'hinf_norm': 0., 'l2_norm': 0., 'linf_norm': 0., 'fpeak': 0.}
                 return LTIModel(ZeroOperator(X, X), ZeroOperator(X, self.B.source), ZeroOperator(self.C.range, X),
                                 D=_zero_operator(self.C.range, self.B.source, self.parameters),
                                 sampling_time=self.sampling_time,
                                 T=self.T, time_stepper=self.time_stepper, num_values=self.num_values,
-                                presets=presets, matrix_equation_solvers=self.matrix_equation_solvers)
+                                matrix_equation_solvers=self.matrix_equation_solvers)
 
             c = np.sqrt(abs(alpha))
             # the state and Gramian factors are scaled by c, the remaining presets by abs(alpha)
@@ -1060,6 +1056,9 @@ class LTIModel(Model):
 
     @cached
     def _gramian(self, typ, mu=None):
+        if self.order == 0:
+            return self.A.source.empty() if isinstance(typ, tuple) or typ.endswith('_lr') else np.zeros((0, 0))
+
         if typ == 'c_lr' and 'c_dense' in self.presets:
             return self.A.source.from_numpy(chol(self.presets['c_dense']))
         elif typ == 'o_lr' and 'o_dense' in self.presets:
@@ -1368,6 +1367,8 @@ class LTIModel(Model):
         norm
             Hankel-norm.
         """
+        if self.order == 0:
+            return 0.
         return self.hsv(mu=mu)[0]
 
     @cached
@@ -1440,12 +1441,16 @@ class LTIModel(Model):
     def _linf_norm(self, mu=None, ab13dd_equilibrate=False, tol=1e-10):
         if 'fpeak' in self.presets:
             return spla.norm(self.transfer_function.eval_tf(self.presets['fpeak']), ord=2), self.presets['fpeak']
-        elif not config.HAVE_SLYCOT:
-            raise NotImplementedError('The computation of the L-infinity norm requires slycot.')
 
         if not isinstance(mu, Mu):
             mu = self.parameters.parse(mu)
         assert self.parameters.assert_compatible(mu)
+
+        if self.order == 0:
+            # the transfer function is constant
+            return spla.norm(to_matrix(self.D, format='dense', mu=mu), ord=2), 0.
+        if not config.HAVE_SLYCOT:
+            raise NotImplementedError('The computation of the L-infinity norm requires slycot.')
 
         A, B, C, D, E = (op.assemble(mu=mu) for op in [self.A, self.B, self.C, self.D, self.E])
 

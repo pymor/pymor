@@ -257,7 +257,7 @@ def test_mul_scalar_lti_balanced(alpha):
     assert np.allclose(to_matrix(lti_alpha.D), alpha * D)
 
 
-@pytest.mark.parametrize('alpha', [4, -0.25])
+@pytest.mark.parametrize('alpha', [0, 4, -0.25])
 def test_mul_scalar_lti_presets(alpha):
     lti = get_lti_model()
     presets = {'poles': lti.poles(), 'c_lr': lti.gramian('c_lr'), 'o_dense': lti.gramian('o_dense'),
@@ -272,6 +272,15 @@ def test_mul_scalar_lti_presets(alpha):
     assert np.isclose(lti_alpha.linf_norm(), lti_alpha_ref.linf_norm())
 
 
+@pytest.mark.parametrize('alpha', [0, -2])
+def test_mul_scalar_tf_presets(alpha):
+    tf = get_model('TransferFunction', 0, False)
+    h2_norm = tf.h2_norm()
+    tf_alpha = alpha * tf.with_(presets={'h2_norm': h2_norm})
+    assert tf_alpha.presets == ({} if alpha == 0 else {'h2_norm': abs(alpha) * h2_norm})
+    assert np.isclose(tf_alpha.h2_norm(), abs(alpha) * h2_norm)
+
+
 @pytest.mark.parametrize('sampling_time', sampling_time_list)
 def test_mul_scalar_lti_zero(sampling_time):
     lti = get_lti_model().with_(sampling_time=sampling_time)
@@ -280,9 +289,11 @@ def test_mul_scalar_lti_zero(sampling_time):
     assert lti_zero.dim_input == lti.dim_input
     assert lti_zero.dim_output == lti.dim_output
     assert lti_zero.sampling_time == sampling_time
+    assert not lti_zero.presets
     assert lti_zero.gramian('c_lr').dim == 0
     assert lti_zero.gramian('o_dense').shape == (0, 0)
     assert lti_zero.hsv().shape == (0,)
+    assert lti_zero.hankel_norm() == 0
     if sampling_time == 0:
         assert lti_zero.h2_norm() == 0
         assert lti_zero.hinf_norm() == 0

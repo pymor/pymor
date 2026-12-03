@@ -531,8 +531,7 @@ class TransferFunction(CacheableObject, ParametricObject):
         if alpha is not None:
             if alpha == 0:
                 zero = lambda s, mu=None: np.zeros((self.dim_output, self.dim_input))
-                return self.with_(tf=zero, dtf=zero, presets=None if self.parametric else {'h2_norm': 0.},
-                                  new_type=TransferFunction)
+                return self.with_(tf=zero, dtf=zero, presets=None, new_type=TransferFunction)
             tf = lambda s, mu=None: alpha * self.eval_tf(s, mu=mu)
             dtf = (lambda s, mu=None: alpha * self.eval_dtf(s, mu=mu)) if self.dtf is not None else None
             presets = {'h2_norm': abs(alpha) * self.presets['h2_norm']} if 'h2_norm' in self.presets else None

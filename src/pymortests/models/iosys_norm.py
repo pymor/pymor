@@ -6,12 +6,15 @@ from unittest import mock
 
 import numpy as np
 import pytest
+import scipy.linalg as spla
 
-from pymor.models.iosys import LTIModel
+from pymor.models.iosys import LTIModel, SecondOrderModel
 from pymor.models.pole_residue import PoleResidueTransferFunction
 from pymor.models.transfer_function import TransferFunction
+from pymor.operators.constructions import IdentityOperator, ZeroOperator
 from pymor.operators.numpy import NumpyMatrixOperator
 from pymor.parameters.functionals import ProjectionParameterFunctional
+from pymor.vectorarrays.numpy import NumpyVectorSpace
 from pymortests.models.iosys_add_sub_mul import get_model
 
 pytestmark = pytest.mark.builtin
@@ -58,3 +61,61 @@ def test_h2_inner_warns_on_nonzero_feedthrough(alpha):
     with mock.patch.object(PoleResidueTransferFunction._logger, 'warning') as warning:
         assert np.allclose(tf.h2_inner(lti, mu=mu), 0.5)
     assert warning.called == (alpha != 0)
+
+
+def get_order_zero_models(sampling_time, parametric):
+    """Return an |LTIModel| and a |SecondOrderModel| without states and with nonzero D."""
+    D = NumpyMatrixOperator(np.array([[3., 0.], [0., -4.], [0., 0.]]))
+    if parametric:
+        D = ProjectionParameterFunctional('mu') * D
+    X = NumpyVectorSpace(0)
+    U, Y = D.source, D.range
+    lti = LTIModel(ZeroOperator(X, X), ZeroOperator(X, U), ZeroOperator(Y, X), D, sampling_time=sampling_time)
+    som = SecondOrderModel(IdentityOperator(X), ZeroOperator(X, X), ZeroOperator(X, X), ZeroOperator(X, U),
+                           ZeroOperator(Y, X), D=D, sampling_time=sampling_time)
+    mu = lti.parameters.parse(1.) if parametric else None
+    return lti, som, mu
+
+
+@pytest.mark.parametrize('parametric', [False, True])
+@pytest.mark.parametrize('sampling_time', [0, 1])
+def test_order_zero_gramians(sampling_time, parametric):
+    lti, som, mu = get_order_zero_models(sampling_time, parametric)
+
+    lti_types = ['c_lr', 'o_lr', 'c_dense', 'o_dense']
+    if sampling_time == 0:
+        lti_types += ['bs_c_lr', 'bs_o_lr', 'lqg_c_lr', 'lqg_o_lr', 'pr_c_lr', 'pr_o_lr', 'pr_c_dense', 'pr_o_dense',
+                      ('br_c_lr', 5.), ('br_o_lr', 5.)]
+    for typ in lti_types:
+        gramian = lti.gramian(typ, mu=mu)
+        if isinstance(typ, tuple) or typ.endswith('_lr'):
+            assert gramian in lti.solution_space
+            assert len(gramian) == 0
+        else:
+            assert gramian.shape == (0, 0)
+    assert lti.hsv(mu=mu).shape == (0,)
+
+    for typ in ('pc_lr', 'vc_lr', 'po_lr', 'vo_lr'):
+        gramian = som.gramian(typ, mu=mu)
+        assert gramian in som.solution_space
+        assert len(gramian) == 0
+    for typ in ('pc_dense', 'vc_dense', 'po_dense', 'vo_dense'):
+        assert som.gramian(typ, mu=mu).shape == (0, 0)
+    for sv in (som.psv, som.vsv, som.pvsv, som.vpsv):
+        assert sv(mu=mu).shape == (0,)
+
+
+@pytest.mark.parametrize('parametric', [False, True])
+@pytest.mark.parametrize('sampling_time', [0, 1])
+def test_order_zero_norms(sampling_time, parametric):
+    lti, som, mu = get_order_zero_models(sampling_time, parametric)
+    # the transfer function is the constant D with spectral norm 4 and Frobenius norm 5
+    assert np.isclose(lti.linf_norm(mu=mu), 4)
+    linf_norm, fpeak = lti.linf_norm(mu=mu, return_fpeak=True)
+    assert np.isclose(linf_norm, 4)
+    assert np.isclose(spla.norm(lti.transfer_function.eval_tf(fpeak, mu=mu), ord=2), 4)
+    for m in (lti, som):
+        assert np.isclose(m.hinf_norm(mu=mu), 4)
+        assert m.hankel_norm(mu=mu) == 0
+        if sampling_time > 0:
+            assert np.isclose(m.h2_norm(mu=mu), 5)
