@@ -96,7 +96,7 @@ class EmpiricalInterpolatedOperator(Operator):
 
     @property
     def operator(self):
-        if hasattr(self, 'restricted_operator'):
+        if isinstance(self._operator, weakref.ref):
             return self._operator()
         else:
             return self._operator
