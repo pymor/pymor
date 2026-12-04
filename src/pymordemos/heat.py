@@ -274,6 +274,8 @@ def run_mor_method(fom, w, reductor, reductor_short_name, r, stable=True, **redu
     plt.show()
 
 
+TAGS = ('instationary', 'linear', 'system-theoretic', 'builtin-discretizer')
+
 app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
@@ -281,22 +283,60 @@ def main(
     diameter: float = 0.1,
     r: int = 5
 ):
-    r"""2D heat equation demo.
+    r"""MOR for a 2D heat equation with boundary control and observation.
 
-    Discretization of the PDE:
+    This demo compares several system-theoretic model order reduction methods for a 2D heat equation
+    on the unit square, given
+    by :func:`~pymor.models.examples.heat_equation_non_parametric_example`:
 
     .. math::
         \begin{aligned}
-            \partial_t z(x, y, t) &= \Delta z(x, y, t),      & 0 < x, y < 1,\ t > 0 \\
-            -\nabla z(0, y, t) \cdot n &= z(0, y, t) - u(t), & 0 < y < 1, t > 0 \\
-            -\nabla z(1, y, t) \cdot n &= z(1, y, t),        & 0 < y < 1, t > 0 \\
-            -\nabla z(x, 0, t) \cdot n &= z(x, 0, t),        & 0 < x < 1, t > 0 \\
-            -\nabla z(x, 1, t) \cdot n &= z(x, 1, t),        & 0 < x < 1, t > 0 \\
-            z(x, y, 0) &= 0                                  & 0 < x, y < 1 \\
-            y(t) &= \int_0^1 z(1, y, t) dy,                  & t > 0
+            \partial_t z(\xi_1, \xi_2, t) &= \Delta z(\xi_1, \xi_2, t),
+            & 0 < \xi_1, \xi_2 < 1,\ t > 0, \\
+            -\nabla z(0, \xi_2, t) \cdot n &= z(0, \xi_2, t) - u(t),
+            & 0 < \xi_2 < 1,\ t > 0, \\
+            -\nabla z(1, \xi_2, t) \cdot n &= z(1, \xi_2, t),
+            & 0 < \xi_2 < 1,\ t > 0, \\
+            -\nabla z(\xi_1, 0, t) \cdot n &= z(\xi_1, 0, t),
+            & 0 < \xi_1 < 1,\ t > 0, \\
+            -\nabla z(\xi_1, 1, t) \cdot n &= z(\xi_1, 1, t),
+            & 0 < \xi_1 < 1,\ t > 0, \\
+            z(\xi_1, \xi_2, 0) &= 0,
+            & 0 < \xi_1, \xi_2 < 1, \\
+            y(t) &= \int_0^1 z(1, \xi_2, t) \,\mathrm{d}\xi_2,
+            & t > 0,
         \end{aligned}
 
-    where :math:`u(t)` is the input and :math:`y(t)` is the output.
+    where :math:`u(t)` is the input and :math:`y(t)` is the output. The problem is discretized with
+    linear finite elements using pyMOR's builtin discretizer, and the solution for the constant
+    input :math:`u(t) = 1` is visualized. The discretization is then converted into
+    an :class:`~pymor.models.iosys.LTIModel`. Its system norms are printed, and its Bode plot,
+    poles, Hankel singular values, and impulse and step responses are plotted.
+
+    Reduced-order models of order :math:`r` are computed using
+
+    - balanced truncation (BT, :class:`~pymor.reductors.bt.BTReductor`),
+    - linear quadratic Gaussian balanced truncation
+      (LQGBT, :class:`~pymor.reductors.bt.LQGBTReductor`),
+    - bounded-real balanced truncation (BRBT, :class:`~pymor.reductors.bt.BRBTReductor`),
+    - the iterative rational Krylov algorithm (IRKA, :class:`~pymor.reductors.h2.IRKAReductor`),
+      once with the default orthogonalization of the projection matrices and once using the Arnoldi
+      process,
+    - the two-sided iteration algorithm (TSIA, :class:`~pymor.reductors.h2.TSIAReductor`),
+    - one-sided IRKA (OS-IRKA, :class:`~pymor.reductors.h2.OneSidedIRKAReductor`), and
+    - modal truncation (MT, :class:`~pymor.reductors.mt.MTReductor`).
+
+    For each method, the relative :math:`\mathcal{H}_2`-, :math:`\mathcal{H}_\infty`- (only if
+    slycot is installed) and Hankel-errors are printed. The plots show the Bode plots of the
+    full-order and reduced-order models, the poles of the reduced-order model, the magnitude plot of
+    the error system, and the impulse and step responses of both models.
+
+    See :doc:`/tutorial_lti_systems` for an introduction to LTI systems in pyMOR,
+    and :doc:`/tutorial_bt` and :doc:`/tutorial_interpolation` for background on balanced truncation
+    and interpolatory methods. For a parametric 1D heat equation,
+    see :ref:`cyclopts-pymor-demo-parametric_heat`, for data-driven methods applied to the same
+    full-order model, see :ref:`cyclopts-pymor-demo-dd_heat`, and for an unstable heat equation,
+    see :ref:`cyclopts-pymor-demo-unstable_heat`.
 
     Parameters
     ----------

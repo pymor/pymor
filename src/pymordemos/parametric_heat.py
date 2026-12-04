@@ -256,11 +256,59 @@ def run_mor_method_param(fom, r, w, mus, reductor_cls, reductor_short_name, **re
 
     plt.show()
 
-app = App(help_on_error=True)
+TAGS = ('instationary', 'linear', 'parametric', 'system-theoretic', 'builtin-discretizer')
+
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(diameter: float = 0.01, r: int = 5):
-    """Parametric 1D heat equation example.
+    r"""MOR for a parametric 1D heat equation with boundary control and observation.
+
+    This demo compares several system-theoretic model order reduction methods for a parametric 1D
+    heat equation, given by :func:`~pymor.models.examples.heat_equation_1d_example`:
+
+    .. math::
+        \begin{aligned}
+            \partial_t z(\xi, t) &= \partial_\xi \bigl(d_\mu(\xi) \partial_\xi z(\xi, t)\bigr),
+            & 0 < \xi < 1,\ t > 0, \\
+            \partial_\xi z(0, t) &= z(0, t) - u(t), & t > 0, \\
+            -\mu \partial_\xi z(1, t) &= z(1, t), & t > 0, \\
+            z(\xi, 0) &= 0, & 0 < \xi < 1, \\
+            y(t) &= z(1, t), & t > 0,
+        \end{aligned}
+
+    where :math:`u(t)` is the input, :math:`y(t)` is the output, and the diffusivity
+    is :math:`d_\mu(\xi) = 1` for :math:`\xi \le 1/2` and :math:`d_\mu(\xi) = \mu`
+    for :math:`\xi > 1/2`. The problem is discretized with linear finite elements using pyMOR's
+    builtin discretizer, and the solutions for the constant input :math:`u(t) = 1` and the parameter
+    values :math:`\mu \in \{0.1, 1, 10\}` are visualized. The discretization is then converted into
+    a parametric :class:`~pymor.models.iosys.LTIModel`. For each of these parameter values, its
+    system norms are printed, and its Bode plot, poles, Hankel singular values, and impulse and step
+    responses are plotted.
+
+    For each parameter value, a non-parametric reduced-order model of order :math:`r` is computed
+    using
+
+    - balanced truncation (BT, :class:`~pymor.reductors.bt.BTReductor`),
+    - linear quadratic Gaussian balanced truncation
+      (LQGBT, :class:`~pymor.reductors.bt.LQGBTReductor`),
+    - bounded-real balanced truncation (BRBT, :class:`~pymor.reductors.bt.BRBTReductor`),
+    - the iterative rational Krylov algorithm (IRKA, :class:`~pymor.reductors.h2.IRKAReductor`),
+    - the two-sided iteration algorithm (TSIA, :class:`~pymor.reductors.h2.TSIAReductor`),
+    - one-sided IRKA (OS-IRKA, :class:`~pymor.reductors.h2.OneSidedIRKAReductor`), and
+    - modal truncation (MT, :class:`~pymor.reductors.mt.MTReductor`).
+
+    For each method and parameter value, the
+    relative :math:`\mathcal{H}_2`-, :math:`\mathcal{H}_\infty`- (only if slycot is installed) and
+    Hankel-errors are printed. The plots show the Bode plots, the poles, and the impulse and step
+    responses of the reduced-order models, as well as the magnitude plots of the error systems.
+
+    See :doc:`/tutorial_lti_systems` for an introduction to LTI systems in pyMOR. For a
+    non-parametric 2D heat equation, see :ref:`cyclopts-pymor-demo-heat`, and for a data-driven
+    parametric reduced-order model of the same full-order model,
+    see :ref:`cyclopts-pymor-demo-dd_parametric_heat`. Other parametric systems are considered
+    in :ref:`cyclopts-pymor-demo-parametric_delay`, :ref:`cyclopts-pymor-demo-parametric_string`
+    and :ref:`cyclopts-pymor-demo-parametric_synthetic`.
 
     Parameters
     ----------

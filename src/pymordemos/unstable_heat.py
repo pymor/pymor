@@ -14,13 +14,16 @@ from pymor.reductors.bt import FDBTReductor
 from pymor.reductors.h2 import GapIRKAReductor
 from pymordemos.heat import fom_properties, run_mor_method
 
+TAGS = ('instationary', 'linear', 'system-theoretic')
+
 app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(l: float = 50., r: int = 10):
-    r"""1D unstable heat equation demo.
+    r"""MOR for an unstable 1D heat equation.
 
-    Discretization of the PDE:
+    This demo applies model order reduction methods for unstable systems to a 1D heat equation with
+    a reaction term:
 
     .. math::
 
@@ -32,8 +35,31 @@ def main(l: float = 50., r: int = 10):
             \partial_\xi T(1, t) & = -T(1, t),
             & t > 0, \\
             y(t) & = T(1, t),
-            & t > 0
+            & t > 0,
         \end{aligned}
+
+    where :math:`u(t)` is the input and :math:`y(t)` is the output. A centered finite difference
+    discretization yields an :class:`~pymor.models.iosys.LTIModel`, which is unstable for
+    sufficiently large :math:`\lambda` (such as the default :math:`\lambda = 50`). Since
+    the :math:`\mathcal{H}_2`- and :math:`\mathcal{H}_\infty`-norms are not defined for unstable
+    systems, the :math:`\mathcal{L}_2`- and :math:`\mathcal{L}_\infty`- (only if slycot is
+    installed) norms are printed, together with the anti-stable poles. The plots show the Bode plot,
+    the poles, the singular values based on Bernoulli stabilized Gramians, and the impulse and step
+    responses.
+
+    Reduced-order models of order :math:`r` are computed using
+
+    - frequency domain balanced truncation (FDBT, :class:`~pymor.reductors.bt.FDBTReductor`), and
+    - Gap-IRKA (:class:`~pymor.reductors.h2.GapIRKAReductor`).
+
+    For each method, the relative :math:`\mathcal{L}_\infty`-error (only if slycot is installed) is
+    printed. The plots show the Bode plots of the full-order and reduced-order models, the poles of
+    the reduced-order model, the magnitude plot of the error system, and the impulse and step
+    responses of both models.
+
+    See :doc:`/tutorial_unstable_lti_systems` for background on model order reduction of unstable
+    systems using the same full-order model. For a stable heat equation,
+    see :ref:`cyclopts-pymor-demo-heat`.
 
     Parameters
     ----------

@@ -15,13 +15,51 @@ from pymor.reductors.bt import BTReductor
 from pymor.reductors.h2 import IRKAReductor
 from pymordemos.parametric_heat import fom_properties_param, run_mor_method_param
 
-app = App(help_on_error=True, help_format='rst')
+TAGS = ('instationary', 'linear', 'parametric', 'system-theoretic')
+
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(n: int = 100, r: int = 10):
-    """Synthetic parametric demo.
+    r"""MOR for a synthetic parametric LTI system.
 
-    See the `MOR Wiki page <http://modelreduction.org/index.php/Synthetic_parametric_model>`_.
+    This demo reduces the synthetic parametric model from the
+    `MOR Wiki <https://modelreduction.org/index.php/Synthetic_parametric_model>`_, which is
+    an :class:`~pymor.models.iosys.LTIModel`
+
+    .. math::
+        \begin{aligned}
+            \dot{x}(t) &= A(\mu) x(t) + B u(t), \\
+            y(t) &= C x(t),
+        \end{aligned}
+
+    of order :math:`n` with block-diagonal
+
+    .. math::
+        A(\mu) = \operatorname{diag}\bigl(A_1(\mu), \ldots, A_{n/2}(\mu)\bigr), \qquad
+        A_i(\mu) =
+        \begin{bmatrix}
+            \mu a_i & b_i \\
+            -b_i & \mu a_i
+        \end{bmatrix},
+
+    where :math:`a_i \in [-1000, -10]` and :math:`b_i \in [10, 1000]` are
+    equidistant, :math:`B = [2, 0, 2, 0, \ldots]^T` and :math:`C = [1, 0, 1, 0, \ldots]`. The poles
+    of the system are :math:`\mu a_i \pm \mathrm{i} b_i`, so smaller parameter values lead to less
+    damped poles and more pronounced peaks in the frequency response. For each of the parameter
+    values :math:`\mu \in \{1/50, 1/20, 1/10, 1/5, 1/2, 1\}`, the system norms are printed, and the
+    Bode plot, the poles and the Hankel singular values are plotted.
+
+    For each parameter value, a non-parametric reduced-order model of order :math:`r` is computed
+    using balanced truncation (BT, :class:`~pymor.reductors.bt.BTReductor`) and the iterative
+    rational Krylov algorithm (IRKA, :class:`~pymor.reductors.h2.IRKAReductor`). For each method and
+    parameter value, the relative :math:`\mathcal{H}_2`-, :math:`\mathcal{H}_\infty`- (only if
+    slycot is installed) and Hankel-errors are printed. The plots show the Bode plots and poles of
+    the reduced-order models, and the magnitude plots of the error systems.
+
+    See :doc:`/tutorial_bt` and :doc:`/tutorial_interpolation` for background on balanced truncation
+    and interpolatory methods. For other parametric systems,
+    see :ref:`cyclopts-pymor-demo-parametric_heat`.
 
     Parameters
     ----------
