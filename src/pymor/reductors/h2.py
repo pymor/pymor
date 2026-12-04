@@ -82,6 +82,8 @@ class GenericIRKAReductor(BasicObject):
             assert isinstance(rom0_params['b'], np.ndarray)
             assert isinstance(rom0_params['c'], np.ndarray)
             assert rom0_params['sigma'].ndim == 1
+            assert rom0_params['b'].ndim == 2
+            assert rom0_params['c'].ndim == 2
             assert rom0_params['b'].shape[1] == self.fom.dim_input
             assert rom0_params['c'].shape[1] == self.fom.dim_output
             assert len(rom0_params['sigma']) == rom0_params['b'].shape[0]
