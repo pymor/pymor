@@ -149,7 +149,7 @@ class NumpyMatrixBasedOperator(Operator):
         matrix_name
             The name, the output matrix is given. (Comment field is used in
             case of Matrix Market output_format.) If `None`, the |Operator|'s `name`
-            is used.
+            is used, or `'matrix'` if the |Operator| has no name.
         output_format
             Output file format. Either `matlab` or `matrixmarket`.
         mu
@@ -157,7 +157,7 @@ class NumpyMatrixBasedOperator(Operator):
         """
         assert output_format in {'matlab', 'matrixmarket'}
         matrix = self.assemble(mu).matrix
-        matrix_name = matrix_name or self.name
+        matrix_name = matrix_name or self.name or 'matrix'
         if output_format == 'matlab':
             savemat(filename, {matrix_name: matrix})
         else:
