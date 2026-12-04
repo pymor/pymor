@@ -14,7 +14,7 @@ from pymor.algorithms.gram_schmidt import gram_schmidt, gram_schmidt_biorth
 from pymor.algorithms.krylov import tangential_rational_krylov
 from pymor.algorithms.loewner import complete_conjugate_pairs, sample_transfer_function
 from pymor.algorithms.to_matrix import to_matrix
-from pymor.core.base import BasicObject
+from pymor.core.base import BasicObject, abstractmethod
 from pymor.models.iosys import LTIModel
 from pymor.models.pole_residue import PoleResidueTransferFunction
 from pymor.models.transfer_function import TransferFunction
@@ -64,6 +64,23 @@ class GenericIRKAReductor(BasicObject):
         self.W = None
         self._pg_reductor = None
         self._clear_lists()
+
+    @abstractmethod
+    def reduce(self, rom0_params, **kwargs):
+        """Reduce using the IRKA-type method.
+
+        Parameters
+        ----------
+        rom0_params
+            Initial reduced-order model or the data to construct it.
+        kwargs
+            Method-specific options.
+
+        Returns
+        -------
+        rom
+            Reduced-order model.
+        """
 
     def reconstruct(self, u):
         """Reconstruct high-dimensional vector from reduced vector `u`."""

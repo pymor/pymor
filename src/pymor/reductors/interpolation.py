@@ -9,7 +9,7 @@ import numpy as np
 from pymor.algorithms.gram_schmidt import gram_schmidt, gram_schmidt_biorth
 from pymor.algorithms.krylov import rational_arnoldi
 from pymor.algorithms.loewner import loewner_quadruple
-from pymor.core.base import BasicObject
+from pymor.core.base import BasicObject, abstractmethod
 from pymor.models.iosys import LinearDelayModel, LTIModel, SecondOrderModel
 from pymor.models.transfer_function import TransferFunction
 from pymor.parameters.base import Mu
@@ -56,7 +56,6 @@ class GenericBHIReductor(BasicObject):
     """
 
     _PGReductor = ProjectionBasedReductor
-    _operators = ()
 
     def __init__(self, fom, mu=None):
         if not isinstance(mu, Mu):
@@ -86,8 +85,9 @@ class GenericBHIReductor(BasicObject):
         mu = self.mu.with_(s=s)
         return self.fom.transfer_function.K.apply_inverse_adjoint(V, mu=mu)
 
+    @abstractmethod
     def _fom_assemble(self):
-        return _assemble_fom(self.fom, self.mu, self._operators)
+        """Return `fom` with its operators assembled for `mu`."""
 
     def reduce(self, sigma, b, c, projection='orth'):
         """Bitangential Hermite interpolation.
@@ -173,12 +173,14 @@ class LTIBHIReductor(GenericBHIReductor):
     """
 
     _PGReductor = LTIPGReductor
-    _operators = ('A', 'B', 'C', 'D', 'E')
 
     def __init__(self, fom, mu=None):
         assert isinstance(fom, LTIModel)
         super().__init__(fom, mu=mu)
         self._product = self._fom_mu.E
+
+    def _fom_assemble(self):
+        return _assemble_fom(self.fom, self.mu, ('A', 'B', 'C', 'D', 'E'))
 
     def reduce(self, sigma, b, c, projection='orth'):
         """Bitangential Hermite interpolation.
@@ -244,12 +246,14 @@ class SOBHIReductor(GenericBHIReductor):
     """
 
     _PGReductor = SOLTIPGReductor
-    _operators = ('M', 'E', 'K', 'B', 'Cp', 'Cv', 'D')
 
     def __init__(self, fom, mu=None):
         assert isinstance(fom, SecondOrderModel)
         super().__init__(fom, mu=mu)
         self._product = self._fom_mu.M
+
+    def _fom_assemble(self):
+        return _assemble_fom(self.fom, self.mu, ('M', 'E', 'K', 'B', 'Cp', 'Cv', 'D'))
 
 
 class DelayBHIReductor(GenericBHIReductor):
@@ -265,15 +269,13 @@ class DelayBHIReductor(GenericBHIReductor):
 
     _PGReductor = DelayLTIPGReductor
 
-    _operators = ('A', 'B', 'C', 'D', 'E')
-
     def __init__(self, fom, mu=None):
         assert isinstance(fom, LinearDelayModel)
         super().__init__(fom, mu=mu)
         self._product = self._fom_mu.E
 
     def _fom_assemble(self):
-        fom = super()._fom_assemble()
+        fom = _assemble_fom(self.fom, self.mu, ('A', 'B', 'C', 'D', 'E'))
         if self.fom.parametric:
             fom = fom.with_(Ad=tuple(op.assemble(mu=self.mu) for op in self.fom.Ad))
         return fom
