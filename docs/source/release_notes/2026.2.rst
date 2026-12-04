@@ -1,11 +1,11 @@
-pyMOR 2026.1 (December ??, 2026)
+pyMOR 2026.2 (December ??, 2026)
 --------------------------------
 
 We are proud to announce the release of pyMOR 2026.2!
 
 This release ... TODO.
 
-pyMOR 2022.2 contains contributions by Sven Ulmann and TODO.
+pyMOR 2026.2 contains contributions by Sven Ulmann and TODO.
 We are also happy to welcome Sven as a new main developer!
 See `here <https://github.com/pymor/pymor/blob/main/AUTHORS.md>`__ for more
 details.
@@ -13,5 +13,36 @@ details.
 Main new features
 ^^^^^^^^^^^^^^^^^
 
+Weighted Riccati equations and RADI with cross terms
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In `[#2638] <https://github.com/pymor/pymor/pull/2638>`_, we extended
+:class:`~pymor.solvers.matrix_equations.equations.RiccatiEquation` and
+:class:`~pymor.solvers.matrix_equations.equations.PositiveRiccatiEquation` by an additional
+weighting matrix, such that both the constant and the quadratic term can be weighted.
+For `trans=False`, a |RiccatiEquation| now reads
+
+.. math::
+    A X E^T + E X A^T - (E X C^T + S^T) Q^{-1} (C X E^T + S) + B R B^T = 0,
+
+and for `trans=True`, the roles of :math:`R` and :math:`Q` are interchanged accordingly.
+Hence, `R` is now always associated with `B` and `Q` with `C`.
+Equations with a cross term `S` can be reformulated as equations of this form without a cross
+term. This reformulation is now performed by
+:class:`~pymor.solvers.matrix_equations.radi.RADIRiccatiSolver`, so that all Riccati solvers in
+pyMOR support `S`. Further, the new
+:class:`~pymor.solvers.matrix_equations.radi.RADIPositiveRiccatiSolver` is now used by
+:class:`~pymor.solvers.matrix_equations.default.DefaultPositiveRiccatiSolverLR` for large
+problems, for which previously only dense solvers were available.
+
+
 Further notable improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- `[#2623] Missing E in from_passive_LTIModel <https://github.com/pymor/pymor/pull/2623>`_
+- `[#2637] fixes wrong article in slycot bindings <https://github.com/pymor/pymor/pull/2637>`_
+- `[#2641] include timestepper in build_rom of PHLTIPGReductor <https://github.com/pymor/pymor/pull/2641>`_
+- `[#2643] remember the assembled and converted operator in ScipyLinearSolver <https://github.com/pymor/pymor/pull/2643>`_
+- `[#2644] remove inplace modification of the operator in LRO merge action <https://github.com/pymor/pymor/pull/2644>`_
+- `[#2651] include conda forge pymor-full installation instructions <https://github.com/pymor/pymor/pull/2651>`_
+- `[#2663] add missing main developers to maintainers list <https://github.com/pymor/pymor/pull/2663>`_
+- `[#2672] fix apply of QuadraticOperators <https://github.com/pymor/pymor/pull/2672>`_
+- `[#2678] add missing dominance filtering <https://github.com/pymor/pymor/pull/2678>`_
