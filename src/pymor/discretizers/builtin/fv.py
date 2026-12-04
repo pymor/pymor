@@ -627,10 +627,10 @@ class NonlinearReactionOperator(Operator):
 
         self.source = self.range = FVVectorSpace(grid)
 
-    def apply(self, U, ind=None, mu=None):
+    def apply(self, U, mu=None):
         assert U in self.source
 
-        R = U.to_numpy().T if ind is None else U.to_numpy().T[ind]
+        R = U.to_numpy().T
         R = self.reaction_function.evaluate(R.reshape(R.shape + (1,)), mu=mu)
 
         return self.range.make_array(R.T)
