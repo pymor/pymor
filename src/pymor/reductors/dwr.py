@@ -273,14 +273,14 @@ class CorrectedOutputFunctional(Operator):
         self.source = output_functional.source
         self.range = output_functional.range
 
-    def apply(self, solution, mu=None):
+    def apply(self, U, mu=None):
         # compute corrected output functional
-        output = self.output_functional.apply(solution, mu=mu).to_numpy()
-        correction = np.empty((self.range.dim, len(solution)))
+        output = self.output_functional.apply(U, mu=mu).to_numpy()
+        correction = np.empty((self.range.dim, len(U)))
         for d, (dual_m, dual_res) in enumerate(zip(self.dual_models, self.dual_projected_primal_residuals,
                                                    strict=True)):
             dual_solution = dual_m.solve(mu)
-            dual_correction = dual_res.apply2(dual_solution, solution, mu)
+            dual_correction = dual_res.apply2(dual_solution, U, mu)
             correction[d] = dual_correction
         corrected_output = output + correction
         return self.range.from_numpy(corrected_output)
