@@ -6,7 +6,9 @@
 
 import numpy as np
 import scipy.linalg as spla
-from scipy.optimize import brentq, linear_sum_assignment
+from scipy.optimize import brentq
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import maximum_bipartite_matching
 
 from pymor.algorithms.loewner import complete_conjugate_pairs, sample_transfer_function
 from pymor.core.base import BasicObject
@@ -552,10 +554,33 @@ def _lstsq(M, rhs):
 
 
 def _pole_distance(poles1, poles2):
-    """Maximal relative distance between optimally matched poles."""
-    dist = np.abs(poles1[:, np.newaxis] - poles2) / np.maximum(np.abs(poles1), np.finfo(float).tiny)[:, np.newaxis]
-    rows, cols = linear_sum_assignment(dist)
-    return dist[rows, cols].max()
+    """Maximal relative distance between matched poles, minimized over all matchings.
+
+    The symmetric relative distance `2 |a - b| / (|a| + |b|)` of poles `a` and `b` is used.
+    """
+    abs_sum = np.abs(poles1)[:, np.newaxis] + np.abs(poles2)
+    dist = 2 * np.abs(poles1[:, np.newaxis] - poles2) / np.maximum(abs_sum, np.finfo(float).tiny)
+    return _bottleneck_assignment(dist)[0]
+
+
+def _bottleneck_assignment(C):
+    """Bottleneck assignment for a square cost matrix `C`.
+
+    Returns the minimum of `max(C[i, perm[i]])` over all permutations `perm` and a minimizing
+    permutation. The minimum is found by bisection over the entries of `C`, testing whether the
+    bipartite graph of entries not exceeding the threshold has a perfect matching.
+    """
+    vals = np.unique(C)
+    lo, hi = 0, len(vals) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        perm = maximum_bipartite_matching(csr_matrix(C <= vals[mid]), perm_type='column')
+        if np.all(perm >= 0):
+            hi = mid
+        else:
+            lo = mid + 1
+    perm = maximum_bipartite_matching(csr_matrix(C <= vals[lo]), perm_type='column')
+    return vals[lo], perm
 
 
 def _cauchy_matrix(s, poles, w, constant):

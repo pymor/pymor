@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+import itertools
+
 import numpy as np
 import pytest
 import scipy.linalg as spla
@@ -10,7 +12,13 @@ from pymor.algorithms.to_matrix import to_matrix
 from pymor.models.examples import penzl_example
 from pymor.models.iosys import LTIModel
 from pymor.models.transfer_function import TransferFunction
-from pymor.reductors.vf import VectorFittingReductor, _cauchy_svd, h2_quadrature_rule
+from pymor.reductors.vf import (
+    VectorFittingReductor,
+    _bottleneck_assignment,
+    _cauchy_svd,
+    _pole_distance,
+    h2_quadrature_rule,
+)
 
 pytestmark = pytest.mark.builtin
 
@@ -178,6 +186,27 @@ def test_cauchy_svd(rng, constant):
     assert np.all(np.diff(sv) <= 0)
     assert spla.norm(U * sv @ V.conj().T - G) <= 1e-13 * spla.norm(G)
     assert np.allclose(sv, spla.svdvals(G), rtol=1e-8, atol=1e-13 * sv[0])
+
+
+@pytest.mark.parametrize('n', [1, 3, 6])
+@pytest.mark.parametrize('ties', [False, True])
+def test_bottleneck_assignment(rng, n, ties):
+    C = rng.integers(0, 3, (n, n)).astype(float) if ties else rng.random((n, n))
+    value, perm = _bottleneck_assignment(C)
+    assert np.array_equal(np.sort(perm), np.arange(n))
+    assert np.max(C[np.arange(n), perm]) == value
+    assert value == min(np.max(C[np.arange(n), p]) for p in itertools.permutations(range(n)))
+
+
+def test_pole_distance(rng):
+    assert np.isclose(_pole_distance(np.array([1.]), np.array([2.])), 2 / 3)
+    assert np.isclose(_pole_distance(np.array([2.]), np.array([1.])), 2 / 3)
+    assert _pole_distance(np.array([1.]), np.array([-1.])) == 2
+    assert _pole_distance(np.array([0.]), np.array([0.])) == 0
+    assert _pole_distance(np.array([1j, -1j]), np.array([-1j, 1j])) == 0
+    poles1 = rng.standard_normal(6) + 1j * rng.standard_normal(6)
+    poles2 = rng.standard_normal(6) + 1j * rng.standard_normal(6)
+    assert _pole_distance(poles1, poles2) == _pole_distance(poles2, poles1)
 
 
 def test_h2_quadrature_rule(rng):
