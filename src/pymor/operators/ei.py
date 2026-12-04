@@ -130,7 +130,7 @@ class EmpiricalInterpolatedOperator(Operator):
                                            solver=self._jacobian_solver)
             else:
                 return ZeroOperator(self.range, self.source, solver=self._jacobian_solver)
-        elif hasattr(self, 'operator'):
+        elif not hasattr(self, 'restricted_operator'):
             return EmpiricalInterpolatedOperator(self.operator.jacobian(U, mu=mu), self.interpolation_dofs,
                                                  self.collateral_basis, self.triangular, solver=self._jacobian_solver)
         else:
