@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Canonically symplectic form |Operator|."""
+
 from pymor.operators.block import BlockOperator
 from pymor.operators.constructions import IdentityOperator
 from pymor.vectorarrays.block import BlockVectorSpace

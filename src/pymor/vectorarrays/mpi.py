@@ -2,9 +2,9 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""Wrapper classes for building MPI distributed |VectorArrays|.
+"""Wrapper classes for building |VectorArrays| of MPI-distributed vectors.
 
-This module contains several wrapper classes which allow to
+Several wrapper classes are provided which allow to
 transform single rank |VectorArrays| into MPI distributed
 |VectorArrays| which can be used on rank 0 like ordinary
 |VectorArrays|.

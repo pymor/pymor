@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Preassembly of non-parametric |Operators|."""
+
 from pymor.algorithms.rules import RuleTable, match_class, match_generic
 from pymor.models.interface import Model
 from pymor.operators.constructions import (

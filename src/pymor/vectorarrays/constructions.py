@@ -2,6 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Constructions of new |VectorArrays| from existing ones."""
 
 def cat_arrays(vector_arrays):
     """Return a new |VectorArray| which is a concatenation of the arrays in `vector_arrays`."""

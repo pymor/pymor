@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""IRKA-type reductor for |SecondOrderModels|."""
+"""Structure-preserving IRKA reductor for |SecondOrderModels|."""
 
 from pymor.models.iosys import SecondOrderModel
 from pymor.reductors.h2 import GenericIRKAReductor, IRKAReductor

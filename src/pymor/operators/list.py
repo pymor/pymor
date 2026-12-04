@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Base classes for |Operators| acting on |ListVectorArrays|."""
+
 from pymor.core.base import abstractmethod
 from pymor.operators.interface import Operator
 from pymor.operators.numpy import NumpyMatrixOperator

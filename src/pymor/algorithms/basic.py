@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""Module containing some basic but generic linear algebra algorithms."""
+"""Basic generic linear algebra algorithms."""
 
 import numpy as np
 import scipy.linalg as spla

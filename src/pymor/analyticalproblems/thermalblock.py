@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""'Thermal block' diffusion problem."""
+
 from itertools import product
 
 from pymor.analyticalproblems.domaindescriptions import RectDomain

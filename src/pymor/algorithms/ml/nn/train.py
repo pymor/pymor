@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Training algorithms for neural networks."""
+
 from pymor.core.config import config
 
 config.require('TORCH')

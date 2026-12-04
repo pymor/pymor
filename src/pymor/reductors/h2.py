@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""Reductors based on H2-norm."""
+"""H2-optimal and related reductors."""
 
 from numbers import Integral, Real
 

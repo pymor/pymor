@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Visualize serialized |Grid| data (in a separate process)."""
+
 import os
 
 from cyclopts import App

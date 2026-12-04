@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Schur decomposition based Sylvester equation solver."""
+
 import scipy.linalg as spla
 
 from pymor.algorithms.to_matrix import to_matrix

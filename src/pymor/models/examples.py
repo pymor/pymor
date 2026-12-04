@@ -2,6 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Collection of concrete example |Models|."""
 
 def thermal_block_example(diameter=1/100):
     """Return 2x2 thermal block example.

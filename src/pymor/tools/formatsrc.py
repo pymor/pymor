@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Formatting and printing of source code."""
+
 from inspect import getsource
 
 from pymor.core.config import is_jupyter

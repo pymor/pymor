@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Definition of algorithms via |RuleTables|."""
+
 from collections.abc import Callable, Iterable, Mapping
 from weakref import WeakValueDictionary
 

@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""Generic time-stepping algorithms for the solution of instationary problems.
+"""Generic time-stepping algorithms.
 
 The algorithms are generic in the sense that each algorithm operates exclusively
 on |Operators| and |VectorArrays|. In particular, the algorithms

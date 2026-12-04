@@ -2,9 +2,9 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module provides helper methods to use pyMOR in parallel with MPI.
+"""Helper methods for using pyMOR in parallel with MPI.
 
-Executing this module will run :func:`event_loop` on all MPI ranks
+When executed as a script, :func:`event_loop` is run on all MPI ranks
 except for rank 0 where either a given script is executed::
 
     mpirun -n 16 python -m pymor.tools.mpi /path/to/script
@@ -28,7 +28,7 @@ as first argument) simultaneously on all MPI ranks (including
 rank 0). Calling :func:`quit` will exit :func:`event_loop` on
 all MPI ranks.
 
-Additionally, this module provides several helper methods which are
+Additionally, several helper methods are provided which are
 intended to be used in conjunction with :func:`call`: :func:`mpi_info`
 will print a summary of all active MPI ranks, :func:`run_code`
 will execute the given code string on all MPI ranks,

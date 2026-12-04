@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Systems represented by transfer functions."""
+
 from collections.abc import Callable
 from itertools import chain
 

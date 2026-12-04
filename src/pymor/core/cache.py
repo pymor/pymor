@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module provides the caching facilities of pyMOR.
+"""Caching facilities.
 
 Any class that wishes to provide cached method calls should derive from
 :class:`CacheableObject`. Methods which are to be cached can then

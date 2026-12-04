@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module contains methods for object serialization.
+"""Object serialization.
 
 Instead of importing serialization functions from Python's
 :mod:`pickle` module directly, you should use the `dump`, `dumps`,

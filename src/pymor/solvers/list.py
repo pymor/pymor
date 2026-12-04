@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""|Solver| base classes for |ListVectorArray|-based |Operators|."""
+
 from pymor.solvers.interface import Solver
 
 

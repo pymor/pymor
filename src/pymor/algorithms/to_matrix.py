@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Conversion of linear |Operators| to matrices."""
+
 import numpy as np
 import scipy.linalg as spla
 import scipy.sparse as sps

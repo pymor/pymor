@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Scikit-learn-style regressor using the VKOGA algorithm."""
+
 import numpy as np
 from scipy.linalg import solve_triangular
 

@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module contains pyMOR's logging facilities.
+"""Logging facilities.
 
 pyMOR's logging facilities are based on the :mod:`logging` module of the
 Python standard library. To obtain a new logger object use :func:`getLogger`.
