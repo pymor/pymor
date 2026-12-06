@@ -5,7 +5,7 @@
 """pyMOR -- Model Order Reduction with Python."""
 
 __version__ = '2026.2.0.dev0'
-__asv_api_gen__ = 3  # used by asv benchmarks to determine to adapt test code in case of api breakage
+__asv_api_gen__ = 4  # used by asv benchmarks to determine to adapt test code in case of api breakage
 
 import os
 import platform
