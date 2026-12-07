@@ -16,7 +16,9 @@ The following |NumPy|-based |Operators| are provided:
 - |NumpyHankelOperator| matrix-free operator of a Hankel matrix.
 """
 
+from collections.abc import Callable, Mapping
 from functools import reduce
+from typing import Any, cast
 
 import numpy as np
 import scipy.sparse as sps
@@ -27,11 +29,14 @@ from pymor.bindings.scipy import ScipyLUSolveSolver, ScipySpSolveSolver
 from pymor.core.base import abstractmethod
 from pymor.core.cache import CacheableObject, cached
 from pymor.core.defaults import defaults
+from pymor.core.typing import Complex, NumpyMatrix
 from pymor.operators.interface import Operator
-from pymor.vectorarrays.numpy import NumpyVectorSpace
+from pymor.parameters.base import Mu
+from pymor.solvers.interface import Solver
+from pymor.vectorarrays.numpy import NumpyVectorArray, NumpyVectorSpace
 
 
-class NumpyGenericOperator(Operator):
+class NumpyGenericOperator(Operator[NumpyVectorArray, NumpyVectorArray]):
     """Wraps an arbitrary Python function between |NumPy arrays| as an |Operator|.
 
     Parameters
@@ -66,8 +71,12 @@ class NumpyGenericOperator(Operator):
         Name of the operator.
     """
 
-    def __init__(self, mapping, adjoint_mapping=None, dim_source=1, dim_range=1, linear=False, parameters={},
-                 solver=None, name=None):
+    source: NumpyVectorSpace
+    range: NumpyVectorSpace
+
+    def __init__(self, mapping: Callable[..., np.ndarray], adjoint_mapping: Callable[..., np.ndarray] | None = None,
+                 dim_source: int = 1, dim_range: int = 1, linear: bool = False, parameters: Mapping[str, int] = {},
+                 solver: Solver | None = None, name: str | None = None):
         self.parameters_own = parameters
 
         self.mapping = mapping
@@ -82,7 +91,7 @@ class NumpyGenericOperator(Operator):
         self.source = NumpyVectorSpace(dim_source)
         self.range = NumpyVectorSpace(dim_range)
 
-    def apply(self, U, mu=None):
+    def apply(self, U: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
         assert U in self.source
         assert self.parameters.assert_compatible(mu)
         if self.parametric:
@@ -90,56 +99,60 @@ class NumpyGenericOperator(Operator):
         else:
             return self.range.make_array(self.mapping(U.to_numpy()))
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
         if self.adjoint_mapping is None:
             raise ValueError('NumpyGenericOperator: adjoint mapping was not defined.')
         assert V in self.range
         assert self.parameters.assert_compatible(mu)
-        V = V.to_numpy()
+        v = V.to_numpy()
         if self.parametric:
-            return self.source.make_array(self.adjoint_mapping(V, mu=mu))
+            return self.source.make_array(self.adjoint_mapping(v, mu=mu))
         else:
-            return self.source.make_array(self.adjoint_mapping(V))
+            return self.source.make_array(self.adjoint_mapping(v))
 
 
-class NumpyMatrixBasedOperator(Operator):
+class NumpyMatrixBasedOperator(Operator[NumpyVectorArray, NumpyVectorArray]):
     """Base class for operators which assemble into a |NumpyMatrixOperator|."""
 
+    source: NumpyVectorSpace
+    range: NumpyVectorSpace
+
     linear = True
-    sparse = None
+    sparse: bool | None = None
     """`True` if the operator assembles into a sparse matrix.
 
     `False` if the operator assembles into a dense matrix, `None` if unknown.
     """
 
     @property
-    def H(self):
+    def H(self) -> Operator[NumpyVectorArray, NumpyVectorArray]:
         if not self.parametric:
             return self.assemble().H
         else:
             return super().H
 
     @abstractmethod
-    def _assemble(self, mu=None):
+    def _assemble(self, mu: Mu | None = None) -> NumpyMatrix:
         pass
 
-    def assemble(self, mu=None):
+    def assemble(self, mu: Mu | None = None) -> 'NumpyMatrixOperator':
         assert self.parameters.assert_compatible(mu)
         return NumpyMatrixOperator(self._assemble(mu), solver=self.solver, name=self.name)
 
-    def apply(self, U, mu=None):
+    def apply(self, U: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
         return self.assemble(mu).apply(U)
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
         return self.assemble(mu).apply_adjoint(V)
 
-    def as_range_array(self, mu=None):
+    def as_range_array(self, mu: Mu | None = None) -> NumpyVectorArray:
         return self.assemble(mu).as_range_array()
 
-    def as_source_array(self, mu=None):
+    def as_source_array(self, mu: Mu | None = None) -> NumpyVectorArray:
         return self.assemble(mu).as_source_array()
 
-    def export_matrix(self, filename, matrix_name=None, output_format='matlab', mu=None):
+    def export_matrix(self, filename: str, matrix_name: str | None = None, output_format: str = 'matlab',
+                      mu: Mu | None = None) -> None:
         """Save the matrix of the operator to a file.
 
         Parameters
@@ -161,11 +174,13 @@ class NumpyMatrixBasedOperator(Operator):
         if output_format == 'matlab':
             savemat(filename, {matrix_name: matrix})
         else:
-            mmwrite(filename, matrix, comment=matrix_name)
+            # scipy-stubs: mmwrite only accepts the public sparse classes, not their common
+            # base class _spbase
+            mmwrite(filename, cast(np.ndarray | sps.spmatrix | sps.sparray, matrix), comment=matrix_name)
 
 
 class NumpyMatrixOperator(NumpyMatrixBasedOperator):
-    """Wraps a 2D |NumPy Array| or |SciPy spmatrix| as an |Operator|.
+    """Wraps a 2D |NumPy Array|, |SciPy spmatrix| or sparse array as an |Operator|.
 
     .. note::
         In the case of a |NumPy array|, the `apply_inverse` method by default
@@ -176,7 +191,8 @@ class NumpyMatrixOperator(NumpyMatrixBasedOperator):
     Parameters
     ----------
     matrix
-        The |NumPy array| or |SciPy spmatrix| which is to be wrapped.
+        The |NumPy array|, |SciPy spmatrix| or
+        :class:`SciPy sparse array <scipy.sparse.sparray>` which is to be wrapped.
     solver
         The |Solver| for the operator.
     name
@@ -184,16 +200,14 @@ class NumpyMatrixOperator(NumpyMatrixBasedOperator):
     """
 
     @defaults('default_dense_solver', 'default_sparse_solver')
-    def __init__(self, matrix, solver=None, name=None,
+    def __init__(self, matrix: NumpyMatrix, solver: Solver | None = None, name: str | None = None,
                  default_dense_solver=ScipyLUSolveSolver,
                  default_sparse_solver=ScipySpSolveSolver):
         assert matrix.ndim <= 2
         if matrix.ndim == 1:
-            matrix = np.reshape(matrix, (1, -1))
-        try:
+            matrix = matrix.reshape((1, -1))
+        if isinstance(matrix, np.ndarray):
             matrix.setflags(write=False)  # make numpy arrays read-only
-        except AttributeError:
-            pass
 
         sparse = sps.issparse(matrix)
         solver = solver or (default_sparse_solver() if sparse else default_dense_solver())
@@ -209,65 +223,76 @@ class NumpyMatrixOperator(NumpyMatrixBasedOperator):
         self.sparse = sparse
 
     @classmethod
-    def from_file(cls, path, key=None, solver=None, name=None):
+    def from_file(cls, path: str, key: str | None = None, solver: Solver | None = None,
+                  name: str | None = None) -> 'NumpyMatrixOperator':
         from pymor.tools.io import load_matrix
         matrix = load_matrix(path, key=key)
         return cls(matrix, solver=solver, name=name or key or path)
 
     @property
-    def H(self):
-        if self.sparse:
-            adjoint_matrix = self.matrix.transpose(copy=False).conj(copy=False)
-        elif np.isrealobj(self.matrix):
-            adjoint_matrix = self.matrix.T
+    def H(self) -> 'NumpyMatrixOperator':
+        matrix = self.matrix
+        if not isinstance(matrix, np.ndarray):
+            adjoint_matrix = matrix.transpose(copy=False).conj(copy=False)
+        elif np.isrealobj(matrix):
+            adjoint_matrix = matrix.T
         else:
-            adjoint_matrix = self.matrix.T.conj()
+            adjoint_matrix = matrix.T.conj()
         return self.with_(matrix=adjoint_matrix, solver=self._adjoint_solver)
 
-    def _assemble(self, mu=None):
-        pass
+    def _assemble(self, mu: Mu | None = None) -> NumpyMatrix:
+        del mu  # unused
+        return self.matrix
 
-    def assemble(self, mu=None):
+    def assemble(self, mu: Mu | None = None) -> 'NumpyMatrixOperator':
+        del mu  # unused
         return self
 
-    def as_range_array(self, mu=None):
-        if self.sparse:
+    def as_range_array(self, mu: Mu | None = None) -> NumpyVectorArray:
+        del mu  # unused
+        if not isinstance(self.matrix, np.ndarray):
             return Operator.as_range_array(self)
         return self.range.from_numpy(self.matrix.copy())
 
-    def as_source_array(self, mu=None):
-        if self.sparse:
+    def as_source_array(self, mu: Mu | None = None) -> NumpyVectorArray:
+        del mu  # unused
+        if not isinstance(self.matrix, np.ndarray):
             return Operator.as_source_array(self)
         return self.source.from_numpy(self.matrix.T.copy()).conj()
 
-    def apply(self, U, mu=None):
+    def apply(self, U: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
+        del mu  # unused
         assert U in self.source
-        if self.sparse:
-            return self.range.make_array(self.matrix.dot(U.to_numpy()))
-        else:
+        if isinstance(self.matrix, np.ndarray):
             return self.range.make_array(np.matmul(self.matrix, U.to_numpy(), order='F'))
+        else:
+            return self.range.make_array(self.matrix.dot(U.to_numpy()))
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
         assert V in self.range
         return self.H.apply(V, mu=mu)
 
-    def _assemble_lincomb(self, operators, coefficients, identity_shift=0., name=None):
+    def _assemble_lincomb(self, operators: list[Operator[NumpyVectorArray, NumpyVectorArray]],
+                          coefficients: list[Complex], identity_shift: Complex = 0.,
+                          name: str | None = None) -> 'NumpyMatrixOperator | None':
         if not all(isinstance(op, NumpyMatrixOperator) for op in operators):
             return None
+        matrix_ops = cast(list[NumpyMatrixOperator], operators)  # all() does not narrow
 
+        # _spbase does not define dtype, but all sparse array and matrix classes do
         common_mat_dtype = reduce(np.promote_types,
-                                  (op.matrix.dtype for op in operators if hasattr(op, 'matrix')))
-        common_coef_dtype = reduce(np.promote_types, (type(c) for c in coefficients + [identity_shift]))
+                                  (cast(Any, op.matrix).dtype for op in matrix_ops if hasattr(op, 'matrix')))
+        common_coef_dtype = reduce(np.promote_types, (np.dtype(type(c)) for c in coefficients + [identity_shift]))
         common_dtype = np.promote_types(common_mat_dtype, common_coef_dtype)
 
         if coefficients[0] == 1:
-            matrix = operators[0].matrix.astype(common_dtype)
+            matrix = matrix_ops[0].matrix.astype(common_dtype)
         else:
-            matrix = operators[0].matrix * coefficients[0]
-            if matrix.dtype != common_dtype:
+            matrix = matrix_ops[0].matrix * coefficients[0]
+            if cast(Any, matrix).dtype != common_dtype:  # see above
                 matrix = matrix.astype(common_dtype)
 
-        for op, c in zip(operators[1:], coefficients[1:], strict=True):
+        for op, c in zip(matrix_ops[1:], coefficients[1:], strict=True):
             if c == 1:
                 try:
                     matrix += op.matrix
@@ -285,27 +310,28 @@ class NumpyMatrixOperator(NumpyMatrixBasedOperator):
                     matrix = matrix + (op.matrix * c)
 
         if identity_shift != 0:
-            if identity_shift.imag == 0:
-                identity_shift = identity_shift.real
-            if operators[0].sparse:
-                try:
-                    matrix += (sps.eye(matrix.shape[0]) * identity_shift)
-                except NotImplementedError:
-                    matrix = matrix + (sps.eye(matrix.shape[0]) * identity_shift)
+            # use a Python scalar, as SciPy's sparse classes are not typed for multiplication
+            # with NumPy scalars
+            shift = float(identity_shift.real) if identity_shift.imag == 0 else complex(identity_shift)
+            if isinstance(matrix, np.ndarray):
+                matrix += (np.eye(matrix.shape[0]) * shift)
             else:
-                matrix += (np.eye(matrix.shape[0]) * identity_shift)
+                try:
+                    matrix += sps.eye(matrix.shape[0]).multiply(shift)
+                except NotImplementedError:
+                    matrix = matrix + sps.eye(matrix.shape[0]).multiply(shift)
 
         return NumpyMatrixOperator(matrix, name=name)
 
     def _format_repr(self, max_width, verbosity, override={}):
-        if self.sparse:
+        if not isinstance(self.matrix, np.ndarray):
             matrix_repr = f'<{self.range.dim}x{self.source.dim} sparse, {self.matrix.nnz} nnz>'
         else:
             matrix_repr = f'<{self.range.dim}x{self.source.dim} dense>'
         return super()._format_repr(max_width, verbosity, override={'matrix': matrix_repr} | override)
 
 
-class NumpyCirculantOperator(Operator, CacheableObject):
+class NumpyCirculantOperator(Operator[NumpyVectorArray, NumpyVectorArray], CacheableObject):
     r"""Matrix-free representation of a (block) circulant matrix by a |NumPy Array|.
 
     A (block) circulant matrix is a special kind of (block) Toeplitz matrix which is (block) square
@@ -335,10 +361,13 @@ class NumpyCirculantOperator(Operator, CacheableObject):
         Name of the operator.
     """
 
+    source: NumpyVectorSpace
+    range: NumpyVectorSpace
+
     cache_region = 'memory'
     linear = True
 
-    def __init__(self, c, solver=None, name=None):
+    def __init__(self, c: np.ndarray, solver: Solver | None = None, name: str | None = None):
         assert isinstance(c, np.ndarray)
         if c.ndim == 1:
             c = c.reshape(-1, 1, 1)
@@ -356,10 +385,10 @@ class NumpyCirculantOperator(Operator, CacheableObject):
         self.range = NumpyVectorSpace(n*p)
 
     @cached
-    def _circulant(self):
+    def _circulant(self) -> np.ndarray:
         return rfft(self._arr, axis=0) if np.isrealobj(self._arr) else fft(self._arr, axis=0)
 
-    def _circular_matvec(self, vec, output_dim=None):
+    def _circular_matvec(self, vec: np.ndarray, output_dim: int | None = None) -> np.ndarray:
         n, p, m = self._arr.shape
         s, k = vec.shape
         d = self.range.dim if output_dim is None else output_dim
@@ -386,22 +415,22 @@ class NumpyCirculantOperator(Operator, CacheableObject):
                 y[i::p] += Y[:d // p]
         return y
 
-    def apply(self, U, mu=None):
+    def apply(self, U: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
+        del mu  # unused
         assert U in self.source
-        U = U.to_numpy()
-        return self.range.make_array(self._circular_matvec(U))
+        return self.range.make_array(self._circular_matvec(U.to_numpy()))
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
         assert V in self.range
         return self.H.apply(V, mu=mu)
 
     @property
-    def H(self):
+    def H(self) -> 'NumpyCirculantOperator':
         return self.with_(c=np.roll(self._arr.conj(), -1, axis=0)[::-1].transpose(0, 2, 1),
                           solver=self._adjoint_solver)
 
 
-class NumpyToeplitzOperator(Operator):
+class NumpyToeplitzOperator(Operator[NumpyVectorArray, NumpyVectorArray]):
     r"""Matrix-free representation of a finite dimensional Toeplitz matrix by a |NumPy Array|.
 
     A finite dimensional Toeplitz operator can be represented by a (block) matrix with constant
@@ -439,9 +468,13 @@ class NumpyToeplitzOperator(Operator):
         Name of the operator.
     """
 
+    source: NumpyVectorSpace
+    range: NumpyVectorSpace
+
     linear = True
 
-    def __init__(self, c, r=None, solver=None, name=None):
+    def __init__(self, c: np.ndarray, r: np.ndarray | None = None, solver: Solver | None = None,
+                 name: str | None = None):
         assert isinstance(c, np.ndarray)
         c = c.reshape(-1, 1, 1) if c.ndim == 1 else c
         assert c.ndim == 3
@@ -467,25 +500,26 @@ class NumpyToeplitzOperator(Operator):
         self.source = NumpyVectorSpace(m*r.shape[0])
         self.range = NumpyVectorSpace(p*c.shape[0])
 
-    def apply(self, U, mu=None):
+    def apply(self, U: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
+        del mu  # unused
         assert U in self.source
         n, _, m = self._circulant._arr.shape
-        U = U.to_numpy()
-        x = np.zeros((n*m, U.shape[1]), dtype=U.dtype, order='F')
-        x[:self.source.dim] = U
+        u = U.to_numpy()
+        x = np.zeros((n*m, u.shape[1]), dtype=u.dtype, order='F')
+        x[:self.source.dim] = u
         return self.range.make_array(self._circulant._circular_matvec(x, self.range.dim))
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
         assert V in self.range
         return self.H.apply(V, mu=mu)
 
     @property
-    def H(self):
+    def H(self) -> 'NumpyToeplitzOperator':
         return self.with_(c=self.r.conj().transpose(0, 2, 1), r=self.c.conj().transpose(0, 2, 1),
                           solver=self._adjoint_solver)
 
 
-class NumpyHankelOperator(Operator):
+class NumpyHankelOperator(Operator[NumpyVectorArray, NumpyVectorArray]):
     r"""Matrix-free representation of a finite dimensional Hankel operator by a |NumPy Array|.
 
     A finite dimensional Hankel operator can be represented by a (block) matrix with constant
@@ -522,9 +556,13 @@ class NumpyHankelOperator(Operator):
         Name of the operator.
     """
 
+    source: NumpyVectorSpace
+    range: NumpyVectorSpace
+
     linear = True
 
-    def __init__(self, c, r=None, solver=None, name=None):
+    def __init__(self, c: np.ndarray, r: np.ndarray | None = None, solver: Solver | None = None,
+                 name: str | None = None):
         assert isinstance(c, np.ndarray)
         c = c.reshape(-1, 1, 1) if c.ndim == 1 else c
         assert c.ndim == 3
@@ -556,21 +594,22 @@ class NumpyHankelOperator(Operator):
         self.source = NumpyVectorSpace(l*m)
         self.range = NumpyVectorSpace(k*p)
 
-    def apply(self, U, mu=None):
+    def apply(self, U: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
+        del mu  # unused
         assert U in self.source
-        U = U.to_numpy()
+        u = U.to_numpy()
         n, p, m = self._circulant._arr.shape
-        x = np.zeros((n*m, U.shape[1]), dtype=U.dtype, order='F')
+        x = np.zeros((n*m, u.shape[1]), dtype=u.dtype, order='F')
         for j in range(m):
-            x[:self.source.dim][j::m] = np.flip(U[j::m], axis=0)
+            x[:self.source.dim][j::m] = np.flip(u[j::m], axis=0)
         return self.range.make_array(self._circulant._circular_matvec(x, self.range.dim))
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
         assert V in self.range
         return self.H.apply(V, mu=mu)
 
     @property
-    def H(self):
+    def H(self) -> 'NumpyHankelOperator':
         h = np.concatenate([self.c, self.r[1:]], axis=0).conj().transpose(0, 2, 1)
         return self.with_(c=h[:self.r.shape[0]], r=h[self.r.shape[0]-1:],
                           solver=self._adjoint_solver)

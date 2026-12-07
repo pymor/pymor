@@ -8,7 +8,6 @@ from numbers import Number
 
 import numpy as np
 import scipy.linalg as spla
-import scipy.sparse as sps
 
 from pymor.algorithms.bernoulli import bernoulli_stabilize
 from pymor.algorithms.eigs import eigs
@@ -16,10 +15,11 @@ from pymor.algorithms.simplify import contract, expand
 from pymor.algorithms.timestepping import DiscreteTimeStepper, TimeStepper
 from pymor.algorithms.to_matrix import to_matrix
 from pymor.analyticalproblems.functions import Function
-from pymor.bindings.scipy import sparray, svd_lapack_driver
+from pymor.bindings.scipy import svd_lapack_driver
 from pymor.core.cache import cached
 from pymor.core.config import config
 from pymor.core.defaults import defaults
+from pymor.core.typing import NumpyMatrix
 from pymor.models.interface import Model
 from pymor.models.pole_residue import PoleResidueTransferFunction
 from pymor.models.transfer_function import FactorizedTransferFunction
@@ -334,11 +334,11 @@ class LTIModel(Model):
         lti
             The |LTIModel| with operators A, B, C, D, and E.
         """
-        assert isinstance(A, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(B, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(C, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(D, np.ndarray | sps.spmatrix | sparray | type(None))
-        assert isinstance(E, np.ndarray | sps.spmatrix | sparray | type(None))
+        assert isinstance(A, NumpyMatrix)
+        assert isinstance(B, NumpyMatrix)
+        assert isinstance(C, NumpyMatrix)
+        assert isinstance(D, NumpyMatrix | type(None))
+        assert isinstance(E, NumpyMatrix | type(None))
         assert isinstance(initial_data, np.ndarray | type(None))
 
         A = NumpyMatrixOperator(A)
@@ -1944,14 +1944,14 @@ class PHLTIModel(LTIModel):
         phlti
             The |PHLTIModel| with operators J, R, G, P, S, N, and E.
         """
-        assert isinstance(J, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(R, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(G, np.ndarray | sps.spmatrix | sparray)
-        assert P is None or isinstance(P, np.ndarray | sps.spmatrix | sparray)
-        assert S is None or isinstance(S, np.ndarray | sps.spmatrix | sparray)
-        assert N is None or isinstance(N, np.ndarray | sps.spmatrix | sparray)
-        assert E is None or isinstance(E, np.ndarray | sps.spmatrix | sparray)
-        assert Q is None or isinstance(Q, np.ndarray | sps.spmatrix | sparray)
+        assert isinstance(J, NumpyMatrix)
+        assert isinstance(R, NumpyMatrix)
+        assert isinstance(G, NumpyMatrix)
+        assert P is None or isinstance(P, NumpyMatrix)
+        assert S is None or isinstance(S, NumpyMatrix)
+        assert N is None or isinstance(N, NumpyMatrix)
+        assert E is None or isinstance(E, NumpyMatrix)
+        assert Q is None or isinstance(Q, NumpyMatrix)
 
         J = NumpyMatrixOperator(J)
         R = NumpyMatrixOperator(R)
@@ -2277,13 +2277,13 @@ class SecondOrderModel(Model):
         lti
             The SecondOrderModel with operators M, E, K, B, Cp, Cv, and D.
         """
-        assert isinstance(M, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(E, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(K, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(B, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(Cp, np.ndarray | sps.spmatrix | sparray)
-        assert Cv is None or isinstance(Cv, np.ndarray | sps.spmatrix | sparray)
-        assert D is None or isinstance(D, np.ndarray | sps.spmatrix | sparray)
+        assert isinstance(M, NumpyMatrix)
+        assert isinstance(E, NumpyMatrix)
+        assert isinstance(K, NumpyMatrix)
+        assert isinstance(B, NumpyMatrix)
+        assert isinstance(Cp, NumpyMatrix)
+        assert Cv is None or isinstance(Cv, NumpyMatrix)
+        assert D is None or isinstance(D, NumpyMatrix)
 
         M = NumpyMatrixOperator(M)
         E = NumpyMatrixOperator(E)

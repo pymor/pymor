@@ -1125,7 +1125,7 @@ def discretize_stationary_fv(analytical_problem, diameter=None, domain_discretiz
     if p.outputs:
         if any(v[0] not in ('l2', 'l2_boundary') for v in p.outputs):
             raise NotImplementedError
-        outputs = []
+        outputs: list[Operator] = []
         for v in p.outputs:
             if v[0] == 'l2':
                 if isinstance(v[1], LincombFunction):

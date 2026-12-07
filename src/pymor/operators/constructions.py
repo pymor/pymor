@@ -4,25 +4,29 @@
 
 """Constructions of new |Operators| from existing ones, |IdentityOperator|, etc."""
 
+from collections.abc import Sequence
 from functools import reduce
 from numbers import Number
+from typing import Any, cast
 
 import numpy as np
 import scipy.linalg as spla
 
 from pymor.core.defaults import defaults
 from pymor.core.exceptions import InversionError
+from pymor.core.typing import Complex, Integer, Real
 from pymor.operators.interface import Operator
-from pymor.parameters.base import ParametricObject
+from pymor.parameters.base import Mu, ParametricObject
 from pymor.parameters.functionals import (
     ParameterFunctional,
     ProjectionParameterFunctional,
 )
+from pymor.solvers.interface import Solver
 from pymor.vectorarrays.interface import VectorArray, VectorSpace
-from pymor.vectorarrays.numpy import NumpyVectorSpace
+from pymor.vectorarrays.numpy import NumpyVectorArray, NumpyVectorSpace
 
 
-class LincombOperator(Operator):
+class LincombOperator[R: VectorArray, S: VectorArray](Operator[R, S]):
     """Linear combination of arbitrary |Operators|.
 
     This |Operator| represents a (possibly |Parameter| dependent)
@@ -41,7 +45,8 @@ class LincombOperator(Operator):
         Name of the operator.
     """
 
-    def __init__(self, operators, coefficients, solver=None, name=None):
+    def __init__(self, operators: Sequence[Operator[R, S]], coefficients: Sequence[Complex | ParameterFunctional],
+                 solver: Solver | None = None, name: str | None = None):
         assert len(operators) > 0
         assert len(operators) == len(coefficients)
         assert all(isinstance(op, Operator) for op in operators)
@@ -61,12 +66,13 @@ class LincombOperator(Operator):
         self.linear = all(op.linear for op in operators)
 
     @property
-    def H(self):
-        return self.with_(operators=[op.H for op in self.operators],
-                          coefficients=[c.conjugate() for c in self.coefficients],
-                          solver=self._adjoint_solver)
+    def H(self) -> 'LincombOperator[S, R]':
+        return cast('LincombOperator[S, R]',  # with_ cannot express the swapped type parameters
+                    self.with_(operators=[op.H for op in self.operators],
+                               coefficients=[c.conjugate() for c in self.coefficients],
+                               solver=self._adjoint_solver))
 
-    def evaluate_coefficients(self, mu):
+    def evaluate_coefficients(self, mu: Mu | None) -> list[Complex]:
         """Compute the linear coefficients for given |parameter values|.
 
         Parameters
@@ -79,9 +85,9 @@ class LincombOperator(Operator):
         List of linear coefficients.
         """
         assert self.parameters.assert_compatible(mu)
-        return [c.evaluate(mu) if hasattr(c, 'evaluate') else c for c in self.coefficients]
+        return [c.evaluate(mu) if isinstance(c, ParameterFunctional) else c for c in self.coefficients]
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> R:
         coeffs = self.evaluate_coefficients(mu)
         if coeffs[0]:
             R = self.operators[0].apply(U, mu=mu)
@@ -93,7 +99,7 @@ class LincombOperator(Operator):
                 R.axpy(c, op.apply(U, mu=mu))
         return R
 
-    def apply2(self, V, U, mu=None):
+    def apply2(self, V: R, U: S, mu: Mu | None = None) -> np.ndarray:
         coeffs = self.evaluate_coefficients(mu)
         coeffs_and_matrices = [(c, self.operators[i].apply2(V, U, mu=mu))
                                for i, c in enumerate(coeffs) if c]
@@ -101,7 +107,7 @@ class LincombOperator(Operator):
             return np.zeros((len(V), len(U)))
         else:
             coeffs, matrices = zip(*coeffs_and_matrices, strict=True)
-        coeffs_dtype = reduce(np.promote_types, (type(c) for c in coeffs))
+        coeffs_dtype = reduce(np.promote_types, (np.dtype(type(c)) for c in coeffs))
         matrices_dtype = reduce(np.promote_types, (m.dtype for m in matrices))
         common_dtype = np.promote_types(coeffs_dtype, matrices_dtype)
         R = (coeffs[0] * matrices[0]).astype(common_dtype, copy=False)
@@ -109,7 +115,7 @@ class LincombOperator(Operator):
             R += c * m
         return R
 
-    def pairwise_apply2(self, V, U, mu=None):
+    def pairwise_apply2(self, V: R, U: S, mu: Mu | None = None) -> np.ndarray:
         coeffs = self.evaluate_coefficients(mu)
         coeffs_and_matrices = [(c, self.operators[i].pairwise_apply2(V, U, mu=mu))
                                for i, c in enumerate(coeffs) if c]
@@ -117,7 +123,7 @@ class LincombOperator(Operator):
             return np.zeros((len(V), len(U)))
         else:
             coeffs, matrices = zip(*coeffs_and_matrices, strict=True)
-        coeffs_dtype = reduce(np.promote_types, (type(c) for c in coeffs))
+        coeffs_dtype = reduce(np.promote_types, (np.dtype(type(c)) for c in coeffs))
         matrices_dtype = reduce(np.promote_types, (m.dtype for m in matrices))
         common_dtype = np.promote_types(coeffs_dtype, matrices_dtype)
         R = (coeffs[0] * matrices[0]).astype(common_dtype, copy=False)
@@ -125,7 +131,7 @@ class LincombOperator(Operator):
             R += c * m
         return R
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: R, mu: Mu | None = None) -> S:
         coeffs = self.evaluate_coefficients(mu)
         if coeffs[0]:
             R = self.operators[0].apply_adjoint(V, mu=mu)
@@ -137,7 +143,7 @@ class LincombOperator(Operator):
                 R.axpy(np.conj(c), op.apply_adjoint(V, mu=mu))
         return R
 
-    def assemble(self, mu=None):
+    def assemble(self, mu: Mu | None = None) -> 'Operator[R, S]':
         from pymor.algorithms.lincomb import assemble_lincomb
         operators = tuple(op.assemble(mu) for op in self.operators)
         coefficients = self.evaluate_coefficients(mu)
@@ -159,18 +165,18 @@ class LincombOperator(Operator):
         else:
             return self
 
-    def jacobian(self, U, mu=None):
+    def jacobian(self, U: S, mu: Mu | None = None) -> 'Operator[R, S]':
         if self.linear:
             return self.assemble(mu)
         jacobians = [op.jacobian(U, mu) for op in self.operators]
         return LincombOperator(jacobians, self.coefficients,
                                solver=self._jacobian_solver).assemble(mu)
 
-    def d_mu(self, parameter, index=0):
+    def d_mu(self, parameter: str, index: Integer = 0) -> 'LincombOperator[R, S]':
         for op in self.operators:
             if parameter in op.parameters:
                 raise NotImplementedError
-        derivative_coefficients = []
+        derivative_coefficients: list[Complex | ParameterFunctional] = []
         for coef in self.coefficients:
             if isinstance(coef, ParametricObject):
                 derivative_coefficients.append(coef.d_mu(parameter, index))
@@ -178,7 +184,7 @@ class LincombOperator(Operator):
                 derivative_coefficients.append(0.)
         return self.with_(coefficients=derivative_coefficients, solver=self.solver)
 
-    def _apply_inverse(self, V, mu, initial_guess):
+    def _apply_inverse(self, V: R, mu: Mu | None, initial_guess: S | None) -> tuple[S, dict[str, Any]]:
         if len(self.operators) != 1:
             raise NotImplementedError
         U = self.operators[0].apply_inverse(V, mu=mu, initial_guess=initial_guess)
@@ -188,7 +194,7 @@ class LincombOperator(Operator):
         U *= (1. / coeff)
         return U, {}
 
-    def _apply_inverse_adjoint(self, U, mu, initial_guess):
+    def _apply_inverse_adjoint(self, U: S, mu: Mu | None, initial_guess: R | None) -> tuple[R, dict[str, Any]]:
         if len(self.operators) != 1:
             raise NotImplementedError
         V = self.operators[0].apply_inverse_adjoint(U, mu=mu, initial_guess=initial_guess)
@@ -198,7 +204,7 @@ class LincombOperator(Operator):
         V *= (1. / coeff)
         return V, {}
 
-    def _as_array(self, source, mu):
+    def _as_array(self, source: bool, mu: Mu | None) -> Any:
         coefficients = np.array(self.evaluate_coefficients(mu))
         arrays = [op.as_source_array(mu) if source else op.as_range_array(mu) for op in self.operators]
         R = arrays[0]
@@ -207,14 +213,14 @@ class LincombOperator(Operator):
             R.axpy(c, v)
         return R
 
-    def as_range_array(self, mu=None):
+    def as_range_array(self, mu: Mu | None = None) -> R:
         return self._as_array(False, mu)
 
-    def as_source_array(self, mu=None):
+    def as_source_array(self, mu: Mu | None = None) -> S:
         return self._as_array(True, mu)
 
 
-class ConcatenationOperator(Operator):
+class ConcatenationOperator[R: VectorArray, S: VectorArray](Operator[R, S]):
     """|Operator| representing the concatenation of two |Operators|.
 
     Parameters
@@ -229,7 +235,7 @@ class ConcatenationOperator(Operator):
         Name of the operator.
     """
 
-    def __init__(self, operators, solver=None, name=None):
+    def __init__(self, operators: Sequence[Operator], solver: Solver | None = None, name: str | None = None):
         assert all(isinstance(op, Operator) for op in operators)
         assert all(operators[i].source == operators[i+1].range for i in range(len(operators)-1))
         operators = tuple(operators)
@@ -243,23 +249,23 @@ class ConcatenationOperator(Operator):
         self.linear = all(op.linear for op in operators)
 
     @property
-    def H(self):
-        return type(self)(tuple(op.H for op in self.operators[::-1]),
-                          solver=self._adjoint_solver)
+    def H(self) -> 'ConcatenationOperator[S, R]':
+        cls: type[ConcatenationOperator] = type(self)  # type arguments are inferred from the arguments
+        return cls(tuple(op.H for op in self.operators[::-1]), solver=self._adjoint_solver)
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> R:
         assert self.parameters.assert_compatible(mu)
         for op in self.operators[::-1]:
             U = op.apply(U, mu=mu)
-        return U
+        return cast(R, U)  # the intermediate types are not tracked
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: R, mu: Mu | None = None) -> S:
         assert self.parameters.assert_compatible(mu)
         for op in self.operators:
             V = op.apply_adjoint(V, mu=mu)
-        return V
+        return cast(S, V)  # the intermediate types are not tracked
 
-    def jacobian(self, U, mu=None):
+    def jacobian(self, U: S, mu: Mu | None = None) -> 'ConcatenationOperator[R, S]':
         assert len(U) == 1
         Us = [U]
         for op in self.operators[:0:-1]:
@@ -268,8 +274,8 @@ class ConcatenationOperator(Operator):
                                            for op, U in zip(self.operators, Us[::-1], strict=True)),
                                      solver=self._jacobian_solver)
 
-    def d_mu(self, parameter, index=0):
-        summands = []
+    def d_mu(self, parameter: str, index: Integer = 0) -> 'LincombOperator[R, S]':
+        summands: list[Operator[R, S]] = []
         for i, op in enumerate(self.operators):
             op_d_mu = op.d_mu(parameter, index)
             if isinstance(op_d_mu, ZeroOperator):
@@ -281,14 +287,15 @@ class ConcatenationOperator(Operator):
             summands.append(ConcatenationOperator(ops))
         return LincombOperator(summands, [1.] * len(summands), solver=self.solver)
 
-    def restricted(self, dofs):
+    def restricted(self, dofs: np.ndarray) -> tuple['ConcatenationOperator[NumpyVectorArray, NumpyVectorArray]',
+                                                    np.ndarray]:
         restricted_ops = []
         for op in self.operators:
             rop, dofs = op.restricted(dofs)
             restricted_ops.append(rop)
         return ConcatenationOperator(restricted_ops), dofs
 
-    def __matmul__(self, other):
+    def __matmul__[S2: VectorArray](self, other: Operator[S, S2]) -> 'ConcatenationOperator[R, S2]':
         if not isinstance(other, Operator):
             return NotImplemented
 
@@ -304,7 +311,7 @@ class ConcatenationOperator(Operator):
 
         return ConcatenationOperator(operators)
 
-    def __rmatmul__(self, other):
+    def __rmatmul__[R2: VectorArray](self, other: Operator[R2, R]) -> 'Operator[R2, S]':
         if not isinstance(other, Operator):
             return NotImplemented
 
@@ -346,7 +353,8 @@ class ProjectedOperator(Operator):
 
     linear = False
 
-    def __init__(self, operator, range_basis, source_basis, product=None, solver=None, name=None):
+    def __init__(self, operator: Operator, range_basis: VectorArray | None, source_basis: VectorArray | None,
+                 product: Operator | None = None, solver: Solver | None = None, name: str | None = None):
         assert isinstance(operator, Operator)
         assert source_basis is None or source_basis in operator.source
         assert range_basis is None or range_basis in operator.range
@@ -372,14 +380,14 @@ class ProjectedOperator(Operator):
         self.linear = operator.linear
 
     @property
-    def H(self):
+    def H(self) -> 'Operator[VectorArray, VectorArray]':
         if self.product:
             return super().H
         else:
             return ProjectedOperator(self.operator.H, self.source_basis, self.range_basis,
                                      solver=self._adjoint_solver)
 
-    def apply(self, U, mu=None):
+    def apply(self, U: VectorArray, mu: Mu | None = None) -> VectorArray:
         assert self.parameters.assert_compatible(mu)
         if self.source_basis is None:
             if self.range_basis is None:
@@ -399,7 +407,7 @@ class ProjectedOperator(Operator):
                 V = self.operator.apply(UU, mu=mu)
                 return self.range.make_array(self.product.apply2(self.range_basis, V))
 
-    def jacobian(self, U, mu=None):
+    def jacobian(self, U: VectorArray, mu: Mu | None = None) -> 'Operator[VectorArray, VectorArray]':
         assert len(U) == 1
         assert self.parameters.assert_compatible(mu)
         if self.linear:
@@ -415,7 +423,7 @@ class ProjectedOperator(Operator):
             pop = pop.with_(solver=jac_solver)
         return pop
 
-    def assemble(self, mu=None):
+    def assemble(self, mu: Mu | None = None) -> 'Operator[VectorArray, VectorArray]':
         op = self.operator.assemble(mu=mu)
         if op == self.operator:  # avoid infinite recursion in apply_inverse default impl
             return self
@@ -426,7 +434,7 @@ class ProjectedOperator(Operator):
             pop = pop.with_(solver=solver)
         return pop
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: VectorArray, mu: Mu | None = None) -> VectorArray:
         assert V in self.range
         if self.range_basis is not None:
             V = self.range_basis.lincomb(V.to_numpy())
@@ -436,7 +444,7 @@ class ProjectedOperator(Operator):
         return U
 
 
-class LowRankOperator(Operator):
+class LowRankOperator[R: VectorArray, S: VectorArray](Operator[R, S]):
     """Non-parametric low-rank operator.
 
     Represents an operator of the form :math:`L C R^H` or
@@ -461,7 +469,8 @@ class LowRankOperator(Operator):
 
     linear = True
 
-    def __init__(self, left, core, right, inverted=False, solver=None, name=None):
+    def __init__(self, left: R, core: np.ndarray, right: S, inverted: bool = False, solver: Solver | None = None,
+                 name: str | None = None):
         assert isinstance(left, VectorArray)
         assert isinstance(right, VectorArray)
         assert len(left) == len(right)
@@ -480,14 +489,16 @@ class LowRankOperator(Operator):
         self.range = left.space
 
     @property
-    def H(self):
-        return type(self)(self.right,
+    def H(self) -> 'LowRankOperator[S, R]':
+        cls: type[LowRankOperator] = type(self)  # type arguments are inferred from the arguments
+        return cls(self.right,
                           self.core.T.conj(),
                           self.left,
                           inverted=self.inverted,
                           solver=self._adjoint_solver)
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> R:
+        del mu  # unused
         assert U in self.source
         V = self.right.inner(U)
         if self.inverted:
@@ -496,7 +507,8 @@ class LowRankOperator(Operator):
             V = self.core @ V
         return self.left.lincomb(V)
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: R, mu: Mu | None = None) -> S:
+        del mu  # unused
         assert V in self.range
         U = self.left.inner(V)
         if self.inverted:
@@ -506,7 +518,7 @@ class LowRankOperator(Operator):
         return self.right.lincomb(U)
 
 
-class LowRankUpdatedOperator(LincombOperator):
+class LowRankUpdatedOperator[R: VectorArray, S: VectorArray](LincombOperator[R, S]):
     r"""|Operator| plus :class:`LowRankOperator`.
 
     Represents a linear combination of an |Operator| and
@@ -543,8 +555,9 @@ class LowRankUpdatedOperator(LincombOperator):
         Name of the operator.
     """
 
-    def __init__(self, operator, lr_operator, coeff, lr_coeff,
-                 solver=None, name=None):
+    def __init__(self, operator: Operator[R, S], lr_operator: LowRankOperator[R, S],
+                 coeff: Complex | ParameterFunctional, lr_coeff: Complex | ParameterFunctional,
+                 solver: Solver | None = None, name: str | None = None):
         assert isinstance(lr_operator, LowRankOperator)
         super().__init__([operator, lr_operator], [coeff, lr_coeff],
                          solver=solver, name=name)
@@ -553,8 +566,9 @@ class LowRankUpdatedOperator(LincombOperator):
         self.coeff = coeff
         self.lr_coeff = lr_coeff
 
-    def _apply_inverse(self, V, mu, initial_guess):
-        A, LR = self.operators
+    def _apply_inverse(self, V: R, mu: Mu | None, initial_guess: S | None) -> tuple[S, dict[str, Any]]:
+        del initial_guess  # unused
+        A, LR = self.operator, self.lr_operator
         L, C, R = LR.left, LR.core, LR.right
         if not LR.inverted:
             L = L.lincomb(C)
@@ -569,8 +583,9 @@ class LowRankUpdatedOperator(LincombOperator):
         U.scal(1 / alpha)
         return U, {}
 
-    def _apply_inverse_adjoint(self, U, mu, initial_guess):
-        A, LR = self.operators
+    def _apply_inverse_adjoint(self, U: S, mu: Mu | None, initial_guess: R | None) -> tuple[R, dict[str, Any]]:
+        del initial_guess  # unused
+        A, LR = self.operator, self.lr_operator
         L, C, R = LR.left, LR.core, LR.right
         if not LR.inverted:
             L = L.lincomb(C)
@@ -586,7 +601,7 @@ class LowRankUpdatedOperator(LincombOperator):
         return V, {}
 
 
-class ComponentProjectionOperator(Operator):
+class ComponentProjectionOperator[S: VectorArray](Operator[NumpyVectorArray, S]):
     """|Operator| representing the projection of a |VectorArray| onto some of its components.
 
     Parameters
@@ -603,9 +618,12 @@ class ComponentProjectionOperator(Operator):
         Name of the operator.
     """
 
+    range: NumpyVectorSpace
+
     linear = True
 
-    def __init__(self, components, source, solver=None, name=None):
+    def __init__(self, components: Sequence[int] | np.ndarray, source: VectorSpace[S], solver: Solver | None = None,
+                 name: str | None = None):
         assert all(0 <= c < source.dim for c in components)
         components = np.array(components, dtype=np.int32)
 
@@ -616,17 +634,18 @@ class ComponentProjectionOperator(Operator):
 
         self.range = NumpyVectorSpace(len(components))
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> NumpyVectorArray:
+        del mu  # unused
         assert U in self.source
         return self.range.make_array(U.dofs(self.components))
 
-    def restricted(self, dofs):
+    def restricted(self, dofs: np.ndarray) -> 'tuple[IdentityOperator[NumpyVectorArray], np.ndarray]':
         assert all(0 <= c < self.range.dim for c in dofs)
         source_dofs = self.components[dofs]
         return IdentityOperator(NumpyVectorSpace(len(source_dofs))), source_dofs
 
 
-class IdentityOperator(Operator):
+class IdentityOperator[A: VectorArray](Operator[A, A]):
     """The identity |Operator|.
 
     In other words::
@@ -645,7 +664,7 @@ class IdentityOperator(Operator):
 
     linear = True
 
-    def __init__(self, space, solver=None, name=None):
+    def __init__(self, space: VectorSpace[A], solver: Solver | None = None, name: str | None = None):
         assert isinstance(space, VectorSpace)
 
         self.space = space
@@ -655,32 +674,37 @@ class IdentityOperator(Operator):
         self.source = self.range = space
 
     @property
-    def H(self):
+    def H(self) -> 'IdentityOperator[A]':
         return self
 
-    def apply(self, U, mu=None):
+    def apply(self, U: A, mu: Mu | None = None) -> A:
+        del mu  # unused
         assert U in self.source
         return U.copy()
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: A, mu: Mu | None = None) -> A:
+        del mu  # unused
         assert V in self.range
         return V.copy()
 
-    def _apply_inverse(self, V, mu, initial_guess):
+    def _apply_inverse(self, V: A, mu: Mu | None, initial_guess: A | None) -> tuple[A, dict[str, Any]]:
+        del mu, initial_guess  # unused
         return V.copy(), {}
 
-    def _apply_inverse_adjoint(self, U, mu, initial_guess):
+    def _apply_inverse_adjoint(self, U: A, mu: Mu | None, initial_guess: A | None) -> tuple[A, dict[str, Any]]:
+        del mu, initial_guess  # unused
         return U.copy(), {}
 
-    def assemble(self, mu=None):
+    def assemble(self, mu: Mu | None = None) -> 'IdentityOperator[A]':
+        del mu  # unused
         return self
 
-    def restricted(self, dofs):
+    def restricted(self, dofs: np.ndarray) -> 'tuple[IdentityOperator[NumpyVectorArray], np.ndarray]':
         assert all(0 <= c < self.range.dim for c in dofs)
         return IdentityOperator(NumpyVectorSpace(len(dofs))), dofs
 
 
-class ConstantOperator(Operator):
+class ConstantOperator[R: VectorArray, S: VectorArray](Operator[R, S]):
     """A constant |Operator| always returning the same vector.
 
     Parameters
@@ -698,7 +722,7 @@ class ConstantOperator(Operator):
 
     linear = False
 
-    def __init__(self, value, source, solver=None, name=None):
+    def __init__(self, value: R, source: VectorSpace[S], solver: Solver | None = None, name: str | None = None):
         assert isinstance(value, VectorArray)
         assert isinstance(source, VectorSpace)
         assert len(value) == 1
@@ -711,22 +735,24 @@ class ConstantOperator(Operator):
 
         self.range = value.space
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> R:
+        del mu  # unused
         assert U in self.source
         return self.value[[0] * len(U)].copy()
 
-    def jacobian(self, U, mu=None):
+    def jacobian(self, U: S, mu: Mu | None = None) -> 'ZeroOperator[R, S]':
+        del mu  # unused
         assert U in self.source
         assert len(U) == 1
         return ZeroOperator(self.range, self.source, solver=self._jacobian_solver)
 
-    def restricted(self, dofs):
+    def restricted(self, dofs: np.ndarray) -> 'tuple[ConstantOperator[NumpyVectorArray, NumpyVectorArray], np.ndarray]':
         assert all(0 <= c < self.range.dim for c in dofs)
         restricted_value = NumpyVectorSpace.make_array(self.value.dofs(dofs))
         return ConstantOperator(restricted_value, NumpyVectorSpace(len(dofs))), dofs
 
 
-class ZeroOperator(Operator):
+class ZeroOperator[R: VectorArray, S: VectorArray](Operator[R, S]):
     """The |Operator| which maps every vector to zero.
 
     Parameters
@@ -743,7 +769,8 @@ class ZeroOperator(Operator):
 
     linear = True
 
-    def __init__(self, range, source, solver=None, name=None):
+    def __init__(self, range: VectorSpace[R], source: VectorSpace[S], solver: Solver | None = None,
+                 name: str | None = None):
         assert isinstance(range, VectorSpace)
         assert isinstance(source, VectorSpace)
 
@@ -753,18 +780,21 @@ class ZeroOperator(Operator):
         self.name = name
 
     @property
-    def H(self):
-        return type(self)(self.source, self.range, solver=self._adjoint_solver)
+    def H(self) -> 'ZeroOperator[S, R]':
+        cls: type[ZeroOperator] = type(self)  # type arguments are inferred from the arguments
+        return cls(self.source, self.range, solver=self._adjoint_solver)
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> R:
+        del mu  # unused
         assert U in self.source
         return self.range.zeros(len(U))
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: R, mu: Mu | None = None) -> S:
+        del mu  # unused
         assert V in self.range
         return self.source.zeros(len(V))
 
-    def restricted(self, dofs):
+    def restricted(self, dofs: np.ndarray) -> 'tuple[ZeroOperator[NumpyVectorArray, NumpyVectorArray], np.ndarray]':
         assert all(0 <= c < self.range.dim for c in dofs)
         return ZeroOperator(NumpyVectorSpace(len(dofs)), NumpyVectorSpace(0)), np.array([], dtype=np.int32)
 
@@ -794,7 +824,8 @@ class VectorArrayOperator(Operator):
 
     linear = True
 
-    def __init__(self, array, adjoint=False, solver=None, name=None):
+    def __init__(self, array: VectorArray, adjoint: bool = False, solver: Solver | None = None,
+                 name: str | None = None):
         array = array.copy()
 
         self.array = array
@@ -810,36 +841,38 @@ class VectorArrayOperator(Operator):
             self.range = array.space
 
     @property
-    def H(self):
+    def H(self) -> 'VectorArrayOperator':
         return VectorArrayOperator(self.array, not self.adjoint, solver=self._adjoint_solver)
 
-    def apply(self, U, mu=None):
+    def apply(self, U: VectorArray, mu: Mu | None = None) -> VectorArray:
+        del mu  # unused
         assert U in self.source
         if not self.adjoint:
             return self.array.lincomb(U.to_numpy())
         else:
             return self.range.make_array(self.array.inner(U))
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: VectorArray, mu: Mu | None = None) -> VectorArray:
+        del mu  # unused
         assert V in self.range
         if not self.adjoint:
             return self.source.make_array(self.array.inner(V))
         else:
             return self.array.lincomb(V.to_numpy())
 
-    def as_range_array(self, mu=None):
+    def as_range_array(self, mu: Mu | None = None) -> VectorArray:
         if not self.adjoint:
             return self.array.copy()
         else:
             return super().as_range_array(mu)
 
-    def as_source_array(self, mu=None):
+    def as_source_array(self, mu: Mu | None = None) -> VectorArray:
         if self.adjoint:
             return self.array.copy()
         else:
             return super().as_source_array(mu)
 
-    def restricted(self, dofs):
+    def restricted(self, dofs: np.ndarray) -> 'tuple[VectorArrayOperator, np.ndarray]':
         assert all(0 <= c < self.range.dim for c in dofs)
         if not self.adjoint:
             restricted_value = NumpyVectorSpace.make_array(self.array.dofs(dofs))
@@ -874,7 +907,7 @@ class VectorOperator(VectorArrayOperator):
     linear = True
     source = NumpyVectorSpace(1)
 
-    def __init__(self, vector, solver=None, name=None):
+    def __init__(self, vector: VectorArray, solver: Solver | None = None, name: str | None = None):
         assert isinstance(vector, VectorArray)
         assert len(vector) == 1
         super().__init__(vector, adjoint=False, solver=solver, name=name)
@@ -915,7 +948,8 @@ class VectorFunctional(VectorArrayOperator):
     linear = True
     range = NumpyVectorSpace(1)
 
-    def __init__(self, vector, product=None, solver=None, name=None):
+    def __init__(self, vector: VectorArray, product: Operator | None = None, solver: Solver | None = None,
+                 name: str | None = None):
         assert isinstance(vector, VectorArray)
         assert len(vector) == 1
         assert product is None or isinstance(product, Operator) and vector in product.source
@@ -927,7 +961,7 @@ class VectorFunctional(VectorArrayOperator):
         self.product = product
 
 
-class ProxyOperator(Operator):
+class ProxyOperator[R: VectorArray, S: VectorArray](Operator[R, S]):
     """Forwards all interface calls to given |Operator|.
 
     Mainly useful as base class for other |Operator| implementations.
@@ -942,7 +976,7 @@ class ProxyOperator(Operator):
         Name of the wrapping operator.
     """
 
-    def __init__(self, operator, solver=None, name=None):
+    def __init__(self, operator: Operator[R, S], solver: Solver | None = None, name: str | None = None):
         assert isinstance(operator, Operator)
 
         self.operator = operator
@@ -954,33 +988,36 @@ class ProxyOperator(Operator):
         self.linear = operator.linear
 
     @property
-    def H(self):
-        return self.with_(operator=self.operator.H, solver=self._adjoint_solver)
+    def H(self) -> 'Operator[S, R]':
+        # with_ cannot express the swapped type parameters
+        return cast('Operator[S, R]', self.with_(operator=self.operator.H, solver=self._adjoint_solver))
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> R:
         return self.operator.apply(U, mu=mu)
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: R, mu: Mu | None = None) -> S:
         return self.operator.apply_adjoint(V, mu=mu)
 
-    def _apply_inverse(self, V, mu, initial_guess):
+    def _apply_inverse(self, V: R, mu: Mu | None, initial_guess: S | None) -> tuple[S, dict[str, Any]]:
         return self.operator.apply_inverse(V, mu=mu, initial_guess=initial_guess), {}
 
-    def _apply_inverse_adjoint(self, U, mu, initial_guess):
+    def _apply_inverse_adjoint(self, U: S, mu: Mu | None, initial_guess: R | None) -> tuple[R, dict[str, Any]]:
         return self.operator.apply_inverse_adjoint(U, mu=mu, initial_guess=initial_guess), {}
 
-    def jacobian(self, U, mu=None):
+    def jacobian(self, U: S, mu: Mu | None = None) -> 'Operator[R, S]':
         jac = self.operator.jacobian(U, mu=mu)
         if jac_solver := self._jacobian_solver:
             jac = jac.with_(solver=jac_solver)
         return jac
 
-    def restricted(self, dofs):
+    def restricted(self, dofs: np.ndarray) -> 'tuple[Operator[NumpyVectorArray, NumpyVectorArray], np.ndarray]':
         op, source_dofs = self.operator.restricted(dofs)
-        return self.with_(operator=op), source_dofs
+        # with_ cannot express the changed type parameters
+        restricted_op = cast('Operator[NumpyVectorArray, NumpyVectorArray]', self.with_(operator=op))
+        return restricted_op, source_dofs
 
 
-class FixedParameterOperator(ProxyOperator):
+class FixedParameterOperator[R: VectorArray, S: VectorArray](ProxyOperator[R, S]):
     """Makes an |Operator| |Parameter|-independent by setting fixed |parameter values|.
 
     Parameters
@@ -993,58 +1030,64 @@ class FixedParameterOperator(ProxyOperator):
         (and related methods) of `operator`.
     """
 
-    def __init__(self, operator, mu=None, solver=None, name=None):
+    def __init__(self, operator: Operator[R, S], mu: Mu | None = None, solver: Solver | None = None,
+                 name: str | None = None):
         super().__init__(operator, solver=solver, name=name)
         assert operator.parameters.assert_compatible(mu)
         self.mu = mu
         if mu:
             self.parameters_internal = operator.parameters
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> R:
+        del mu  # unused
         return self.operator.apply(U, mu=self.mu)
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: R, mu: Mu | None = None) -> S:
+        del mu  # unused
         return self.operator.apply_adjoint(V, mu=self.mu)
 
-    def _apply_inverse(self, V, mu, initial_guess):
+    def _apply_inverse(self, V: R, mu: Mu | None, initial_guess: S | None) -> tuple[S, dict[str, Any]]:
+        del mu  # unused
         return self.operator.apply_inverse(V, mu=self.mu, initial_guess=initial_guess), {}
 
-    def _apply_inverse_adjoint(self, U, mu, initial_guess):
+    def _apply_inverse_adjoint(self, U: S, mu: Mu | None, initial_guess: R | None) -> tuple[R, dict[str, Any]]:
+        del mu  # unused
         return self.operator.apply_inverse_adjoint(U, mu=self.mu, initial_guess=initial_guess), {}
 
-    def jacobian(self, U, mu=None):
+    def jacobian(self, U: S, mu: Mu | None = None) -> 'Operator[R, S]':
+        del mu  # unused
         jac = self.operator.jacobian(U, mu=self.mu)
         if jac_solver := self._jacobian_solver:
             jac = jac.with_(solver=jac_solver)
         return jac
 
 
-class LinearOperator(ProxyOperator):
+class LinearOperator[R: VectorArray, S: VectorArray](ProxyOperator[R, S]):
     """Mark the wrapped |Operator| to be linear."""
 
-    def __init__(self, operator, solver=None, name=None):
+    def __init__(self, operator: Operator[R, S], solver: Solver | None = None, name: str | None = None):
         super().__init__(operator, solver=solver, name=name)
         self.linear = True
 
 
-class AffineOperator(ProxyOperator):
+class AffineOperator[R: VectorArray, S: VectorArray](ProxyOperator[R, S]):
     """Decompose an affine |Operator| into affine_shift and linear_part."""
 
-    def __init__(self, operator, solver=None, name=None):
+    def __init__(self, operator: Operator[R, S], solver: Solver | None = None, name: str | None = None):
         if operator.parametric:
             raise NotImplementedError
         super().__init__(operator, solver=solver, name=name)
         self.affine_shift = ConstantOperator(operator.apply(operator.source.zeros()), source=operator.source)
         self.linear_part = LinearOperator(operator - self.affine_shift)
 
-    def jacobian(self, U, mu=None):
+    def jacobian(self, U: S, mu: Mu | None = None) -> 'Operator[R, S]':
         jac = self.linear_part.jacobian(U, mu)
         if jac_solver := self._jacobian_solver:
             jac = jac.with_(solver=jac_solver)
         return jac
 
 
-class InverseOperator(Operator):
+class InverseOperator[R: VectorArray, S: VectorArray](Operator[R, S]):
     """Represents the inverse of a given |Operator|.
 
     Parameters
@@ -1059,7 +1102,7 @@ class InverseOperator(Operator):
         If not `None`, name of the operator.
     """
 
-    def __init__(self, operator, solver=None, name=None):
+    def __init__(self, operator: Operator[S, R], solver: Solver | None = None, name: str | None = None):
         assert isinstance(operator, Operator)
 
         self.operator = operator
@@ -1071,25 +1114,27 @@ class InverseOperator(Operator):
         self.linear = operator.linear
 
     @property
-    def H(self):
+    def H(self) -> 'InverseAdjointOperator[S, R]':
         return InverseAdjointOperator(self.operator, solver=self._adjoint_solver)
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> R:
         assert U in self.source
         return self.operator.apply_inverse(U, mu=mu)
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: R, mu: Mu | None = None) -> S:
         assert V in self.range
         return self.operator.apply_inverse_adjoint(V, mu=mu)
 
-    def _apply_inverse(self, V, mu, initial_guess):
+    def _apply_inverse(self, V: R, mu: Mu | None, initial_guess: S | None) -> tuple[S, dict[str, Any]]:
+        del initial_guess  # unused
         return self.operator.apply(V, mu=mu), {}
 
-    def _apply_inverse_adjoint(self, U, mu, initial_guess):
+    def _apply_inverse_adjoint(self, U: S, mu: Mu | None, initial_guess: R | None) -> tuple[R, dict[str, Any]]:
+        del initial_guess  # unused
         return self.operator.apply_adjoint(U, mu=mu), {}
 
 
-class InverseAdjointOperator(Operator):
+class InverseAdjointOperator[R: VectorArray, S: VectorArray](Operator[R, S]):
     """Represents the inverse adjoint of a given |Operator|.
 
     Parameters
@@ -1106,7 +1151,7 @@ class InverseAdjointOperator(Operator):
 
     linear = True
 
-    def __init__(self, operator, solver=None, name=None):
+    def __init__(self, operator: Operator[R, S], solver: Solver | None = None, name: str | None = None):
         assert isinstance(operator, Operator)
         assert operator.linear
 
@@ -1118,25 +1163,27 @@ class InverseAdjointOperator(Operator):
         self.range = operator.range
 
     @property
-    def H(self):
+    def H(self) -> 'InverseOperator[S, R]':
         return InverseOperator(self.operator, solver=self._adjoint_solver)
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> R:
         assert U in self.source
         return self.operator.apply_inverse_adjoint(U, mu=mu)
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: R, mu: Mu | None = None) -> S:
         assert V in self.range
         return self.operator.apply_inverse(V, mu=mu)
 
-    def _apply_inverse(self, V, mu, initial_guess):
+    def _apply_inverse(self, V: R, mu: Mu | None, initial_guess: S | None) -> tuple[S, dict[str, Any]]:
+        del initial_guess  # unused
         return self.operator.apply_adjoint(V, mu=mu), {}
 
-    def _apply_inverse_adjoint(self, U, mu, initial_guess):
+    def _apply_inverse_adjoint(self, U: S, mu: Mu | None, initial_guess: R | None) -> tuple[R, dict[str, Any]]:
+        del initial_guess  # unused
         return self.operator.apply(U, mu=mu), {}
 
 
-class AdjointOperator(Operator):
+class AdjointOperator[R: VectorArray, S: VectorArray](Operator[R, S]):
     """Represents the adjoint of a given linear |Operator|.
 
     For a linear |Operator| `op` the adjoint `op^*` of `op` is given by::
@@ -1177,8 +1224,9 @@ class AdjointOperator(Operator):
 
     linear = True
 
-    def __init__(self, operator, source_product=None, range_product=None, with_apply_inverse=True,
-                 solver=None, name=None):
+    def __init__(self, operator: Operator[S, R], source_product: Operator[R, R] | None = None,
+                 range_product: Operator[S, S] | None = None, with_apply_inverse: bool = True,
+                 solver: Solver | None = None, name: str | None = None):
         assert isinstance(operator, Operator)
         assert operator.linear
 
@@ -1193,7 +1241,7 @@ class AdjointOperator(Operator):
         self.range = operator.source
 
     @property
-    def H(self):
+    def H(self) -> 'Operator[S, R]':
         if not self.source_product and not self.range_product:
             adj = self.operator
             if adj_solver := self._adjoint_solver:
@@ -1202,7 +1250,7 @@ class AdjointOperator(Operator):
         else:
             return super().H
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> R:
         assert U in self.source
         if self.range_product:
             U = self.range_product.apply(U)
@@ -1211,7 +1259,7 @@ class AdjointOperator(Operator):
             V = self.source_product.apply_inverse(V)
         return V
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: R, mu: Mu | None = None) -> S:
         assert V in self.range
         if self.source_product:
             V = self.source_product.apply_inverse(V)
@@ -1220,7 +1268,7 @@ class AdjointOperator(Operator):
             U = self.range_product.apply(U)
         return U
 
-    def _apply_inverse(self, V, mu, initial_guess):
+    def _apply_inverse(self, V: R, mu: Mu | None, initial_guess: S | None) -> tuple[S, dict[str, Any]]:
         if self.source_product:
             V = self.source_product.apply(V)
         U = self.operator.apply_inverse_adjoint(V, mu=mu,
@@ -1229,7 +1277,7 @@ class AdjointOperator(Operator):
             U = self.range_product.apply_inverse(U)
         return U, {}
 
-    def _apply_inverse_adjoint(self, U, mu, initial_guess):
+    def _apply_inverse_adjoint(self, U: S, mu: Mu | None, initial_guess: R | None) -> tuple[R, dict[str, Any]]:
         if self.range_product:
             U = self.range_product.apply_inverse(U)
         V = self.operator.apply_inverse(U, mu=mu,
@@ -1239,7 +1287,7 @@ class AdjointOperator(Operator):
         return V, {}
 
 
-class SelectionOperator(Operator):
+class SelectionOperator[R: VectorArray, S: VectorArray](Operator[R, S]):
     """An |Operator| selected from a list of |Operators|.
 
     `operators[i]` is used if `parameter_functional(mu)` is less or
@@ -1265,7 +1313,8 @@ class SelectionOperator(Operator):
         Name of the operator.
     """
 
-    def __init__(self, operators, parameter_functional, boundaries, solver=None, name=None):
+    def __init__(self, operators: Sequence[Operator[R, S]], parameter_functional: ParameterFunctional,
+                 boundaries: Sequence[float] | np.ndarray, solver: Solver | None = None, name: str | None = None):
         assert len(operators) > 0
         assert len(boundaries) == len(operators) - 1
         # check that boundaries are ascending:
@@ -1288,17 +1337,18 @@ class SelectionOperator(Operator):
         self.linear = all(op.linear for op in operators)
 
     @property
-    def H(self):
-        return self.with_(operators=[op.H for op in self.operators], solver=self._adjoint_solver)
+    def H(self) -> 'SelectionOperator[S, R]':
+        return cast('SelectionOperator[S, R]',  # with_ cannot express the swapped type parameters
+                    self.with_(operators=[op.H for op in self.operators], solver=self._adjoint_solver))
 
-    def _get_operator_number(self, mu):
-        value = self.parameter_functional.evaluate(mu)
+    def _get_operator_number(self, mu: Mu | None) -> int:
+        value = cast(Real, self.parameter_functional.evaluate(mu))  # selection requires a real-valued functional
         for i in range(len(self.boundaries)):
             if self.boundaries[i] >= value:
                 return i
         return len(self.boundaries)
 
-    def assemble(self, mu=None):
+    def assemble(self, mu: Mu | None = None) -> 'Operator[R, S]':
         assert self.parameters.assert_compatible(mu)
         op = self.operators[self._get_operator_number(mu)]
         op = op.assemble(mu)
@@ -1306,28 +1356,30 @@ class SelectionOperator(Operator):
             op = op.with_(solver=self.solver)
         return op
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> R:
         assert self.parameters.assert_compatible(mu)
         operator_number = self._get_operator_number(mu)
         return self.operators[operator_number].apply(U, mu=mu)
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: R, mu: Mu | None = None) -> S:
         assert self.parameters.assert_compatible(mu)
         op = self.operators[self._get_operator_number(mu)]
         return op.apply_adjoint(V, mu=mu)
 
-    def as_range_array(self, mu=None):
+    def as_range_array(self, mu: Mu | None = None) -> R:
         assert self.parameters.assert_compatible(mu)
         operator_number = self._get_operator_number(mu)
         return self.operators[operator_number].as_range_array(mu=mu)
 
-    def as_source_array(self, mu=None):
+    def as_source_array(self, mu: Mu | None = None) -> S:
         assert self.parameters.assert_compatible(mu)
         operator_number = self._get_operator_number(mu)
         return self.operators[operator_number].as_source_array(mu=mu)
 
 
-def vector_array_to_selection_operator(array, time_instances=None, initial_time=None, end_time=None, name=None):
+def vector_array_to_selection_operator(array: VectorArray, time_instances: Sequence[float] | None = None,
+                                       initial_time: float | None = None, end_time: float | None = None,
+                                       name: str | None = None) -> SelectionOperator:
     """Create a |SelectionOperator| from a |VectorArray|.
 
     A |SelectionOperator| is created that selects an element from the |VectorArray| `array`
@@ -1372,17 +1424,20 @@ def vector_array_to_selection_operator(array, time_instances=None, initial_time=
         is performed according to the time parameter.
     """  # noqa: W505,E501
     assert time_instances is not None or (initial_time is not None and end_time is not None)
-    operators = [VectorArrayOperator(a, adjoint=False, name=name) for a in array]
+    operators = [VectorArrayOperator(array[i], adjoint=False, name=name) for i in range(len(array))]
     parameter_functional = ProjectionParameterFunctional('t')
     if time_instances is None:
+        assert initial_time is not None
+        assert end_time is not None
         shift = (end_time - initial_time) * np.finfo(np.float64).eps * len(array) * 10
-    boundaries = time_instances if time_instances is not None else np.linspace(initial_time, end_time,
-                                                                               len(array))[1:] - shift
+        boundaries = np.linspace(initial_time, end_time, len(array))[1:] - shift
+    else:
+        boundaries = time_instances
     return SelectionOperator(operators, parameter_functional, boundaries, name=name)
 
 
 @defaults('raise_negative', 'tol')
-def induced_norm(product, raise_negative=True, tol=1e-10, name=None):
+def induced_norm(product: Operator, raise_negative=True, tol=1e-10, name: str | None = None) -> 'InducedNorm':
     """Obtain induced norm of an inner product.
 
     The norm of the vectors in a |VectorArray| U is calculated by
@@ -1421,7 +1476,7 @@ def induced_norm(product, raise_negative=True, tol=1e-10, name=None):
 class InducedNorm(ParametricObject):
     """Instantiated by :func:`induced_norm`. Do not use directly."""
 
-    def __init__(self, product, raise_negative, tol, name):
+    def __init__(self, product: Operator, raise_negative: bool, tol: float, name: str | None):
         name = name or product.name
 
         self.product = product
@@ -1429,7 +1484,7 @@ class InducedNorm(ParametricObject):
         self.tol = tol
         self.name = name
 
-    def __call__(self, U, mu=None):
+    def __call__(self, U: VectorArray, mu: Mu | None = None) -> np.ndarray:
         norm_squared = self.product.pairwise_apply2(U, U, mu=mu).real
         if self.tol > 0:
             norm_squared = np.where(np.logical_and(0 > norm_squared, norm_squared > - self.tol),
@@ -1467,7 +1522,8 @@ class NumpyConversionOperator(Operator):
 
     linear = True
 
-    def __init__(self, space, direction='to_numpy', solver=None, name=None):
+    def __init__(self, space: VectorSpace, direction: str = 'to_numpy', solver: Solver | None = None,
+                 name: str | None = None):
         assert direction in ('to_numpy', 'from_numpy')
 
         self.space = space
@@ -1483,26 +1539,32 @@ class NumpyConversionOperator(Operator):
             self.range = space
 
     @property
-    def H(self):
+    def H(self) -> 'NumpyConversionOperator':
         return self.with_(direction='from_numpy' if self.direction == 'to_numpy' else 'to_numpy',
                           solver=self._adjoint_solver)
 
-    def apply(self, U, mu=None):
+    def apply(self, U: VectorArray, mu: Mu | None = None) -> VectorArray:
+        del mu  # unused
         assert U in self.source
         return self.range.from_numpy(U.to_numpy())
 
-    def _apply_inverse(self, V, mu, initial_guess):
+    def _apply_inverse(self, V: VectorArray, mu: Mu | None,
+                       initial_guess: VectorArray | None) -> tuple[VectorArray, dict[str, Any]]:
+        del mu, initial_guess  # unused
         return self.source.from_numpy(V.to_numpy()), {}
 
-    def apply_adjoint(self, V, mu=None):
+    def apply_adjoint(self, V: VectorArray, mu: Mu | None = None) -> VectorArray:
+        del mu  # unused
         assert V in self.range
         return self.source.from_numpy(V.to_numpy())
 
-    def _apply_inverse_adjoint(self, U, mu, initial_guess):
+    def _apply_inverse_adjoint(self, U: VectorArray, mu: Mu | None,
+                               initial_guess: VectorArray | None) -> tuple[VectorArray, dict[str, Any]]:
+        del mu, initial_guess  # unused
         return self.range.from_numpy(U.to_numpy()), {}
 
 
-class LinearInputOperator(Operator):
+class LinearInputOperator[R: VectorArray](Operator[R, NumpyVectorArray]):
     """Operator representing the product B(mu)*input(t).
 
     Parameters
@@ -1515,9 +1577,11 @@ class LinearInputOperator(Operator):
         Name of the operator.
     """
 
+    source: NumpyVectorSpace
+
     linear = True
 
-    def __init__(self, B, solver=None, name=None):
+    def __init__(self, B: Operator[R, NumpyVectorArray], solver: Solver | None = None, name: str | None = None):
         self.B = B
         self.solver = solver
         self.name = name
@@ -1525,14 +1589,16 @@ class LinearInputOperator(Operator):
         self.range = B.range
         self.parameters_own = {'input': B.source.dim}
 
-    def apply(self, U, mu=None):
+    def apply(self, U: NumpyVectorArray, mu: Mu | None = None) -> R:
+        assert mu is not None
         return self.B.as_range_array(mu).lincomb(U.to_numpy() * mu['input'][..., np.newaxis])
 
-    def as_range_array(self, mu=None):
+    def as_range_array(self, mu: Mu | None = None) -> R:
+        assert mu is not None
         return self.B.as_range_array(mu).lincomb(mu['input'])
 
 
-class QuadraticFunctional(Operator):
+class QuadraticFunctional[S: VectorArray](Operator[NumpyVectorArray, S]):
     """An `Operator` representing a quadratic functional.
 
     Given an operator `A` acting on R^d, this class represents the functional::
@@ -1551,9 +1617,9 @@ class QuadraticFunctional(Operator):
     """
 
     linear = False
-    range = NumpyVectorSpace(1)
+    range: NumpyVectorSpace = NumpyVectorSpace(1)
 
-    def __init__(self, operator, solver=None, name=None):
+    def __init__(self, operator: Operator[S, S], solver: Solver | None = None, name: str | None = None):
         assert operator.linear
         assert operator.source == operator.range
 
@@ -1563,20 +1629,20 @@ class QuadraticFunctional(Operator):
 
         self.source = operator.source
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> NumpyVectorArray:
         assert U in self.source
         return self.range.from_numpy(self.operator.pairwise_apply2(U, U, mu).reshape(1, -1))
 
-    def jacobian(self, U, mu=None):
+    def jacobian(self, U: S, mu: Mu | None = None) -> 'VectorFunctional':
         inner_vec = self.operator.apply_adjoint(U, mu) + self.operator.apply(U, mu)
         return VectorFunctional(inner_vec, solver=self._jacobian_solver)
 
-    def d_mu(self, parameter, index=1):
+    def d_mu(self, parameter: str, index: Integer = 1) -> 'QuadraticFunctional[S]':
         # the parameter derivative only takes effect on the inner operator
         return QuadraticFunctional(self.operator.d_mu(parameter, index), solver=self.solver)
 
 
-class QuadraticProductFunctional(QuadraticFunctional):
+class QuadraticProductFunctional[S: VectorArray](QuadraticFunctional[S]):
     """An `Operator` representing a quadratic functional by multiplying two linear functionals.
 
     Given linear operators `A`, `B`: R^d ----> R^n, this class represents the functional::
@@ -1601,7 +1667,8 @@ class QuadraticProductFunctional(QuadraticFunctional):
     linear = False
     range = NumpyVectorSpace(1)
 
-    def __init__(self, left, right, product=None, solver=None, name=None):
+    def __init__(self, left: Operator[Any, S], right: Operator[Any, S], product: Operator | None = None,
+                 solver: Solver | None = None, name: str | None = None):
         assert left.source == right.source
         assert left.range == right.range
         assert product is None or (

@@ -124,7 +124,7 @@ class UberMeta(abc.ABCMeta):
 class BasicObject(metaclass=UberMeta):
     """Base class for most classes in pyMOR."""
 
-    name = None
+    name: str | None = None
     """Name of the object."""
 
     @property

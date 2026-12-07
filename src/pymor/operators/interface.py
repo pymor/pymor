@@ -4,7 +4,7 @@
 
 """Interface for |Operators|."""
 
-from typing import cast
+from typing import Any, Literal, cast, overload
 
 import numpy as np
 
@@ -38,13 +38,15 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
     linear: bool
     """`True` if the operator is linear."""
 
+    # Subclasses may narrow the types of source and range (e.g. to NumpyVectorSpace), which is
+    # safe as Operators are immutable. See [tool.pyrefly.errors] in pyproject.toml.
     source: VectorSpace[S]
     """The source |VectorSpace|."""
 
     range: VectorSpace[R]
     """The range |VectorSpace|."""
 
-    solver = None
+    solver: Solver | None = None
     """The |Solver| to use for `apply_inverse` and `apply_inverse_adjoint`."""
 
     @property
@@ -176,8 +178,20 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
         else:
             raise LinAlgError('Operator not linear.')
 
+    @overload
     def apply_inverse(self, V: R, mu: Mu | None = None, initial_guess: S | None = None,
-                      return_info: bool = False, solver: Solver | None = None) -> S:
+                      return_info: Literal[False] = False, solver: Solver | None = None) -> S: ...
+
+    @overload
+    def apply_inverse(self, V: R, mu: Mu | None = None, initial_guess: S | None = None, *,
+                      return_info: Literal[True], solver: Solver | None = None) -> tuple[S, dict[str, Any]]: ...
+
+    @overload
+    def apply_inverse(self, V: R, mu: Mu | None = None, initial_guess: S | None = None,
+                      return_info: bool = False, solver: Solver | None = None) -> S | tuple[S, dict[str, Any]]: ...
+
+    def apply_inverse(self, V: R, mu: Mu | None = None, initial_guess: S | None = None,
+                      return_info: bool = False, solver: Solver | None = None) -> S | tuple[S, dict[str, Any]]:
         """Apply the inverse operator.
 
         Parameters
@@ -213,8 +227,21 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
         solver = solver or self.solver or DefaultSolver()
         return solver.solve(self, V, mu=mu, initial_guess=initial_guess, return_info=return_info)
 
+    @overload
     def apply_inverse_adjoint(self, U: S, mu: Mu | None = None, initial_guess: R | None = None,
-                              return_info: bool = False, solver: Solver | None = None) -> R:
+                              return_info: Literal[False] = False, solver: Solver | None = None) -> R: ...
+
+    @overload
+    def apply_inverse_adjoint(self, U: S, mu: Mu | None = None, initial_guess: R | None = None, *,
+                              return_info: Literal[True], solver: Solver | None = None) -> tuple[R, dict[str, Any]]: ...
+
+    @overload
+    def apply_inverse_adjoint(self, U: S, mu: Mu | None = None, initial_guess: R | None = None,
+                              return_info: bool = False,
+                              solver: Solver | None = None) -> R | tuple[R, dict[str, Any]]: ...
+
+    def apply_inverse_adjoint(self, U: S, mu: Mu | None = None, initial_guess: R | None = None,
+                              return_info: bool = False, solver: Solver | None = None) -> R | tuple[R, dict[str, Any]]:
         """Apply the inverse adjoint operator.
 
         Parameters
@@ -250,7 +277,7 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
         solver = solver or self.solver or DefaultSolver()
         return solver.solve_adjoint(self, U, mu=mu, initial_guess=initial_guess, return_info=return_info)
 
-    def _apply_inverse(self, V: R, mu: Mu | None, initial_guess: S | None) -> S:
+    def _apply_inverse(self, V: R, mu: Mu | None, initial_guess: S | None) -> tuple[S, dict[str, Any]]:
         """Default implementation for :meth:`~Operator.apply_inverse`.
 
         This method is called by :class:`~pymor.solvers.default.DefaultSolver`.
@@ -258,7 +285,7 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
         """
         raise NotImplementedError
 
-    def _apply_inverse_adjoint(self, U: S, mu: Mu | None, initial_guess: R | None) -> R:
+    def _apply_inverse_adjoint(self, U: S, mu: Mu | None, initial_guess: R | None) -> tuple[R, dict[str, Any]]:
         """Default implementation for :meth:`~Operator.apply_inverse_adjoint`.
 
         This method is called by :class:`~pymor.solvers.default.DefaultSolver`.
@@ -438,7 +465,7 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
             return self
 
     def _assemble_lincomb(self, operators: 'list[Operator[R, S]]', coefficients: list[Complex],
-                          identity_shift: Complex = 0., name: str | None = None):
+                          identity_shift: Complex = 0., name: str | None = None) -> 'Operator[R, S] | None':
         """Try to assemble a linear combination of the given operators.
 
         Returns a new |Operator| which represents the sum ::
