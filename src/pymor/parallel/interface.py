@@ -121,8 +121,9 @@ class WorkerPool(BasicObject):
 
         Returns
         -------
-        List of return values of the function executions, ordered by
-        worker number (from `0` to `len(pool) - 1`).
+        results
+            List of return values of the function executions, ordered by
+            worker number (from `0` to `len(pool) - 1`).
         """
         pass
 
@@ -186,8 +187,9 @@ class WorkerPool(BasicObject):
 
         Returns
         -------
-        List of return values of the function executions, ordered by
-        the sequence of positional arguments.
+        results
+            List of return values of the function executions, ordered by
+            the sequence of positional arguments.
         """
         pass
 

@@ -1126,8 +1126,10 @@ class LTIModel(Model):
 
         Returns
         -------
-        If typ ends with `'_lr'`, then the Gramian factor as a |VectorArray| from `self.A.source`.
-        If typ ends with `'_dense'`, then the Gramian as a |NumPy array|.
+        gramian
+            If typ ends with `'_lr'`, then the Gramian factor as a |VectorArray| from
+            `self.A.source`.
+            If typ ends with `'_dense'`, then the Gramian as a |NumPy array|.
         """
         assert (typ in ('c_lr', 'o_lr', 'c_dense', 'o_dense', 'bs_c_lr', 'bs_o_lr', 'lqg_c_lr', 'lqg_o_lr',
                         'pr_c_lr', 'pr_o_lr', 'pr_c_dense', 'pr_o_dense')
@@ -2341,7 +2343,7 @@ class SecondOrderModel(Model):
         Parameters
         ----------
         M_file
-            The name of the file (with extension) containing A.
+            The name of the file (with extension) containing M.
         E_file
             The name of the file (with extension) containing E.
         K_file
@@ -2407,7 +2409,7 @@ class SecondOrderModel(Model):
         Cp_file
             The name of the file (with extension) containing Cp.
         Cv_file
-            The name of the file (with extension) containing Cv or `None` if D is a `ZeroOperator`.
+            The name of the file (with extension) containing Cv or `None` if Cv is a `ZeroOperator`.
         D_file
             The name of the file (with extension) containing D or `None` if D is a `ZeroOperator`.
         mu
@@ -2595,10 +2597,11 @@ class SecondOrderModel(Model):
 
         Returns
         -------
-        If typ is `'pc_lr'`, `'vc_lr'`, `'po_lr'` or `'vo_lr'`, then the Gramian factor as a
-        |VectorArray| from `self.M.source`.
-        If typ is `'pc_dense'`, `'vc_dense'`, `'po_dense'` or `'vo_dense'`, then the Gramian as a
-        |NumPy array|.
+        gramian
+            If typ is `'pc_lr'`, `'vc_lr'`, `'po_lr'` or `'vo_lr'`, then the Gramian factor as
+            a |VectorArray| from `self.M.source`.
+            If typ is `'pc_dense'`, `'vc_dense'`, `'po_dense'` or `'vo_dense'`, then the Gramian
+            as a |NumPy array|.
         """
         assert typ in ('pc_lr', 'vc_lr', 'po_lr', 'vo_lr',
                        'pc_dense', 'vc_dense', 'po_dense', 'vo_dense')

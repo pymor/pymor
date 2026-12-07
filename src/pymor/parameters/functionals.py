@@ -640,7 +640,7 @@ class MaxThetaParameterFunctional(BaseMaxThetaParameterFunctional):
     Given a list of the thetas, the |parameter values| mu_bar and the constant gamma_mu_bar, this
     functional thus evaluates to ::
 
-     |gamma_mu_bar * max{q = 1}^Q theta_q(mu)/theta_q(mu_bar)|
+     |gamma_mu_bar * max_{q = 1}^Q theta_q(mu)/theta_q(mu_bar)|
 
     Parameters
     ----------

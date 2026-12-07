@@ -50,9 +50,11 @@ def expand(obj):
 
           \left(\sum_i c_i A_i\right)^* = \sum_i \overline{c_i} A_i^*.
 
-    - |ConcatenationOperators| inside |AdjointOperators| are reversed ::
+    - |ConcatenationOperators| inside |AdjointOperators| are reversed
 
-          (A @ B @ C)^* = C^* @ B^* @ A^*.
+      .. math::
+
+          (A B C)^* = C^* B^* A^*.
 
     - |BlockOperators| are expanded block-wise. Further, |LincombOperator| blocks are expanded
       into a single |LincombOperator| of |BlockOperators|.
@@ -127,7 +129,7 @@ class ExpandRules(RuleTable):
         inner = self.apply(op.operator)
 
         # If the inside is a LincombOperator, distribute adjoint over the sum:
-        # (∑ c_i A_i)^* = ∑ conj(c_i) A_i^*
+        # (sum_i c_i A_i)^* = sum_i conj(c_i) A_i^*
         if isinstance(inner, LincombOperator):
             ops = [AdjointOperator(o, source_product=op.source_product, range_product=op.range_product)
                    for o in inner.operators]

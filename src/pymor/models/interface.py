@@ -257,8 +257,9 @@ class Model(CacheableObject, ParametricObject):
 
         Returns
         -------
-        The solution |VectorArray|. When `return_error_estimate` is `True`,
-        the estimate is returned as second value.
+        U
+            The solution |VectorArray|. When `return_error_estimate` is `True`,
+            the estimate is returned as second value.
         """
         data = self.compute(
             solution=True,
@@ -292,12 +293,13 @@ class Model(CacheableObject, ParametricObject):
 
         Returns
         -------
-        The computed model output as a 2D |NumPy array|. The dimension
-        of axis 0 is :attr:`dim_output`. (For stationary problems, axis 1 has
-        dimension 1. For time-dependent problems, the dimension of axis 1
-        depends on the number of time steps.)
-        When `return_error_estimate` is `True`, the estimate is returned as
-        second value.
+        output
+            The computed model output as a 2D |NumPy array|. The dimension
+            of axis 0 is :attr:`dim_output`. (For stationary problems, axis 1 has
+            dimension 1. For time-dependent problems, the dimension of axis 1
+            depends on the number of time steps.)
+            When `return_error_estimate` is `True`, the estimate is returned as
+            second value.
         """
         data = self.compute(
             output=True,
@@ -357,12 +359,13 @@ class Model(CacheableObject, ParametricObject):
 
         Returns
         -------
-        The output sensitivities as a dict `{(parameter, index): sensitivity}` where
-        `sensitivity` is a 2D |NumPy array| with axis 0 corresponding to time and axis 1
-        corresponding to the output component.
-        The returned :class:`OutputDMuResult` object has a :meth:`~OutputDMuResult.to_numpy`
-        method to convert it into a single NumPy array, e.g., for use in optimization
-        libraries.
+        sensitivities
+            The output sensitivities as a dict `{(parameter, index): sensitivity}` where
+            `sensitivity` is a 2D |NumPy array| with axis 0 corresponding to time and axis 1
+            corresponding to the output component.
+            The returned :class:`OutputDMuResult` object has a :meth:`~OutputDMuResult.to_numpy`
+            method to convert it into a single NumPy array, e.g., for use in optimization
+            libraries.
         """
         data = self.compute(
             output_d_mu=True,
@@ -397,11 +400,12 @@ class Model(CacheableObject, ParametricObject):
 
         Returns
         -------
-        The estimated :attr:`solution_space` error as a 1D |NumPy array|.
-        For stationary problems, the returned array has length 1.
-        For time-dependent problems, the length depends on the number of time
-        steps. The norm w.r.t. which the error is estimated depends on the given
-        problem.
+        error_estimate
+            The estimated :attr:`solution_space` error as a 1D |NumPy array|.
+            For stationary problems, the returned array has length 1.
+            For time-dependent problems, the length depends on the number of time
+            steps. The norm w.r.t. which the error is estimated depends on the given
+            problem.
         """
         return self.compute(
             solution_error_estimate=True,
@@ -435,11 +439,12 @@ class Model(CacheableObject, ParametricObject):
 
         Returns
         -------
-        The estimated model output as a 2D |NumPy array|. The dimension
-        of axis 0 is :attr:`dim_output`. For stationary problems, axis 1 has
-        dimension 1. For time-dependent problems, the dimension of axis 1
-        depends on the number of time steps. The spatial/temporal norms
-        w.r.t. which the error is estimated depend on the given problem.
+        error_estimate
+            The estimated model output as a 2D |NumPy array|. The dimension
+            of axis 0 is :attr:`dim_output`. For stationary problems, axis 1 has
+            dimension 1. For time-dependent problems, the dimension of axis 1
+            depends on the number of time steps. The spatial/temporal norms
+            w.r.t. which the error is estimated depend on the given problem.
         """
         return self.compute(
             output_error_estimate=True,
