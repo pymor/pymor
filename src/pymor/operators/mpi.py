@@ -124,7 +124,7 @@ class MPIOperator(Operator):
         U_ind, V_ind = U.ind, V.ind
         U = U.impl.obj_id if self.mpi_source else U
         V = V.impl.obj_id if self.mpi_range else V
-        return mpi.call(_MPIOperator_apply2, self.obj_id, V, V_ind, U, U_ind, mu)
+        return mpi.call(mpi.function_call, _MPIOperator_apply2, self.obj_id, V, V_ind, U, U_ind, mu)
 
     def pairwise_apply2(self, V, U, mu=None):
         if not self.with_apply2:
@@ -135,7 +135,7 @@ class MPIOperator(Operator):
         U_ind, V_ind = U.ind, V.ind
         U = U.impl.obj_id if self.mpi_source else U
         V = V.impl.obj_id if self.mpi_range else V
-        return mpi.call(_MPIOperator_pairwise_apply2, self.obj_id, V, V_ind, U, U_ind, mu)
+        return mpi.call(mpi.function_call, _MPIOperator_pairwise_apply2, self.obj_id, V, V_ind, U, U_ind, mu)
 
     def apply_adjoint(self, V, mu=None):
         assert V in self.range
