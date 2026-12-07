@@ -65,6 +65,18 @@ def _member_table(title, role, rows):
     return lines
 
 
+def unemphasize_returns(app, what, name, obj, options, lines):
+    """Remove the emphasis napoleon adds to one-line Returns sections.
+
+    Napoleon treats an unnamed one-line Returns section as the return type and
+    emphasizes it (`:returns: *text*`), unless it contains a backtick. This leads to
+    inconsistent formatting and breaks substitutions.
+    """
+    for i, line in enumerate(lines):
+        if line.startswith(':returns: *') and line.endswith('*'):
+            lines[i] = ':returns: ' + line.removeprefix(':returns: *').removesuffix('*')
+
+
 def add_member_overview(app, what, name, obj, options, lines):
     """Append tables of all methods and attributes, including inherited ones, to class docstrings.
 
@@ -199,6 +211,7 @@ def setup(app):
     app.connect('autodoc-skip-member', skip)
     # run after napoleon has converted the docstring
     app.connect('autodoc-process-docstring', add_member_overview, priority=600)
+    app.connect('autodoc-process-docstring', unemphasize_returns, priority=600)
     # run before the toctree collector (priority 500)
     app.connect('doctree-read', hide_members_from_toc, priority=400)
     app.connect('autodoc-process-signature', add_type_params)
