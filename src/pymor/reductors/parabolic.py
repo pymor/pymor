@@ -20,8 +20,8 @@ class ParabolicRBReductor(InstationaryRBReductor):
 
     This reductor uses :class:`~pymor.reductors.basic.InstationaryRBReductor` for the actual
     RB-projection. The only addition is the assembly of an error estimator which
-    bounds the discrete l2-in time / energy-in space error similar to :cite:`GP05`, :cite:`HO08`
-    as follows:
+    bounds the discrete :math:`\ell^2`-in time / energy-in space error similar to :cite:`GP05`,
+    :cite:`HO08` as follows:
 
     .. math::
         \left[ C_a^{-1}(\mu)\|e_N(\mu)\|^2 + \sum_{n=1}^{N} \Delta t\|e_n(\mu)\|^2_e \right]^{1/2}

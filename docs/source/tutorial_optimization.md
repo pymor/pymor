@@ -153,7 +153,7 @@ to construct a full order {{ StationaryModel }}. Since we intend to use a fixed
 energy norm
 
 ```{math}
-\|\,.\|_{\bar{\mu}} : = a_{\,\bar{\mu}}(.,.),
+\|v\|_{\bar{\mu}} := \sqrt{a_{\bar{\mu}}(v, v)},
 ```
 
 we also define {math}`\bar{\mu}`, which we pass via the argument

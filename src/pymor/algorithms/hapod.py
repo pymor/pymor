@@ -136,7 +136,7 @@ def default_pod_method(U, eps, is_root_node, product):
 
 def hapod(tree, snapshots, local_eps, product=None, pod_method=default_pod_method,
           executor=None, eval_snapshots_in_executor=False):
-    """Compute the Hierarchical Approximate POD.
+    r"""Compute the Hierarchical Approximate POD.
 
     This is an implementation of the HAPOD algorithm from :cite:`HLR18`.
 
@@ -149,7 +149,7 @@ def hapod(tree, snapshots, local_eps, product=None, pod_method=default_pod_metho
         associated snapshot vectors.
     local_eps
         A mapping `local_eps(node, snap_count, num_vecs)` assigning
-        to each tree node `node` an l2 truncation error tolerance for the
+        to each tree node `node` an :math:`\ell^2` truncation error tolerance for the
         local pod based on the number of input vectors `num_vecs` and the
         total number of snapshot vectors below the given node `snap_count`.
     product
@@ -157,7 +157,7 @@ def hapod(tree, snapshots, local_eps, product=None, pod_method=default_pod_metho
     pod_method
         A function `pod_method(U, eps, root_node, product)` for computing
         the POD of the |VectorArray| `U` w.r.t. the given inner product
-        `product` and the l2 error tolerance `eps`. `root_node` is set to
+        `product` and the :math:`\ell^2` error tolerance `eps`. `root_node` is set to
         `True` when the POD is computed at the root of the tree.
     executor
         If not `None`, a :class:`concurrent.futures.Executor` object to use
@@ -232,7 +232,7 @@ def hapod(tree, snapshots, local_eps, product=None, pod_method=default_pod_metho
 
 
 def inc_hapod(steps, snapshots, eps, omega, product=None, executor=None):
-    """Incremental Hierarchical Approximate POD.
+    r"""Incremental Hierarchical Approximate POD.
 
     This computes the incremental HAPOD from :cite:`HLR18`.
 
@@ -245,7 +245,7 @@ def inc_hapod(steps, snapshots, eps, omega, product=None, executor=None):
         An iterable returning for each incremental POD step the associated
         snapshot vectors.
     eps
-        Desired l2-mean approximation error.
+        Desired :math:`\ell^2`-mean approximation error.
     omega
         Tuning parameter (0 < omega < 1) to balance performance with
         approximation quality.
@@ -287,7 +287,7 @@ def inc_hapod(steps, snapshots, eps, omega, product=None, executor=None):
 
 def dist_hapod(num_slices, snapshots, eps, omega, arity=None,
                product=None, executor=None, eval_snapshots_in_executor=False):
-    """Distributed Hierarchical Approximate POD.
+    r"""Distributed Hierarchical Approximate POD.
 
     This computes the distributed HAPOD from :cite:`HLR18`.
 
@@ -299,7 +299,7 @@ def dist_hapod(num_slices, snapshots, eps, omega, arity=None,
         A mapping `snapshots(slice)` returning for each slice number
         the associated snapshot vectors.
     eps
-        Desired l2-mean approximation error.
+        Desired :math:`\ell^2`-mean approximation error.
     omega
         Tuning parameter (0 < omega < 1) to balance performance with
         approximation quality.
@@ -333,7 +333,7 @@ def dist_hapod(num_slices, snapshots, eps, omega, arity=None,
 
 
 def inc_vectorarray_hapod(steps, U, eps, omega, product=None):
-    """Incremental Hierarchical Approximate POD.
+    r"""Incremental Hierarchical Approximate POD.
 
     This computes the incremental HAPOD from :cite:`HLR18` for a given |VectorArray|.
 
@@ -344,7 +344,7 @@ def inc_vectorarray_hapod(steps, U, eps, omega, product=None):
     U
         The |VectorArray| of which to compute the HAPOD.
     eps
-        Desired l2-mean approximation error.
+        Desired :math:`\ell^2`-mean approximation error.
     omega
         Tuning parameter (0 < omega < 1) to balance performance with
         approximation quality.
@@ -372,7 +372,7 @@ def inc_vectorarray_hapod(steps, U, eps, omega, product=None):
 
 
 def dist_vectorarray_hapod(num_slices, U, eps, omega, arity=None, product=None, executor=None):
-    """Distributed Hierarchical Approximate POD.
+    r"""Distributed Hierarchical Approximate POD.
 
     This computes the distributed HAPOD from :cite:`HLR18` of a given |VectorArray|.
 
@@ -383,7 +383,7 @@ def dist_vectorarray_hapod(num_slices, U, eps, omega, arity=None, product=None, 
     U
         The |VectorArray| of which to compute the HAPOD.
     eps
-        Desired l2-mean approximation error.
+        Desired :math:`\ell^2`-mean approximation error.
     omega
         Tuning parameter (0 < omega < 1) to balance performance with
         approximation quality.

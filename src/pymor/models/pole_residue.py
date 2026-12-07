@@ -137,7 +137,7 @@ class PoleResidueTransferFunction(TransferFunction):
         return LTIModel.from_matrices(A, B, C, self.D, sampling_time=self.sampling_time, name=self.name)
 
     def h2_inner(self, other, mu=None):
-        """Compute H2 inner product with a |TransferFunction| or a |Model|.
+        r"""Compute :math:`\mathcal{H}_2` inner product with a |TransferFunction| or a |Model|.
 
         Uses the inner product formula based on the pole-residue form of `self`
         (see, e.g., Lemma 1 in :cite:`ABG10`).
@@ -153,7 +153,7 @@ class PoleResidueTransferFunction(TransferFunction):
         Returns
         -------
         inner
-            H2 inner product.
+            :math:`\mathcal{H}_2` inner product.
         """
         if not isinstance(other, TransferFunction):
             assert hasattr(other, 'transfer_function')

@@ -544,7 +544,7 @@ class LinearAdvectionLaxFriedrichsOperator(NumpyMatrixBasedOperator):
 
 
 class L2Product(NumpyMatrixBasedOperator):
-    """|Operator| representing the L2-product between finite volume functions.
+    """|Operator| representing the :math:`L^2`-product between finite volume functions.
 
     Parameters
     ----------
@@ -659,7 +659,7 @@ class NonlinearReactionOperator(Operator):
 
 
 class L2Functional(NumpyMatrixBasedOperator):
-    """Finite volume functional representing the inner product with an L2-|Function|.
+    """Finite volume functional representing the inner product with an :math:`L^2`-|Function|.
 
     Additionally, boundary conditions can be enforced by providing `dirichlet_data`
     and `neumann_data` functions.
@@ -763,7 +763,7 @@ class L2Functional(NumpyMatrixBasedOperator):
 
 
 class BoundaryL2Functional(NumpyMatrixBasedOperator):
-    """FV functional representing the inner product with an L2-|Function| on the boundary.
+    """FV functional representing the inner product with an :math:`L^2`-|Function| on the boundary.
 
     Parameters
     ----------

@@ -28,7 +28,7 @@ class RandomizedRangeFinder(BasicObject):
     `B` with the property
 
     .. math::
-        \Vert A - P_{span(B)} A \Vert \leq tol
+        \Vert A - P_{\operatorname{span}(B)} A \Vert \leq \mathtt{tol}
 
     with a failure probability smaller than `failure_tolerance`, where the norm denotes the operator
     norm. The inner product of the range of `A` is given by `range_product` and the inner product of

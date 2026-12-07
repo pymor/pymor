@@ -62,9 +62,9 @@ class StationaryProblem(ParametricObject):
         are:
 
         :l2:
-            Evaluate the l2-product with the given data function.
+            Evaluate the :math:`L^2`-product with the given data function.
         :l2_boundary:
-            Evaluate the l2-product with the given data function on the boundary.
+            Evaluate the :math:`L^2`-product with the given data function on the boundary.
         :quadratic:
             Evaluate the integral of the data function scaled by the squared solution
             :math:`(u, u)`.

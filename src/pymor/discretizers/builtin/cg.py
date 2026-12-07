@@ -54,7 +54,7 @@ def CGVectorSpace(grid):
 
 
 class L2ProductFunctionalP1(NumpyMatrixBasedOperator):
-    """Linear functional representing the inner product with an L2-|Function|.
+    """Linear functional representing the inner product with an :math:`L^2`-|Function|.
 
     Parameters
     ----------
@@ -120,7 +120,7 @@ class L2ProductFunctionalP1(NumpyMatrixBasedOperator):
 
 
 class BoundaryL2ProductFunctional(NumpyMatrixBasedOperator):
-    """Linear functional representing the inner product with an L2-|Function| on the boundary.
+    """Linear functional for the inner product with an :math:`L^2`-|Function| on the boundary.
 
     Parameters
     ----------
@@ -229,7 +229,7 @@ class BoundaryDirichletFunctional(NumpyMatrixBasedOperator):
 
 
 class L2ProductFunctionalQ1(NumpyMatrixBasedOperator):
-    """Bilinear functional representing the inner product with an L2-|Function|.
+    """Bilinear functional representing the inner product with an :math:`L^2`-|Function|.
 
     Parameters
     ----------
@@ -296,7 +296,7 @@ class L2ProductFunctionalQ1(NumpyMatrixBasedOperator):
 
 
 class L2ProductP1(NumpyMatrixBasedOperator):
-    """|Operator| representing the L2-product between linear finite element functions.
+    """|Operator| representing the :math:`L^2`-product between linear finite element functions.
 
     Parameters
     ----------
@@ -384,7 +384,7 @@ class L2ProductP1(NumpyMatrixBasedOperator):
 
 
 class L2ProductQ1(NumpyMatrixBasedOperator):
-    """|Operator| representing the L2-product between bilinear finite element functions.
+    """|Operator| representing the :math:`L^2`-product between bilinear finite element functions.
 
     Parameters
     ----------
