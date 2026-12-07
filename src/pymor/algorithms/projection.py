@@ -28,29 +28,26 @@ from pymor.vectorarrays.numpy import NumpyVectorSpace
 
 
 def project(op, range_basis, source_basis, product=None):
-    r"""Petrov-Galerkin projection of a given |Operator|.
+    """Petrov-Galerkin projection of a given |Operator|.
 
-    Given an inner product :math:`(\cdot, \cdot)`, source vectors :math:`b_1, \ldots, b_N`
-    and range vectors :math:`c_1, \ldots, c_M`, the projection `op_proj` of `op`
-    is defined by
+    Given an inner product `( ⋅, ⋅)`, source vectors `b_1, ..., b_N`
+    and range vectors `c_1, ..., c_M`, the projection `op_proj` of `op`
+    is defined by ::
 
-    .. math::
+        [ op_proj(e_j) ]_i = ( c_i, op(b_j) )
 
-        [\mathtt{op\_proj}(e_j)]_i = (c_i, \mathtt{op}(b_j))
+    for all i,j, where `e_j` denotes the j-th canonical basis vector of R^N.
 
-    for all :math:`i, j`, where :math:`e_j` denotes the :math:`j`-th canonical basis
-    vector of :math:`\R^N`.
-
-    In particular, if the :math:`c_i` are orthonormal w.r.t. the given product,
-    then `op_proj` is the coordinate representation w.r.t. the :math:`b_i/c_i` bases
-    of the restriction of `op` to :math:`\operatorname{span}(b_i)` concatenated with the
-    orthogonal projection onto :math:`\operatorname{span}(c_i)`.
+    In particular, if the `c_i` are orthonormal w.r.t. the given product,
+    then `op_proj` is the coordinate representation w.r.t. the `b_i/c_i` bases
+    of the restriction of `op` to `span(b_i)` concatenated with the
+    orthogonal projection onto `span(c_i)`.
 
     From another point of view, if `op` is viewed as a bilinear form
-    (see :meth:`~pymor.operators.interface.Operator.apply2`) and :math:`(\cdot, \cdot)` is
+    (see :meth:`~pymor.operators.interface.Operator.apply2`) and `( ⋅, ⋅ )` is
     the Euclidean inner product, then `op_proj` represents the matrix of the
-    bilinear form restricted to :math:`\operatorname{span}(b_i) / \operatorname{span}(c_i)`
-    (w.r.t. the :math:`b_i/c_i` bases).
+    bilinear form restricted to `span(b_i) / span(c_i)` (w.r.t. the `b_i/c_i`
+    bases).
 
     How the projection is realized will depend on the given |Operator|.
     While a projected |NumpyMatrixOperator| will
@@ -61,10 +58,10 @@ def project(op, range_basis, source_basis, product=None):
     Parameters
     ----------
     range_basis
-        The vectors :math:`c_1, \ldots, c_M` as a |VectorArray|. If `None`, no
+        The vectors `c_1, ..., c_M` as a |VectorArray|. If `None`, no
         projection in the range space is performed.
     source_basis
-        The vectors :math:`b_1, \ldots, b_N` as a |VectorArray| or `None`. If `None`,
+        The vectors `b_1, ..., b_N` as a |VectorArray| or `None`. If `None`,
         no restriction of the source space is performed.
     product
         An |Operator| representing the inner product.  If `None`, the
