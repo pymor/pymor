@@ -36,9 +36,8 @@ a solution of the minimization problem
 where {math}`u_{\mu} \in V := H^1_0(\Omega)` is the solution of
 
 ```{math}
-\begin{equation} \label{eq:primal}
-a_{\mu}(u_{\mu}, v) = f_{\mu}(v) \qquad \forall \, v \in V \tag{P.b}.
-\end{equation}
+\label{eq:primal}
+a_{\mu}(u_{\mu}, v) = f_{\mu}(v) \qquad \forall \, v \in V. \tag{P.b}
 ```
 
 The equation {math}`\eqref{eq:primal}` is called the primal
@@ -376,10 +375,9 @@ For computing the gradient of the linear objective functional
 {math}`i= 1, \dots, P`
 
 ```{math}
-\begin{aligned} \label{gradient:sens} \tag{1}
+\label{gradient:sens} \tag{1}
 d_{\mu_i} \mathcal{J}(\mu) = \partial_{\mu_i} J(u_{\mu}, \mu) + \partial_u J(u_{\mu}, \mu)[d_{\mu_i} u_{\mu}]
    =   \partial_{\mu_i} J(u_{\mu}, \mu) + J(d_{\mu_i} u_{\mu}, \mu)
-\end{aligned}
 ```
 
 Thus, we need to compute the derivative of the

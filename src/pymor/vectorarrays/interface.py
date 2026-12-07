@@ -165,12 +165,12 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
         This is a shorthand for
         `self.space.random(count, distribution, **kwargs)`.
 
-        Supported random distributions::
+        Supported random distributions:
 
-            'uniform': Uniform distribution in half-open interval
-                       [`low`, `high`).
-            'normal':  Normal (Gaussian) distribution with mean
-                       `loc` and standard deviation `scale`.
+        - `'uniform'`: Uniform distribution in the half-open interval
+          :math:`[\mathtt{low}, \mathtt{high})`.
+        - `'normal'`: Normal (Gaussian) distribution with mean `loc` and
+          standard deviation `scale`.
 
         Note that not all random distributions are necessarily implemented
         by all |VectorSpace| implementations.
@@ -925,15 +925,20 @@ class VectorSpace(ImmutableObject, Generic[A]):  # noqa: UP046
         del reserve  # reserve unused
         return self.from_numpy(np.full((self.dim, count), value))
 
+<<<<<<< HEAD
     def random(self, count: int = 1, distribution: str = 'uniform', reserve: int = 0, **kwargs) -> A:
         """Create a |VectorArray| of vectors with random entries.
+=======
+    def random(self, count=1, distribution='uniform', reserve=0, **kwargs):
+        r"""Create a |VectorArray| of vectors with random entries.
+>>>>>>> 26bdd9d8d (more minor improvements regarding the docstrings)
 
-        Supported random distributions::
+        Supported random distributions:
 
-            'uniform': Uniform distribution in half-open interval
-                       [`low`, `high`).
-            'normal':  Normal (Gaussian) distribution with mean
-                       `loc` and standard deviation `scale`.
+        - `'uniform'`: Uniform distribution in the half-open interval
+          :math:`[\mathtt{low}, \mathtt{high})`.
+        - `'normal'`: Normal (Gaussian) distribution with mean `loc` and
+          standard deviation `scale`.
 
         Note that not all random distributions are necessarily implemented
         by all |VectorSpace| implementations.

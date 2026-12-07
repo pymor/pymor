@@ -247,7 +247,7 @@ def inc_hapod(steps, snapshots, eps, omega, product=None, executor=None):
     eps
         Desired :math:`\ell^2`-mean approximation error.
     omega
-        Tuning parameter (0 < omega < 1) to balance performance with
+        Tuning parameter :math:`0 < \omega < 1` to balance performance with
         approximation quality.
     product
         Inner product |Operator| w.r.t. which to compute the POD.
@@ -301,7 +301,7 @@ def dist_hapod(num_slices, snapshots, eps, omega, arity=None,
     eps
         Desired :math:`\ell^2`-mean approximation error.
     omega
-        Tuning parameter (0 < omega < 1) to balance performance with
+        Tuning parameter :math:`0 < \omega < 1` to balance performance with
         approximation quality.
     arity
         If not `None`, the arity of the HAPOD tree. Otherwise, a
@@ -346,7 +346,7 @@ def inc_vectorarray_hapod(steps, U, eps, omega, product=None):
     eps
         Desired :math:`\ell^2`-mean approximation error.
     omega
-        Tuning parameter (0 < omega < 1) to balance performance with
+        Tuning parameter :math:`0 < \omega < 1` to balance performance with
         approximation quality.
     product
         Inner product |Operator| w.r.t. which to compute the POD.
@@ -385,7 +385,7 @@ def dist_vectorarray_hapod(num_slices, U, eps, omega, arity=None, product=None, 
     eps
         Desired :math:`\ell^2`-mean approximation error.
     omega
-        Tuning parameter (0 < omega < 1) to balance performance with
+        Tuning parameter :math:`0 < \omega < 1` to balance performance with
         approximation quality.
     arity
         If not `None`, the arity of the HAPOD tree. Otherwise, a

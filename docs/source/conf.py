@@ -56,16 +56,6 @@ myst_enable_extensions = [
     'substitution',
 ]
 myst_url_schemes = ('http', 'https', 'mailto')
-
-# LaTeX macros available in all math expressions (docstrings, rst and MyST files)
-mathjax4_config = {
-    'tex': {
-        'macros': {
-            'R': r'\mathbb{R}',
-            'C': r'\mathbb{C}',
-        },
-    },
-}
 # auto generated link anchors
 myst_heading_anchors = 2
 import substitutions  # noqa: I001

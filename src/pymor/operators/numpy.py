@@ -346,7 +346,7 @@ class NumpyCirculantOperator(Operator[NumpyVectorArray, NumpyVectorArray], Cache
                 \vdots &        &         & \ddots & c_n    & c_{n-1} \\
                 \vdots &        &         & c_2    & c_1    & c_n \\
                 c_n    & \cdots & \cdots  & c_3    & c_2    & c_1
-            \end{bmatrix} \in \mathbb{C}^{n*p \times n*m},
+            \end{bmatrix} \in \mathbb{C}^{np \times nm},
 
     where the so-called circulant vector :math:`c \in \mathbb{C}^{n\times p\times m}` denotes
     the first (matrix-valued) column of the matrix. The matrix :math:`C` as seen above is not
@@ -445,7 +445,7 @@ class NumpyToeplitzOperator(Operator[NumpyVectorArray, NumpyVectorArray]):
                 \vdots &        &        & \ddots & r_2    & r_3 \\
                 \vdots &        &        & c_2    & c_1    & r_2 \\
                 c_m    & \cdots & \cdots & c_3    & c_2    & c_1
-            \end{bmatrix} \in \mathbb{C}^{n*p \times k*m},
+            \end{bmatrix} \in \mathbb{C}^{np \times km},
 
     where :math:`c\in\mathbb{C}^{n\times p\times m}` and :math:`r\in\mathbb{C}^{k\times p\times m}`
     denote the first (matrix-valued) column and first (matrix-valued) row of the (block) Toeplitz
@@ -534,7 +534,7 @@ class NumpyHankelOperator(Operator[NumpyVectorArray, NumpyVectorArray]):
                 \vdots &        &        &         &         & r_{n-2} \\
                 \vdots &        &        &         & r_{n-2} & r_{n-1} \\
                 c_m    & \cdots & \cdots & r_{n-2} & r_{n-1} & r_n
-            \end{bmatrix} \in \mathbb{C}^{n*p \times k*m},
+            \end{bmatrix} \in \mathbb{C}^{np \times km},
 
     where :math:`c\in\mathbb{C}^{s\times p\times m}` and :math:`r\in\mathbb{C}^{k\times p\times m}`
     denote the first (matrix-valued) column and last (matrix-valued) row of the (block) Hankel

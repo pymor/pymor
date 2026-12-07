@@ -24,7 +24,7 @@ class Function(ParametricObject):
 
     .. math::
 
-        f(\mu)\colon \Omega \subseteq \R^d \to \R^{\mathtt{shape\_range}}
+        f(\mu)\colon \Omega \subseteq \mathbb{R}^d \to \mathbb{R}^{\mathtt{shape\_range}}
 
     The returned values are |NumPy arrays| of arbitrary (but fixed)
     shape. Note that NumPy distinguishes between one-dimensional
@@ -164,7 +164,7 @@ class ConstantFunction(Function):
 
     .. math::
 
-        f\colon \R^d \to \R^{\mathtt{shape}(c)}, \quad f(x) = c.
+        f\colon \mathbb{R}^d \to \mathbb{R}^{\mathtt{shape}(c)}, \quad f(x) = c.
 
     Parameters
     ----------

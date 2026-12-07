@@ -29,9 +29,10 @@ class EmpiricalInterpolatedOperator[R: VectorArray, S: VectorArray](Operator[R, 
     r"""Interpolate an |Operator| using Empirical Operator Interpolation.
 
     Let :math:`L` be an |Operator|, :math:`0 \leq c_1, \ldots, c_M < \mathtt{L.range.dim}`
-    indices of interpolation DOFs and let :math:`b_1, \ldots, b_M \in \R^{\mathtt{L.range.dim}}`
-    be collateral basis vectors. If moreover :math:`\psi_j(U)` denotes the :math:`j`-th
-    component of :math:`U`, the empirical interpolation :math:`L_{\mathrm{EI}}` of :math:`L`
+    indices of interpolation DOFs and let
+    :math:`b_1, \ldots, b_M \in \mathbb{R}^{\mathtt{L.range.dim}}` be collateral basis vectors.
+    If moreover :math:`\psi_j(U)` denotes the :math:`j`-th component of :math:`U`,
+    the empirical interpolation :math:`L_{\mathrm{EI}}` of :math:`L`
     w.r.t. the given data is given by
 
     .. math::

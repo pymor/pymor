@@ -16,8 +16,9 @@ def flatten_grid(grid):
     r"""Flatten a |Grid|.
 
     This method is used by our visualizers to render n-dimensional grids which cannot
-    be embedded into :math:`\R^n` by duplicating vertices which would have to be mapped to multiple
-    points at once (think of grids on rectangular domains with identified edges).
+    be embedded into :math:`\mathbb{R}^n` by duplicating vertices which would have to be
+    mapped to multiple points at once (think of grids on rectangular domains with identified
+    edges).
 
     Parameters
     ----------
