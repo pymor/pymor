@@ -9,6 +9,7 @@ import numpy as np
 from pymor.operators.constructions import IdentityOperator, ZeroOperator
 from pymor.operators.interface import Operator
 from pymor.vectorarrays.block import BlockVectorSpace
+from pymor.vectorarrays.interface import VectorSpace
 
 
 class BlockOperatorBase(Operator):
@@ -32,32 +33,29 @@ class BlockOperatorBase(Operator):
                 blocks = blocks.reshape((len(blocks), 1))
         assert all(isinstance(op, Operator) or op is None for op in blocks.ravel())
 
-        # check if every row/column contains at least one operator
-        # find source/range spaces for every column/row if its not passed as an argument
-        if not(range_spaces and source_spaces):
-            assert all(any(blocks[i, j] is not None for j in range(blocks.shape[1]))
-                        for i in range(blocks.shape[0]))
-            assert all(any(blocks[i, j] is not None for i in range(blocks.shape[0]))
-                        for j in range(blocks.shape[1]))
+        def block_space(spaces):
+            assert len(spaces) > 0, 'block row/column without operators requires passing range_spaces/source_spaces'
+            assert all(space == spaces[0] for space in spaces[1:])
+            return spaces[0]
 
-            source_spaces = [None for _ in range(blocks.shape[1])]
-            range_spaces = [None for _ in range(blocks.shape[0])]
-
-            for (i, j), op in np.ndenumerate(blocks):
-                if op is not None:
-                    assert source_spaces[j] is None or op.source == source_spaces[j]
-                    source_spaces[j] = op.source
-                    assert range_spaces[i] is None or op.range == range_spaces[i]
-                    range_spaces[i] = op.range
-
+        num_rows, num_cols = blocks.shape
+        if range_spaces is None:
+            range_spaces = [block_space([op.range for op in blocks[i, :] if op is not None])
+                            for i in range(num_rows)]
         else:
-            for (i, j), op in np.ndenumerate(blocks):
-                if op is not None:
-                    assert op.source == source_spaces[j]
-                    assert op.range == range_spaces[i]
-                else:
-                    assert source_spaces[j]
-                    assert range_spaces[i]
+            range_spaces = list(range_spaces)
+            assert len(range_spaces) == num_rows
+        if source_spaces is None:
+            source_spaces = [block_space([op.source for op in blocks[:, j] if op is not None])
+                             for j in range(num_cols)]
+        else:
+            source_spaces = list(source_spaces)
+            assert len(source_spaces) == num_cols
+        assert all(isinstance(space, VectorSpace) for space in range_spaces + source_spaces)
+        for (i, j), op in np.ndenumerate(blocks):
+            if op is not None:
+                assert op.range == range_spaces[i]
+                assert op.source == source_spaces[j]
 
         # turn Nones to ZeroOperators
         for (i, j) in np.ndindex(blocks.shape):
@@ -65,15 +63,14 @@ class BlockOperatorBase(Operator):
                 blocks[i, j] = ZeroOperator(range_spaces[i], source_spaces[j])
 
         self.blocks = blocks
-        self.range_spaces = range_spaces
-        self.source_spaces = source_spaces
         self.solver = solver
         self.name = name
 
+        # empty blocks are now ZeroOperators, so the spaces can be determined from the blocks;
         # if self.source_spaces and self.range_spaces are not set to None,
         # op.with_(blocks=...) will fail when some spaces change.
-        self.source_spaces = None
         self.range_spaces = None
+        self.source_spaces = None
         self.source = BlockVectorSpace(source_spaces) if self.blocked_source else source_spaces[0]
         self.range = BlockVectorSpace(range_spaces) if self.blocked_range else range_spaces[0]
         self.num_source_blocks = len(source_spaces)
