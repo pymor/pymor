@@ -4,7 +4,12 @@
 
 """Constructions of new |VectorArrays| from existing ones."""
 
-def cat_arrays(vector_arrays):
+from collections.abc import Iterable
+
+from pymor.vectorarrays.interface import VectorArray
+
+
+def cat_arrays[A: VectorArray](vector_arrays: Iterable[A]) -> A:
     """Return a new |VectorArray| which is a concatenation of the arrays in `vector_arrays`."""
     vector_arrays = list(vector_arrays)
     total_length = sum(map(len, vector_arrays))
