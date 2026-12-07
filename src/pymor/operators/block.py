@@ -203,9 +203,11 @@ class BlockProjectionOperator(BlockRowOperator):
     def __init__(self, block_space, component, solver=None, name=None):
         assert isinstance(block_space, BlockVectorSpace)
         assert 0 <= component < len(block_space.subspaces)
-        blocks = [ZeroOperator(space, space) if i != component else IdentityOperator(space)
+        blocks = [ZeroOperator(block_space.subspaces[component], space) if i != component else IdentityOperator(space)
                   for i, space in enumerate(block_space.subspaces)]
         super().__init__(blocks, solver=solver, name=name)
+        self.block_space = block_space
+        self.component = component
 
 
 class BlockEmbeddingOperator(BlockColumnOperator):
@@ -213,9 +215,11 @@ class BlockEmbeddingOperator(BlockColumnOperator):
     def __init__(self, block_space, component, solver=None, name=None):
         assert isinstance(block_space, BlockVectorSpace)
         assert 0 <= component < len(block_space.subspaces)
-        blocks = [ZeroOperator(space, space) if i != component else IdentityOperator(space)
+        blocks = [ZeroOperator(space, block_space.subspaces[component]) if i != component else IdentityOperator(space)
                   for i, space in enumerate(block_space.subspaces)]
         super().__init__(blocks, solver=solver, name=name)
+        self.block_space = block_space
+        self.component = component
 
 
 class BlockDiagonalOperator(BlockOperator):
