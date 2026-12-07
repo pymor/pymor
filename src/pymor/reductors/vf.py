@@ -192,8 +192,11 @@ class VectorFittingReductor(BasicObject):
             assert r is None or r == len(initial_poles)
             poles = initial_poles.astype(complex)
             if self.force_real:
-                assert np.allclose(np.sort_complex(poles), np.sort_complex(poles.conj())), \
-                    'initial_poles must be closed under complex conjugation.'
+                # allow rounding errors in conjugate pairs (e.g., from generalized eigensolvers)
+                upper, lower = poles[poles.imag > 0], poles[poles.imag < 0]
+                msg = 'initial_poles must be closed under complex conjugation.'
+                assert len(upper) == len(lower), msg
+                assert len(upper) == 0 or _pole_distance(upper, lower.conj()) <= 1e-8, msg
         assert residue_rank is None or residue_rank > 0
         assert tol >= 0
         assert maxit >= 0

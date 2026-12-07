@@ -124,6 +124,22 @@ def test_initial_poles(initial_poles, r):
     assert relative_error(rom, s, Hs) < 0.5
 
 
+def test_initial_poles_conjugate_rounding():
+    fom = penzl_example()
+    s = 1j * np.logspace(-1, 4, 100)
+    Hs = VectorFittingReductor.generate_samples(s, fom)
+    reductor = VectorFittingReductor(s, Hs)
+    upper = np.array([-10 + 50j, -10 + 150j, -10 + 500j])
+    # real parts of the conjugate pairs differ by rounding errors
+    poles = np.concatenate(([-10.], upper, upper.conj() * (1 + 1e-15)))
+    rom = reductor.reduce(initial_poles=poles, maxit=0)
+    assert_poles_close(rom.poles(), poles)
+    assert np.array_equal(reductor.poles[1::2], reductor.poles[2::2].conj())
+
+    with pytest.raises(AssertionError):
+        reductor.reduce(initial_poles=np.array([-1 + 1j, -2 - 1j]))
+
+
 def test_maxit_zero():
     fom = penzl_example()
     s = 1j * np.logspace(-1, 4, 100)
