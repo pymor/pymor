@@ -330,8 +330,6 @@ class SecondOrderModelOperator(BlockOperator):
         self.beta = beta
         self.A = A
         self.B = B
-        self.solver = solver
-        self.name = name
 
     def apply(self, U, mu=None):
         assert U in self.source
