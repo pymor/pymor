@@ -29,7 +29,7 @@ class ParabolicRBReductor(InstationaryRBReductor):
                         + C_a^{-1}(\mu)\|e_0\|^2 \right]^{1/2}
 
     Here, :math:`\|\cdot\|` denotes the norm induced by the problem's mass matrix
-    (e.g. the L^2-norm) and :math:`\|\cdot\|_e` is an arbitrary energy norm w.r.t.
+    (e.g. the :math:`L^2`-norm) and :math:`\|\cdot\|_e` is an arbitrary energy norm w.r.t.
     which the space operator :math:`A(\mu)` is coercive, and :math:`C_a(\mu)` is a
     lower bound for its coercivity constant. Finally, :math:`\mathcal{R}^n` denotes
     the implicit Euler timestepping residual for the (fixed) time step size :math:`\Delta t`,

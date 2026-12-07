@@ -17,7 +17,7 @@ def mat_eqn_sparse_min_size(value=1000):
 
 
 def chol(A):
-    """Cholesky decomposition.
+    r"""Cholesky decomposition.
 
     This implementation uses SVD to compute the Cholesky factor (can be used for singular matrices).
 
@@ -29,7 +29,7 @@ def chol(A):
     Returns
     -------
     L
-        Cholesky factor of A (in the sense that L * L^T approximates A).
+        Cholesky factor of :math:`A` (in the sense that :math:`LL^T \approx A`).
     """
     assert isinstance(A, np.ndarray)
     assert A.ndim == 2

@@ -934,7 +934,7 @@ class DiffusionOperator(NumpyMatrixBasedOperator):
 
 
 class InterpolationOperator(NumpyMatrixBasedOperator):
-    """Vector-like L^2-projection interpolation |Operator| for finite volume spaces.
+    """Vector-like :math:`L^2`-projection interpolation |Operator| for finite volume spaces.
 
     Parameters
     ----------

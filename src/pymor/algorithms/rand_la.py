@@ -291,7 +291,7 @@ class RandomizedSVD(BasicObject):
 
     Note that :math:`U` is :math:`R`-orthogonal, i.e. :math:`U^TRU=I`
     and :math:`V` is :math:`S`-orthogonal, i.e. :math:`V^TSV=I`.
-    In particular, `V^{-1}=V^TS`.
+    In particular, :math:`V^{-1}=V^TS`.
 
     Parameters
     ----------

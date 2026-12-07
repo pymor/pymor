@@ -23,13 +23,15 @@ from pymor.vectorarrays.interface import VectorArray
 
 
 class TimeStepper(ImmutableObject):
-    """Interface for time-stepping algorithms.
+    r"""Interface for time-stepping algorithms.
 
     Algorithms implementing this interface solve time-dependent initial value problems
-    of the form ::
+    of the form
 
-        M(mu) * d_t u + A(u, mu, t) = F(mu, t),
-                         u(mu, t_0) = u_0(mu).
+    .. math::
+
+        M(\mu) \partial_t u(\mu, t) + A(u(\mu, t), \mu, t) &= F(\mu, t), \\
+                                          u(\mu, t_0) &= u_0(\mu).
 
     Time-steppers used by |InstationaryModel| have to fulfill
     this interface.
@@ -48,12 +50,14 @@ class TimeStepper(ImmutableObject):
         raise NotImplementedError
 
     def solve(self, initial_time, end_time, initial_data, operator, rhs=None, mass=None, mu=None, num_values=None):
-        """Apply time-stepper to the equation.
+        r"""Apply time-stepper to the equation.
 
-        The equation is of the form ::
+        The equation is of the form
 
-            M(mu) * d_t u + A(u, mu, t) = F(mu, t),
-                             u(mu, t_0) = u_0(mu).
+        .. math::
+
+            M(\mu) \partial_t u(\mu, t) + A(u(\mu, t), \mu, t) &= F(\mu, t), \\
+                                              u(\mu, t_0) &= u_0(\mu).
 
         Parameters
         ----------
@@ -68,7 +72,7 @@ class TimeStepper(ImmutableObject):
         initial_data
             The solution vector at `initial_time`.
         operator
-            The |Operator| A.
+            The |Operator| :math:`A`.
         rhs
             The right-hand side. Either a vector-like |Operator| with `source.dim == 1` or a
             |VectorArray|. If the |VectorArray| contains more than one vector,
@@ -76,7 +80,7 @@ class TimeStepper(ImmutableObject):
             convert the array to an |Operator| that is piecewise constant in time. If `None`, zero
             right-hand side is assumed.
         mass
-            The |Operator| M. If `None`, the identity operator is assumed.
+            The |Operator| :math:`M`. If `None`, the identity operator is assumed.
         mu
             |Parameter values| for which `operator` and `rhs` are evaluated. The current
             time is added to `mu` with key `t`.
@@ -101,12 +105,14 @@ class TimeStepper(ImmutableObject):
 
     @abstractmethod
     def iterate(self, initial_time, end_time, initial_data, operator, rhs=None, mass=None, mu=None, num_values=None):
-        """Iterate time-stepper to the equation.
+        r"""Iterate time-stepper to the equation.
 
-        The equation is of the form ::
+        The equation is of the form
 
-            M(mu) * d_t u + A(u, mu, t) = F(mu, t),
-                             u(mu, t_0) = u_0(mu).
+        .. math::
+
+            M(\mu) \partial_t u(\mu, t) + A(u(\mu, t), \mu, t) &= F(\mu, t), \\
+                                              u(\mu, t_0) &= u_0(\mu).
 
         Parameters
         ----------
@@ -121,7 +127,7 @@ class TimeStepper(ImmutableObject):
         initial_data
             The solution vector at `initial_time`.
         operator
-            The |Operator| A.
+            The |Operator| :math:`A`.
         rhs
             The right-hand side. Either a vector-like |Operator| with `source.dim == 1` or a
             |VectorArray|. If the |VectorArray| contains more than one vector,
@@ -129,7 +135,7 @@ class TimeStepper(ImmutableObject):
             convert the array to an |Operator| that is piecewise constant in time. If `None`, zero
             right-hand side is assumed.
         mass
-            The |Operator| M. If `None`, the identity operator is assumed.
+            The |Operator| :math:`M`. If `None`, the identity operator is assumed.
         mu
             |Parameter values| for which `operator` and `rhs` are evaluated. The current
             time is added to `mu` with key `t`.
@@ -145,12 +151,14 @@ class TimeStepper(ImmutableObject):
 
 
 class ImplicitEulerTimeStepper(TimeStepper):
-    """Implicit Euler time-stepper.
+    r"""Implicit Euler time-stepper.
 
-    Solves equations of the form ::
+    Solves equations of the form
 
-        M(mu) * d_t u + A(u, mu, t) = F(mu, t),
-                         u(mu, t_0) = u_0(mu).
+    .. math::
+
+        M(\mu) \partial_t u(\mu, t) + A(u(\mu, t), \mu, t) &= F(\mu, t), \\
+                                          u(\mu, t_0) &= u_0(\mu).
 
     by implicit Euler time integration.
 
@@ -237,12 +245,14 @@ class ImplicitEulerTimeStepper(TimeStepper):
 
 
 class ExplicitEulerTimeStepper(TimeStepper):
-    """Explicit Euler time-stepper.
+    r"""Explicit Euler time-stepper.
 
-    Solves equations of the form ::
+    Solves equations of the form
 
-        M(mu) * d_t u + A(u, mu, t) = F(mu, t),
-                         u(mu, t_0) = u_0(mu).
+    .. math::
+
+        M(\mu) \partial_t u(\mu, t) + A(u(\mu, t), \mu, t) &= F(\mu, t), \\
+                                          u(\mu, t_0) &= u_0(\mu).
 
     by explicit Euler time integration.
 
@@ -325,12 +335,14 @@ class ExplicitEulerTimeStepper(TimeStepper):
 
 
 class ImplicitMidpointTimeStepper(TimeStepper):
-    """Implicit midpoint rule time-stepper. Symplectic integrator + preserves quadratic invariants.
+    r"""Implicit midpoint rule time-stepper. Symplectic integrator + preserves quadratic invariants.
 
-    Solves equations of the form ::
+    Solves equations of the form
 
-        M(mu) * d_t u + A(u, mu, t) = F(mu, t),
-                         u(mu, t_0) = u_0(mu).
+    .. math::
+
+        M(\mu) \partial_t u(\mu, t) + A(u(\mu, t), \mu, t) &= F(\mu, t), \\
+                                          u(\mu, t_0) &= u_0(\mu).
 
     by implicit midpoint time integration.
 
@@ -422,12 +434,14 @@ class ImplicitMidpointTimeStepper(TimeStepper):
 
 
 class DiscreteTimeStepper(TimeStepper):
-    """Discrete time-stepper.
+    r"""Discrete time-stepper.
 
-    Solves equations of the form ::
+    Solves equations of the form
 
-        M(mu) * u_k+1 + A(u_k, mu, k) = F(mu, k).
-                           u(mu, k_0) = u_0(mu).
+    .. math::
+
+        M(\mu) u_{k+1} + A(u_k, \mu, k) &= F(\mu, k), \\
+                           u(\mu, k_0) &= u_0(\mu).
 
     by direct time stepping.
     """

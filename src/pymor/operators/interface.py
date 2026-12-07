@@ -468,13 +468,16 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
 
     def _assemble_lincomb(self, operators: 'list[Operator[R, S]]', coefficients: list[Complex],
                           identity_shift: Complex = 0., name: str | None = None) -> 'Operator[R, S] | None':
-        """Try to assemble a linear combination of the given operators.
+        r"""Try to assemble a linear combination of the given operators.
 
-        Returns a new |Operator| which represents the sum ::
+        Returns a new |Operator| which represents the sum
 
-            c_1*O_1 + ... + c_N*O_N + s*I
+        .. math::
 
-        where `O_i` are |Operators|, `c_i`, `s` scalar coefficients and `I` the identity.
+            \sum_{i=1}^N c_i O_i + sI,
+
+        where :math:`O_i` are |Operators|, :math:`c_i`, :math:`s` scalar coefficients and
+        :math:`I` the identity.
 
         This method is called in the :meth:`assemble` method of |LincombOperator| on
         the first of its operators. If an assembly of the given linear combination
@@ -485,11 +488,11 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
         Parameters
         ----------
         operators
-            List of |Operators| `O_i` whose linear combination is formed.
+            List of |Operators| :math:`O_i` whose linear combination is formed.
         coefficients
-            List of the corresponding linear coefficients `c_i`.
+            List of the corresponding linear coefficients :math:`c_i`.
         identity_shift
-            The coefficient `s`.
+            The coefficient :math:`s`.
         name
             Name of the assembled operator.
 

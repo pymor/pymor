@@ -20,11 +20,13 @@ from pymor.parameters.base import Mu
 def error_aware_bfgs(model, parameter_space=None, initial_guess=None, miniter=0, maxiter=100, rtol_output=1e-16,
          rtol_mu=1e-16, tol_sub=1e-8, line_search_params=None, stagnation_window=3, stagnation_threshold=np.inf,
          error_aware=False, error_criterion=None, line_search_error_criterion=None):
-    """BFGS algorithm.
+    r"""BFGS algorithm.
 
-    This method solves the optimization problem ::
+    This method solves the optimization problem
 
-        min J(mu), mu in C
+    .. math::
+
+        \min_{\mu \in C} J(\mu).
 
     for a model with an output functional :math:`J` depending on a box-constrained `mu` using
     the BFGS method.
