@@ -23,17 +23,17 @@ def thermal_block_problem(num_blocks=(3, 3), parameter_range=(0.1, 1)):
 
     on the domain :math:`[0, 1]^2` with Dirichlet zero boundary values. The domain is
     partitioned into :math:`n_x \times n_y` blocks and the diffusion function
-    :math:`d(x, \mu)` is constant on each such block :math:`i` with value :math:`\mu_i`.
+    :math:`d(x, \mu)` is constant on each such block :math:`i` with value :math:`\mu_i`. ::
 
-    .. math::
-
-        \begin{array}{|c|c|c|}
-            \hline
-            \mu_4 & \mu_5 & \mu_6 \\
-            \hline
-            \mu_1 & \mu_2 & \mu_3 \\
-            \hline
-        \end{array}
+        (0,1)------------------------(1,1)
+        |          |          |          |
+        |   mu_3   |   mu_4   |   mu_5   |
+        |          |          |          |
+        |----------+----------+----------|
+        |          |          |          |
+        |   mu_0   |   mu_1   |   mu_2   |
+        |          |          |          |
+        (0,0)------------------------(1,0)
 
     Parameters
     ----------

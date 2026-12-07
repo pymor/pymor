@@ -65,15 +65,15 @@ the diffusion function $d(x, \mu)$ is constant
 on each such block $i$ with value $\mu_i$.
 
 ```
-(0,1)---------(1,1)
-|        |        |
-|  μ_2   |  μ_3   |
-|        |        |
-|------------------
-|        |        |
-|  μ_0   |  μ_1   |
-|        |        |
-(0,0)---------(1,0)
+(0,1)-------------(1,1)
+|          |          |
+|   mu_2   |   mu_3   |
+|          |          |
+|----------+----------|
+|          |          |
+|   mu_0   |   mu_1   |
+|          |          |
+(0,0)-------------(1,0)
 ```
 
 After discretization, the model has the form
