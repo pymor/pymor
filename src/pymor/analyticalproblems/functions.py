@@ -46,7 +46,7 @@ class Function(ParametricObject):
     """
 
     dim_domain: int
-    """The dimension d > 0."""
+    """The dimension :math:`d > 0`."""
 
     shape_range: tuple[int, ...]
     """The shape of the function values."""
@@ -158,18 +158,20 @@ class Function(ParametricObject):
 
 
 class ConstantFunction(Function):
-    """A constant |Function|.
+    r"""A constant |Function|.
 
-    Defined as ::
+    Defined as
 
-        f: R^d -> R^shape(c), f(x) = c
+    .. math::
+
+        f\colon \R^d \to \R^{\mathtt{shape}(c)}, \quad f(x) = c.
 
     Parameters
     ----------
     value
-        The constant c.
+        The constant :math:`c`.
     dim_domain
-        The dimension d.
+        The dimension :math:`d`.
     name
         The name of the function.
     """
@@ -425,22 +427,29 @@ class ProductFunction(Function):
 
 
 class TimeDiscreteFunction(Function):
-    """A |Function| of time given by its values at discrete time points.
+    r"""A |Function| of time given by its values at discrete time points.
 
-    Given time points `t_0 < t_1 < ... < t_{n-1}` and values `v_0, ..., v_{n-1}`,
-    the function is defined on `[t_0, t_{n-1}]` by interpolating the values.
-    With `interpolation='linear'`, it is the piecewise linear interpolant ::
+    Given time points :math:`t_0 < t_1 < \ldots < t_{n-1}` and values
+    :math:`v_0, \ldots, v_{n-1}`, the function is defined on :math:`[t_0, t_{n-1}]` by
+    interpolating the values. With `interpolation='linear'`, it is the piecewise linear
+    interpolant
 
-        f(t) = v_i + (t - t_i) / (t_{i+1} - t_i) * (v_{i+1} - v_i),    t_i <= t <= t_{i+1}.
+    .. math::
+
+        f(t) = v_i + \frac{t - t_i}{t_{i+1} - t_i} (v_{i+1} - v_i), \qquad
+            t_i \leq t \leq t_{i+1}.
 
     With `interpolation='constant'`, it is piecewise constant, holding each value
-    until the next time point (zero-order hold) ::
+    until the next time point (zero-order hold)
 
-        f(t) = v_i,    t_i <= t < t_{i+1},        f(t_{n-1}) = v_{n-1}.
+    .. math::
 
-    Evaluating the function outside of `[t_0, t_{n-1}]` raises a :exc:`ValueError`.
+        f(t) = v_i, \qquad t_i \leq t < t_{i+1}, \qquad f(t_{n-1}) = v_{n-1}.
+
+    Evaluating the function outside of :math:`[t_0, t_{n-1}]` raises a :exc:`ValueError`.
     To account for round-off errors in the time points computed by time-stepping
-    schemes, time points within `eps = (t_{n-1} - t_0) * machine_eps * n * 10` of a
+    schemes, time points within
+    :math:`\varepsilon = (t_{n-1} - t_0) \cdot \varepsilon_{\mathrm{mach}} \cdot n \cdot 10` of a
     given time point are treated as equal to it.
 
     A typical use case is to pass time series data as input to a |Model|::

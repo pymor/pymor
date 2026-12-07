@@ -221,7 +221,7 @@ class InstationaryModel(Model):
 
     .. math::
 
-        M \partial_t u(t, \mu) + L(u(\mu), t, \mu) &= F(t, \mu), \\
+        M \partial_t u(t, \mu) + L(u(t, \mu), t, \mu) &= F(t, \mu), \\
                                          u(0, \mu) &= u_0(\mu),
 
     for :math:`t \in [0, T]`, where :math:`L` is a (possibly non-linear) time-dependent
