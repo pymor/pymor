@@ -121,7 +121,7 @@ class BlockOperatorBase(Operator):
         if np.all(blocks == self.blocks):
             return self
         else:
-            return self.__class__(blocks)
+            return self.with_(blocks=blocks)
 
     def as_range_array(self, mu=None):
 
@@ -270,7 +270,7 @@ class BlockDiagonalOperator(BlockOperator):
         if assembled:
             return self
         else:
-            return type(self)(blocks, solver=self.solver)
+            return self.with_(blocks=blocks)
 
 
 class SecondOrderModelOperator(BlockOperator):
@@ -368,4 +368,4 @@ class SecondOrderModelOperator(BlockOperator):
         if A == self.A and B == self.B:
             return self
         else:
-            return type(self)(self.alpha, self.beta, A, B, solver=self.solver)
+            return self.with_(A=A, B=B)
