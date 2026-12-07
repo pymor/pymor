@@ -884,7 +884,7 @@ class VectorArrayOperator(Operator):
 class VectorOperator(VectorArrayOperator):
     r"""Wrap a vector as a vector-like |Operator|.
 
-    Given a vector `v` of dimension `d`, this class represents
+    Given a vector :math:`v` of dimension :math:`d`, this class represents
     the operator
 
     .. math::
@@ -899,7 +899,7 @@ class VectorOperator(VectorArrayOperator):
     Parameters
     ----------
     vector
-        |VectorArray| of length 1 containing the vector `v`.
+        |VectorArray| of length 1 containing the vector :math:`v`.
     solver
         The |Solver| for the operator.
     name
@@ -917,15 +917,17 @@ class VectorOperator(VectorArrayOperator):
 
 
 class VectorFunctional(VectorArrayOperator):
-    """Wrap a vector as a linear |Functional|.
+    r"""Wrap a vector as a linear |Functional|.
 
-    Given a vector `v` of dimension `d`, this class represents
-    the functional ::
+    Given a vector :math:`v` of dimension :math:`d`, this class represents
+    the functional
 
-        f: R^d ----> R^1
-            u  |---> (u, v)
+    .. math::
 
-    where `( , )` denotes the inner product given by `product`.
+        f\colon \R^d &\to \R^1, \\
+                   u &\mapsto (u, v),
+
+    where :math:`(\cdot, \cdot)` denotes the inner product given by `product`.
 
     In particular, if `product` is `None` ::
 
@@ -938,7 +940,7 @@ class VectorFunctional(VectorArrayOperator):
     Parameters
     ----------
     vector
-        |VectorArray| of length 1 containing the vector `v`.
+        |VectorArray| of length 1 containing the vector :math:`v`.
     product
         |Operator| representing the scalar product to use.
     solver

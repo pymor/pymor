@@ -97,10 +97,10 @@ class QuadraticHamiltonianModel(BaseQuadraticHamiltonianModel):
         \partial_t u(t, \mu) &= J H_{\mathrm{op}}(t, \mu) u(t, \mu) + J h(t, \mu), \\
                    u(0, \mu) &= u_0(\mu),
 
-    for t in [0,T], where H_op is a linear time-dependent |Operator|,
-    J is a canonical Poisson matrix, h is a (possibly) time-dependent
-    vector-like |Operator|, and u_0 the initial data.
-    The right-hand side of the Hamiltonian equation is J times the
+    for :math:`t \in [0, T]`, where :math:`H_{\mathrm{op}}` is a linear time-dependent
+    |Operator|, :math:`J` is a canonical Poisson matrix, :math:`h` is a (possibly)
+    time-dependent vector-like |Operator|, and :math:`u_0` the initial data.
+    The right-hand side of the Hamiltonian equation is :math:`J` times the
     gradient of the Hamiltonian
 
     .. math::
@@ -115,17 +115,17 @@ class QuadraticHamiltonianModel(BaseQuadraticHamiltonianModel):
     Parameters
     ----------
     T
-        The final time T.
+        The final time :math:`T`.
     initial_data
-        The initial data `u_0`. Either a |VectorArray| of length 1 or
+        The initial data :math:`u_0`. Either a |VectorArray| of length 1 or
         (for the |Parameter|-dependent case) a vector-like |Operator|
         (i.e. a linear |Operator| with `source.dim == 1`) which
         applied to `NumpyVectorArray(np.array([1]))` will yield the
         initial data for a given |Parameter|.
     H_op
-        The |Operator| H_op.
+        The |Operator| :math:`H_{\mathrm{op}}`.
     h
-        The state-independent part of the Hamiltonian h.
+        The state-independent part of the Hamiltonian :math:`h`.
     time_stepper
         The :class:`time-stepper <pymor.algorithms.timestepping.TimeStepper>`
         to be used by :meth:`~pymor.models.interface.Model.solve`.

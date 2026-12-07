@@ -21,30 +21,33 @@ class StationaryProblem(ParametricObject):
         &+ \nabla \cdot f_n(u(x, \mu), \mu) + c_l(x, \mu) u(x, \mu) + c_n(u(x, \mu), \mu)
             = g(x, \mu)
 
-    for u.
+    for :math:`u`.
 
     Parameters
     ----------
     domain
         A |DomainDescription| of the domain the problem is posed on.
     rhs
-        The |Function| g. `rhs.dim_domain` has to agree with the
+        The |Function| :math:`g`. `rhs.dim_domain` has to agree with the
         dimension of `domain`, whereas `rhs.shape_range` has to be `()`.
     diffusion
-        The |Function| d with `shape_range` of either `()` or
+        The |Function| :math:`d` with `shape_range` of either `()` or
         `(dim domain, dim domain)`.
     advection
-        The |Function| f_l, only depending on x, with `shape_range` of `(dim domain,)`.
+        The |Function| :math:`f_l`, only depending on :math:`x`, with `shape_range` of
+        `(dim domain,)`.
     nonlinear_advection
-        The |Function| f_n, only depending on u, with `shape_range` of `(dim domain,)`.
+        The |Function| :math:`f_n`, only depending on :math:`u`, with `shape_range` of
+        `(dim domain,)`.
     nonlinear_advection_derivative
-        The derivative of f_n, only depending on u, with respect to u.
+        The derivative of :math:`f_n`, only depending on :math:`u`, with respect to :math:`u`.
     reaction
-        The |Function| c_l, only depending on x, with `shape_range` of `()`.
+        The |Function| :math:`c_l`, only depending on :math:`x`, with `shape_range` of `()`.
     nonlinear_reaction
-        The |Function| c_n, only depending on u, with `shape_range` of `()`.
+        The |Function| :math:`c_n`, only depending on :math:`u`, with `shape_range` of `()`.
     nonlinear_reaction_derivative
-        The derivative of the |Function| c_n, only depending on u, with `shape_range` of `()`.
+        The derivative of the |Function| :math:`c_n`, only depending on :math:`u`, with
+        `shape_range` of `()`.
     dirichlet_data
         |Function| providing the Dirichlet boundary values.
     neumann_data
@@ -63,7 +66,8 @@ class StationaryProblem(ParametricObject):
         :l2_boundary:
             Evaluate the l2-product with the given data function on the boundary.
         :quadratic:
-            Evaluate the integral of the data function scaled by the squared solution (u, u).
+            Evaluate the integral of the data function scaled by the squared solution
+            :math:`(u, u)`.
     parameter_ranges
         Ranges of interest for the |Parameters| of the problem.
     name

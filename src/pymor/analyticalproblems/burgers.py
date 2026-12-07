@@ -20,12 +20,12 @@ def burgers_problem(v=1., circle=True, initial_data_type='sin', parameter_range=
         \partial_t u(x, t, \mu) + \partial_x (v \, u(x, t, \mu)^\mu) &= 0, \\
                                                   u(x, 0, \mu) &= u_0(x),
 
-    for u with t in [0, 0.3] and x in [0, 2].
+    for :math:`u` with :math:`t \in [0, 0.3]` and :math:`x \in [0, 2]`.
 
     Parameters
     ----------
     v
-        The velocity v.
+        The velocity :math:`v`.
     circle
         If `True`, impose periodic boundary conditions. Otherwise Dirichlet left,
         outflow right.
@@ -79,14 +79,14 @@ def burgers_problem_2d(vx=1., vy=1., torus=True, initial_data_type='sin', parame
         \partial_t u(x, t, \mu) + \nabla \cdot (v \, u(x, t, \mu)^\mu) &= 0, \\
                                                    u(x, 0, \mu) &= u_0(x),
 
-    for u with t in [0, 0.3], x in [0, 2] x [0, 1].
+    for :math:`u` with :math:`t \in [0, 0.3]`, :math:`x \in [0, 2] \times [0, 1]`.
 
     Parameters
     ----------
     vx
-        The x component of the velocity vector v.
+        The :math:`x` component of the velocity vector :math:`v`.
     vy
-        The y component of the velocity vector v.
+        The :math:`y` component of the velocity vector :math:`v`.
     torus
         If `True`, impose periodic boundary conditions. Otherwise,
         Dirichlet left and bottom, outflow top and right.

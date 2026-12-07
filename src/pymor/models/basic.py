@@ -20,19 +20,19 @@ class StationaryModel(Model):
 
         L(u(\mu), \mu) = F(\mu)
 
-    with a vector-like right-hand side F and a (possibly non-linear) operator L.
+    with a vector-like right-hand side :math:`F` and a (possibly non-linear) operator :math:`L`.
 
-    Note that even when solving a variational formulation where F is a
-    functional and not a vector, F has to be specified as a vector-like
+    Note that even when solving a variational formulation where :math:`F` is a
+    functional and not a vector, :math:`F` has to be specified as a vector-like
     |Operator| (mapping scalars to vectors). This ensures that in the complex
-    case both L and F are anti-linear in the test variable.
+    case both :math:`L` and :math:`F` are anti-linear in the test variable.
 
     Parameters
     ----------
     operator
-        The |Operator| L.
+        The |Operator| :math:`L`.
     rhs
-        The vector F. Either a |VectorArray| of length 1 or a vector-like
+        The vector :math:`F`. Either a |VectorArray| of length 1 or a vector-like
         |Operator|.
     output_functional
         |Operator| mapping a given solution to the model output. In many applications,
@@ -152,7 +152,7 @@ class StationaryModel(Model):
         this issue is to replace the FOM with an equivalent |Model| with linear
         solution space. This method can be used to obtain such a |Model|.
 
-        Given a vector `u_0` from the affine solution space, the returned
+        Given a vector :math:`u_0` from the affine solution space, the returned
         :class:`StationaryModel` is equivalent to solving
 
         .. math::
@@ -166,7 +166,7 @@ class StationaryModel(Model):
 
             L(u(\mu), \mu) = F(\mu) - L(u_0, \mu)
 
-        Solutions of the original |Model| can be obtained by adding `u_0` to the
+        Solutions of the original |Model| can be obtained by adding :math:`u_0` to the
         solutions of the deaffinized |Model|.
 
         The :attr:`!output_functional` is adapted accordingly to
@@ -175,10 +175,10 @@ class StationaryModel(Model):
         Parameters
         ----------
         arg
-            Either a |VectorArray| of length 1 containing the vector `u_0`.
+            Either a |VectorArray| of length 1 containing the vector :math:`u_0`.
             Alternatively, |parameter values| can be provided, for which the
             model is :meth:`solved <pymor.models.interface.Model.solve>` to
-            obtain `u_0`.
+            obtain :math:`u_0`.
 
         Returns
         -------
@@ -224,26 +224,26 @@ class InstationaryModel(Model):
         M \partial_t u(t, \mu) + L(u(\mu), t, \mu) &= F(t, \mu), \\
                                          u(0, \mu) &= u_0(\mu),
 
-    for t in [0,T], where L is a (possibly non-linear) time-dependent
-    |Operator|, F is a time-dependent vector-like |Operator|, and u_0 the
-    initial data. The mass |Operator| M is assumed to be linear.
+    for :math:`t \in [0, T]`, where :math:`L` is a (possibly non-linear) time-dependent
+    |Operator|, :math:`F` is a time-dependent vector-like |Operator|, and :math:`u_0` the
+    initial data. The mass |Operator| :math:`M` is assumed to be linear.
 
     Parameters
     ----------
     T
-        The final time T.
+        The final time :math:`T`.
     initial_data
-        The initial data `u_0`. Either a |VectorArray| of length 1 or
+        The initial data :math:`u_0`. Either a |VectorArray| of length 1 or
         (for the |Parameter|-dependent case) a vector-like |Operator|
         (i.e. a linear |Operator| with `source.dim == 1`) which
         applied to `NumpyVectorArray(np.array([1]))` will yield the
         initial data for given |parameter values|.
     operator
-        The |Operator| L.
+        The |Operator| :math:`L`.
     rhs
-        The right-hand side F.
+        The right-hand side :math:`F`.
     mass
-        The mass |Operator| `M`. If `None`, the identity is assumed.
+        The mass |Operator| :math:`M`. If `None`, the identity is assumed.
     time_stepper
         The :class:`time-stepper <pymor.algorithms.timestepping.TimeStepper>`
         to be used by :meth:`~pymor.models.interface.Model.solve`.

@@ -73,7 +73,7 @@ class NumericalConvectiveFlux(ParametricObject):
 class LaxFriedrichsFlux(NumericalConvectiveFlux):
     r"""Lax-Friedrichs numerical flux.
 
-    If `f` is the analytical flux, the Lax-Friedrichs flux `F` is given by
+    If :math:`f` is the analytical flux, the Lax-Friedrichs flux :math:`F` is given by
 
     .. math::
 
@@ -86,7 +86,7 @@ class LaxFriedrichsFlux(NumericalConvectiveFlux):
     Parameters
     ----------
     flux
-        |Function| defining the analytical flux `f`.
+        |Function| defining the analytical flux :math:`f`.
     lxf_lambda
         The stabilization parameter :math:`\lambda`.
     """
@@ -109,14 +109,14 @@ class SimplifiedEngquistOsherFlux(NumericalConvectiveFlux):
 
     For the definition of the Engquist-Osher flux see :class:`EngquistOsherFlux`.
     This class provides a faster and more accurate implementation for the special
-    case that `f(0) == 0` and the derivative of `f` only changes sign at `0`.
+    case that :math:`f(0) = 0` and the derivative of :math:`f` only changes sign at :math:`0`.
 
     Parameters
     ----------
     flux
-        |Function| defining the analytical flux `f`.
+        |Function| defining the analytical flux :math:`f`.
     flux_derivative
-        |Function| defining the analytical flux derivative `f'`.
+        |Function| defining the analytical flux derivative :math:`f'`.
     """
 
     def __init__(self, flux, flux_derivative):
@@ -141,7 +141,8 @@ class SimplifiedEngquistOsherFlux(NumericalConvectiveFlux):
 class EngquistOsherFlux(NumericalConvectiveFlux):
     r"""Engquist-Osher numerical flux.
 
-    If `f` is the analytical flux, and `f'` its derivative, the Engquist-Osher flux is
+    If :math:`f` is the analytical flux, and :math:`f'` its derivative, the Engquist-Osher
+    flux is
     given by
 
     .. math::
@@ -158,9 +159,9 @@ class EngquistOsherFlux(NumericalConvectiveFlux):
     Parameters
     ----------
     flux
-        |Function| defining the analytical flux `f`.
+        |Function| defining the analytical flux :math:`f`.
     flux_derivative
-        |Function| defining the analytical flux derivative `f'`.
+        |Function| defining the analytical flux derivative :math:`f'`.
     gausspoints
         Number of Gauss quadrature points to be used for integration.
     intervals
@@ -481,7 +482,7 @@ class LinearAdvectionLaxFriedrichsOperator(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| determining the Dirichlet and Neumann boundaries.
     velocity_field
-        |Function| defining the velocity field `v`.
+        |Function| defining the velocity field :math:`v`.
     lxf_lambda
         The stabilization parameter :math:`\lambda`.
     solver
@@ -585,7 +586,7 @@ class ReactionOperator(NumpyMatrixBasedOperator):
     grid
         The |Grid| for which to assemble the operator.
     reaction_coefficient
-        The function 'c'
+        The function :math:`c`.
     solver
         The |Solver| for the operator.
     name
@@ -828,9 +829,9 @@ class DiffusionOperator(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| for the treatment of Dirichlet boundary conditions.
     diffusion_function
-        The scalar-valued |Function| `d(x)`. If `None`, constant one is assumed.
+        The scalar-valued |Function| :math:`d(x)`. If `None`, constant one is assumed.
     diffusion_constant
-        The constant `c`. If `None`, `c` is set to one.
+        The constant :math:`c`. If `None`, :math:`c` is set to one.
     solver
         The |Solver| for the operator.
     name

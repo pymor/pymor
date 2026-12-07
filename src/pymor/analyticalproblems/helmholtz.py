@@ -27,9 +27,10 @@ def helmholtz_problem(domain=RectDomain(), rhs=None, parameter_range=(0., 100.),
     domain
         A |DomainDescription| of the domain the problem is posed on.
     rhs
-        The |Function| :math:`f(x, \mu)`.
+        The |Function| :math:`f(x, k)`.
     parameter_range
-        A tuple `(k_min, k_max)` describing the interval in which k is allowed to vary.
+        A tuple :math:`(k_{\min}, k_{\max})` describing the interval in which :math:`k` is
+        allowed to vary.
     dirichlet_data
         |Function| providing the Dirichlet boundary values.
     neumann_data

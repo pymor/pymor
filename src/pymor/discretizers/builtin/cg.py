@@ -481,7 +481,7 @@ class DiffusionOperatorP1(NumpyMatrixBasedOperator):
 
         (Lu)(x) = c \nabla \cdot [d(x) \nabla u(x)]
 
-    The function `d` can be scalar- or matrix-valued.
+    The function :math:`d` can be scalar- or matrix-valued.
 
     Parameters
     ----------
@@ -490,11 +490,11 @@ class DiffusionOperatorP1(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| for the treatment of Dirichlet boundary conditions.
     diffusion_function
-        The |Function| `d(x)` with `shape_range == ()` or
+        The |Function| :math:`d(x)` with `shape_range == ()` or
         `shape_range = (grid.dim, grid.dim)`. If `None`, constant one is
         assumed.
     diffusion_constant
-        The constant `c`. If `None`, `c` is set to one.
+        The constant :math:`c`. If `None`, :math:`c` is set to one.
     dirichlet_clear_columns
         If `True`, set columns of the system matrix corresponding to Dirichlet boundary
         DOFs to zero to obtain a symmetric system matrix. Otherwise, only the rows will
@@ -597,7 +597,7 @@ class DiffusionOperatorQ1(NumpyMatrixBasedOperator):
 
         (Lu)(x) = c \nabla \cdot [d(x) \nabla u(x)]
 
-    The function `d` can be scalar- or matrix-valued.
+    The function :math:`d` can be scalar- or matrix-valued.
 
     Parameters
     ----------
@@ -606,11 +606,11 @@ class DiffusionOperatorQ1(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| for the treatment of Dirichlet boundary conditions.
     diffusion_function
-        The |Function| `d(x)` with `shape_range == ()` or
+        The |Function| :math:`d(x)` with `shape_range == ()` or
         `shape_range = (grid.dim, grid.dim)`. If `None`, constant one is
         assumed.
     diffusion_constant
-        The constant `c`. If `None`, `c` is set to one.
+        The constant :math:`c`. If `None`, :math:`c` is set to one.
     dirichlet_clear_columns
         If `True`, set columns of the system matrix corresponding to Dirichlet boundary
         DOFs to zero to obtain a symmetric system matrix. Otherwise, only the rows will
@@ -716,7 +716,7 @@ class AdvectionOperatorP1(NumpyMatrixBasedOperator):
 
         (Lu)(x) = c \nabla \cdot [v(x) u(x)]
 
-    The function `v` has to be vector-valued.
+    The function :math:`v` has to be vector-valued.
 
     Parameters
     ----------
@@ -725,10 +725,10 @@ class AdvectionOperatorP1(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| for the treatment of Dirichlet boundary conditions.
     advection_function
-        The |Function| `v(x)` with `shape_range = (grid.dim, )`.
+        The |Function| :math:`v(x)` with `shape_range = (grid.dim, )`.
         If `None`, constant one is assumed.
     advection_constant
-        The constant `c`. If `None`, `c` is set to one.
+        The constant :math:`c`. If `None`, :math:`c` is set to one.
     dirichlet_clear_columns
         If `True`, set columns of the system matrix corresponding to Dirichlet boundary
         DOFs to zero to obtain a symmetric system matrix. Otherwise, only the rows will
@@ -828,7 +828,7 @@ class AdvectionOperatorQ1(NumpyMatrixBasedOperator):
 
         (Lu)(x) = c \nabla \cdot [v(x) u(x)]
 
-    The function `v` has to be vector-valued.
+    The function :math:`v` has to be vector-valued.
 
     Parameters
     ----------
@@ -837,10 +837,10 @@ class AdvectionOperatorQ1(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| for the treatment of Dirichlet boundary conditions.
     advection_function
-        The |Function| `v(x)` with `shape_range = (grid.dim, )`.
+        The |Function| :math:`v(x)` with `shape_range = (grid.dim, )`.
         If `None`, constant one is assumed.
     advection_constant
-        The constant `c`. If `None`, `c` is set to one.
+        The constant :math:`c`. If `None`, :math:`c` is set to one.
     dirichlet_clear_columns
         If `True`, set columns of the system matrix corresponding to Dirichlet boundary
         DOFs to zero to obtain a symmetric system matrix. Otherwise, only the rows will
@@ -942,9 +942,9 @@ class RobinBoundaryOperator(NumpyMatrixBasedOperator):
 
         -[d(x) \nabla u(x)] \cdot n(x) = c(x) (u(x) - g(x))
 
-    `d` and `n` are the diffusion function (see :class:`DiffusionOperatorP1`) and
-    the unit outer normal in `x`, while `c` is the (scalar) Robin parameter
-    function and `g` is the (also scalar) Robin boundary value function.
+    :math:`d` and :math:`n` are the diffusion function (see :class:`DiffusionOperatorP1`)
+    and the unit outer normal in :math:`x`, while :math:`c` is the (scalar) Robin parameter
+    function and :math:`g` is the (also scalar) Robin boundary value function.
 
     Parameters
     ----------
@@ -953,7 +953,7 @@ class RobinBoundaryOperator(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| for the treatment of Dirichlet boundary conditions.
     robin_data
-        Tuple (c(x), g(x)) providing two |Functions| that represent the Robin parameter
+        Tuple :math:`(c(x), g(x))` providing two |Functions| that represent the Robin parameter
         and boundary value function. If `None`, the resulting operator is zero.
     solver
         The |Solver| for the operator.
