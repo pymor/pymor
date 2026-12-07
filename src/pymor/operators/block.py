@@ -159,7 +159,7 @@ class BlockOperatorBase(Operator):
         assert len(U) == 1
         jacs = np.empty(self.blocks.shape, dtype=object)
         for (i, j) in np.ndindex(self.blocks.shape):
-            jacs[i, j] = self.blocks[i, j].jacobian(U.blocks[i] if self.blocked_source else U, mu)
+            jacs[i, j] = self.blocks[i, j].jacobian(U.blocks[j] if self.blocked_source else U, mu)
         return self.with_(blocks=jacs, solver=self._jacobian_solver)
 
 
