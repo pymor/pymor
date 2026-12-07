@@ -8,7 +8,8 @@ import numpy as np
 import scipy.linalg as spla
 
 
-def evaluate_bary_a(s, nodes, values, weights, *, weighted_values=None, value_scale=1., derivative=False):
+def evaluate_bary_a(s, nodes, values, weights, *, weighted_values=None, value_scale=1., derivative=False,
+                    infinity=False):
     r"""Evaluate a rational function in barycentric form with scalar weights.
 
     This function evaluates the bary-A form (see Section 3 in :cite:`GG21`)
@@ -17,6 +18,8 @@ def evaluate_bary_a(s, nodes, values, weights, *, weighted_values=None, value_sc
         H(s) = \frac{\sum_{i = 1}^n w_i F_i / (s - z_i)}{\sum_{i = 1}^n w_i / (s - z_i)}
 
     or its derivative using the nearest-node rescaling of Algorithm 1 in :cite:`DZ26`.
+    If `infinity` is `True`, :math:`w_\infty F_\infty` is added to the numerator and
+    :math:`w_\infty` to the denominator, such that :math:`H(\infty) = F_\infty`.
 
     Parameters
     ----------
@@ -25,9 +28,10 @@ def evaluate_bary_a(s, nodes, values, weights, *, weighted_values=None, value_sc
     nodes
         |NumPy array| of shape `(n,)` of distinct finite support nodes.
     values
-        |NumPy array| of shape `(n,)` or `(n, k)` of support values.
+        |NumPy array| of shape `(N,)` or `(N, k)` of support values, where `N = n + 1` if
+        `infinity` is `True` and `N = n` otherwise.
     weights
-        |NumPy array| of shape `(n,)` of nonzero weights.
+        |NumPy array| of shape `(N,)` of nonzero weights.
     weighted_values
         |NumPy array| `weights[:, None] * values / value_scale` (without the new axis if
         `values` is 1D) or `None`. If `None`, the products are computed during evaluation,
@@ -36,16 +40,19 @@ def evaluate_bary_a(s, nodes, values, weights, *, weighted_values=None, value_sc
         The positive number by which `values` are divided in `weighted_values`.
     derivative
         If `True`, evaluate the derivative instead.
+    infinity
+        If `True`, the last entries of `values`, `weights` and `weighted_values` correspond
+        to a support node at infinity.
 
     Returns
     -------
     The value of :math:`H` or its derivative at `s` as a |NumPy array| of shape
     `values.shape[1:]`.
     """
-    if len(nodes) == 1:
+    if len(nodes) == 1 and not infinity:
         _check_point(s)
         return np.zeros_like(values[0]) if derivative else values[0]
-    q, qprime, j, at_node = _coefficients(s, nodes, derivative)
+    q, qprime, j, at_node = _coefficients(s, nodes, derivative, infinity, weights)
     if at_node and not derivative:
         return values[j]
     denominator = q.dot(weights)
@@ -68,7 +75,8 @@ def evaluate_bary_a(s, nodes, values, weights, *, weighted_values=None, value_sc
     return value
 
 
-def evaluate_bary_b(s, nodes, values, weights, *, weighted_values=None, value_scale=1., derivative=False):
+def evaluate_bary_b(s, nodes, values, weights, *, weighted_values=None, value_scale=1., derivative=False,
+                    infinity=False):
     r"""Evaluate a rational function in barycentric form with matrix weights.
 
     This function evaluates the left bary-B form (see Section 3 in :cite:`GG21`)
@@ -79,6 +87,8 @@ def evaluate_bary_b(s, nodes, values, weights, *, weighted_values=None, value_sc
         \left(\sum_{i = 1}^n W_i F_i / (s - z_i)\right)
 
     or its derivative using the nearest-node rescaling of Algorithm 1 in :cite:`DZ26`.
+    If `infinity` is `True`, :math:`W_\infty F_\infty` is added to the numerator and
+    :math:`W_\infty` to the denominator, such that :math:`H(\infty) = F_\infty`.
     The right bary-B form can be evaluated by transposing `values`, `weights` and the
     result.
 
@@ -89,9 +99,10 @@ def evaluate_bary_b(s, nodes, values, weights, *, weighted_values=None, value_sc
     nodes
         |NumPy array| of shape `(n,)` of distinct finite support nodes.
     values
-        |NumPy array| of shape `(n, p, m)` of support values.
+        |NumPy array| of shape `(N, p, m)` of support values, where `N = n + 1` if
+        `infinity` is `True` and `N = n` otherwise.
     weights
-        |NumPy array| of shape `(n, p, p)` of nonsingular weights.
+        |NumPy array| of shape `(N, p, p)` of nonsingular weights.
     weighted_values
         |NumPy array| `weights @ values / value_scale` or `None`. If `None`, the products are
         computed during evaluation.
@@ -99,15 +110,18 @@ def evaluate_bary_b(s, nodes, values, weights, *, weighted_values=None, value_sc
         The positive number by which `values` are divided in `weighted_values`.
     derivative
         If `True`, evaluate the derivative instead.
+    infinity
+        If `True`, the last entries of `values`, `weights` and `weighted_values` correspond
+        to a support node at infinity.
 
     Returns
     -------
     The value of :math:`H` or its derivative at `s` as a |NumPy array| of shape `(p, m)`.
     """
-    if len(nodes) == 1:
+    if len(nodes) == 1 and not infinity:
         _check_point(s)
         return np.zeros_like(values[0]) if derivative else values[0]
-    q, qprime, j, at_node = _coefficients(s, nodes, derivative)
+    q, qprime, j, at_node = _coefficients(s, nodes, derivative, infinity, weights)
     if at_node and not derivative:
         return values[j]
     n, size = weights.shape[:2]
@@ -141,14 +155,21 @@ def _check_point(s):
     return at_infinity
 
 
-def _coefficients(s, nodes, derivative):
+def _coefficients(s, nodes, derivative, infinity=False, weights=None):
     """Rescaled basis functions and their derivatives.
 
     Returns the rescaled basis functions `q`, their derivatives `qprime` (or `None`),
     the index `j` of the nearest node and whether `s` is a support node.
+    If `infinity` is `True`, the last entries of `q` and `qprime` correspond to the
+    constant basis function of the node at infinity.
     """
+    n = len(nodes)
     if _check_point(s):
-        q = np.ones(len(nodes), dtype=nodes.dtype)
+        if infinity:
+            q = np.zeros(n + 1, dtype=nodes.dtype)
+            q[n] = 1
+            return q, np.zeros_like(q) if derivative else None, n, True
+        q = np.ones(n, dtype=nodes.dtype)
         return q, np.zeros_like(q) if derivative else None, 0, False
     delta = s - nodes
     j = abs(delta).argmin()
@@ -156,12 +177,23 @@ def _coefficients(s, nodes, derivative):
     delta[j] = 1
     q = nearest_delta / delta
     q[j] = 1
+    # if the term of the node at infinity dominates, rescaling by s - z_j leads to
+    # cancellation in the derivative, so rescale by the constant nearest_delta instead
+    far = infinity and abs(weights[j]).max() < abs(nearest_delta) * abs(weights[n]).max()
     qprime = None
     if derivative:
-        # divide twice to avoid overflow
-        qprime = (nodes[j] - nodes) / delta
-        qprime /= delta
-        qprime[j] = 0
+        if far:
+            qprime = -q / delta
+            qprime[j] = -1 / nearest_delta
+        else:
+            # divide twice to avoid overflow
+            qprime = (nodes[j] - nodes) / delta
+            qprime /= delta
+            qprime[j] = 0
+    if infinity:
+        q = np.append(q, nearest_delta)
+        if derivative:
+            qprime = np.append(qprime, 0 if far else 1)
     return q, qprime, j, nearest_delta == 0
 
 

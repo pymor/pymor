@@ -10,12 +10,16 @@ from pymor.algorithms.barycentric import evaluate_bary_a, evaluate_bary_b
 pytestmark = pytest.mark.builtin
 
 
+@pytest.mark.parametrize('infinity', [False, True])
 @pytest.mark.parametrize('cached', [False, True])
 @pytest.mark.parametrize('matrix', [False, True])
-def test_evaluation(matrix, cached):
+def test_evaluation(matrix, cached, infinity):
     # H(s) = residue / (s + 1)
     residue = np.array([[1., 2., 3.], [4., 5., 6.]]) + 0.2j
-    nodes, values, weights = np.array([0., 1.]), np.stack([residue, residue / 2]), np.array([-1., 2.])
+    if infinity:
+        nodes, values, weights = np.array([0.]), np.stack([residue, 0 * residue]), np.array([1., 1.])
+    else:
+        nodes, values, weights = np.array([0., 1.]), np.stack([residue, residue / 2]), np.array([-1., 2.])
     weights = weights.astype(complex)
     scale = 7.
     if matrix:
@@ -30,7 +34,7 @@ def test_evaluation(matrix, cached):
         for s in [0., 1e-15j, 0.3j, 1 + 1e-15j, 2., 1e10j, np.inf]:
             for derivative in [False, True]:
                 actual = evaluate(s, nodes, values, weights, weighted_values=weighted_values, value_scale=scale,
-                                  derivative=derivative)
+                                  derivative=derivative, infinity=infinity)
                 if np.isinf(s):
                     expected = np.zeros_like(residue)
                 else:

@@ -40,12 +40,20 @@ class BarycentricRationalTransferFunction(TransferFunction):
     In all cases, :math:`H(z_i) = F_i`. The transfer function is evaluated using the
     nearest-node rescaling of Algorithm 1 in :cite:`DZ26`.
 
-    The sum of the weights has to be nonzero (nonsingular), such that :math:`H` is proper.
+    One of the support nodes can be infinite. Its weight :math:`w_\infty` and value
+    :math:`F_\infty` add the terms :math:`w_\infty F_\infty` and :math:`w_\infty` to the
+    numerator and the denominator, respectively (analogously for matrix weights). This
+    increases the order by one and gives :math:`H(\infty) = F_\infty`. In particular,
+    :math:`H` is strictly proper if :math:`F_\infty = 0`. For discrete-time systems,
+    :math:`F_\infty` is the feedthrough term, not the value at the Nyquist frequency.
+    Without a node at infinity, the sum of the weights has to be nonzero (nonsingular), such
+    that :math:`H` is proper.
 
     Parameters
     ----------
     nodes
-        |NumPy array| of shape `(n,)` of distinct finite support nodes.
+        |NumPy array| of shape `(n,)` of distinct support nodes, of which at most one is
+        infinite.
     values
         |NumPy array| of shape `(n,)` (SISO) or `(n, p, m)` of support values.
     weights
@@ -86,8 +94,11 @@ class BarycentricRationalTransferFunction(TransferFunction):
         nodes, values, weights = (np.array(a, dtype=dtype) for a in arrays)
         assert nodes.ndim == 1
         n = len(nodes)
-        assert n > 0
-        assert np.all(np.isfinite(nodes))
+        infinite = np.isinf(nodes)
+        infinity = bool(infinite.any())
+        assert not np.any(np.isnan(nodes))
+        assert infinite.sum() <= 1
+        assert not infinite.all()
         assert len(np.unique(nodes)) == n
         assert values.ndim in (1, 3)
         assert values.shape[0] == n
@@ -105,10 +116,10 @@ class BarycentricRationalTransferFunction(TransferFunction):
         normalized_values, value_scale = _normalize(matrix_values)
         if weights.ndim == 1:
             assert np.all(weights != 0)
-            assert normalized_weights.sum() != 0
+            assert infinity or normalized_weights.sum() != 0
         else:
             assert all(_is_nonsingular(weight) for weight in normalized_weights)
-            assert _is_nonsingular(normalized_weights.sum(axis=0))
+            assert infinity or _is_nonsingular(normalized_weights.sum(axis=0))
             if k == 1:
                 normalized_weights = normalized_weights[:, 0, 0]
 
@@ -121,8 +132,16 @@ class BarycentricRationalTransferFunction(TransferFunction):
         self._value_scale = value_scale
         self.form = 'bary-B' if normalized_weights.ndim == 3 else 'bary-A'
 
+        # the evaluation functions expect the node at infinity last
+        order = np.argsort(infinite, kind='stable')
+        eval_values = matrix_values[order]
+        normalized_weights = normalized_weights[order]
+        normalized_values = normalized_values[order]
+        self._eval_nodes = nodes[~infinite]
+        self._infinity = infinity
+
         if self.form == 'bary-B':
-            self._eval_values = matrix_values
+            self._eval_values = eval_values
             if side == 'right':
                 # transpose (without conjugation) to use the left form
                 self._eval_values = self._eval_values.swapaxes(1, 2)
@@ -137,7 +156,7 @@ class BarycentricRationalTransferFunction(TransferFunction):
             self._eval_weighted_values = weighted_values.reshape(n, -1, k).swapaxes(1, 2)
         else:
             self._eval_weights = normalized_weights
-            self._eval_values = matrix_values.reshape(n, -1)
+            self._eval_values = eval_values.reshape(n, -1)
             normalized_values = np.ascontiguousarray(normalized_values).reshape(n, -1)
             if p == m == 1:
                 self._eval_values = self._eval_values[:, 0]
@@ -172,11 +191,21 @@ class BarycentricRationalTransferFunction(TransferFunction):
         return self.with_(values=-self.values)
 
     @property
+    def is_strictly_proper(self):
+        r"""Whether :math:`H(\infty) = 0` due to a zero value at an infinite node.
+
+        Without a node at infinity, this is `False`, even if :math:`H(\infty) = 0`.
+        """
+        infinite = np.isinf(self.nodes)
+        return bool(infinite.any() and np.all(self.values[infinite] == 0))
+
+    @property
     def numerator(self):
         r"""The numerator as a |PoleResidueTransferFunction|.
 
         The residues are :math:`w_i F_i`, :math:`W_i F_i` (left form) or :math:`F_i W_i`
-        (right form).
+        (right form). The feedthrough term is the corresponding term of the node at
+        infinity, if there is one.
         """
         if self.weights.ndim == 1:
             p, m = self._matrix_values.shape[1:]
@@ -196,7 +225,8 @@ class BarycentricRationalTransferFunction(TransferFunction):
     def denominator(self):
         r"""The denominator as a |PoleResidueTransferFunction|.
 
-        The residues are the weights :math:`w_i` (SISO) or :math:`W_i`.
+        The residues are the weights :math:`w_i` (SISO) or :math:`W_i`. The feedthrough
+        term is the weight of the node at infinity, if there is one.
         """
         residues = self.weights[:, None, None] if self.weights.ndim == 1 else self.weights
         identity = np.broadcast_to(np.eye(residues.shape[1], dtype=residues.dtype), residues.shape)
@@ -204,12 +234,15 @@ class BarycentricRationalTransferFunction(TransferFunction):
 
     def _pole_residue_sum(self, left, right, suffix):
         """|PoleResidueTransferFunction| with residues `left[i] @ right[i]`."""
+        finite = np.isfinite(self.nodes)
+        D = None if finite.all() else left[~finite][0] @ right[~finite][0]
+        left, right = left[finite], right[finite]
         n, p, k = left.shape
         # use the rank-one factors of left[i] @ right[i] instead of forming the products
-        poles = np.repeat(self.nodes, k)
+        poles = np.repeat(self.nodes[finite], k)
         b = right.reshape(n * k, -1)
         c = left.swapaxes(1, 2).reshape(n * k, p)
-        return PoleResidueTransferFunction(poles, b, c, sampling_time=self.sampling_time,
+        return PoleResidueTransferFunction(poles, b, c, D=D, sampling_time=self.sampling_time,
                                            name=f'{self.name}_{suffix}')
 
     def __setstate__(self, state):
@@ -227,11 +260,11 @@ class BarycentricRationalTransferFunction(TransferFunction):
 
     def _eval(self, s, derivative=False):
         if self.form == 'bary-B':
-            value = evaluate_bary_b(s, self.nodes, self._eval_values, self._eval_weights,
+            value = evaluate_bary_b(s, self._eval_nodes, self._eval_values, self._eval_weights,
                                     weighted_values=self._eval_weighted_values, value_scale=self._value_scale,
-                                    derivative=derivative)
+                                    derivative=derivative, infinity=self._infinity)
             return value if self.side == 'left' else value.T
-        value = evaluate_bary_a(s, self.nodes, self._eval_values, self._eval_weights,
+        value = evaluate_bary_a(s, self._eval_nodes, self._eval_values, self._eval_weights,
                                 weighted_values=self._eval_weighted_values, value_scale=self._value_scale,
-                                derivative=derivative)
+                                derivative=derivative, infinity=self._infinity)
         return value.reshape(self._matrix_values.shape[1:])

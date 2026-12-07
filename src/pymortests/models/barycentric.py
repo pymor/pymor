@@ -31,8 +31,10 @@ form_list = [
 ]
 
 
-def get_data(form, side, shape, rng):
+def get_data(form, side, shape, infinity, rng):
     nodes = np.array([-1., 0.5j, 2.])
+    if infinity:
+        nodes = np.r_[nodes, np.inf]
     n = len(nodes)
     values = rng.normal(size=(n, *shape)) + 1j * rng.normal(size=(n, *shape))
     weights = 1 + rng.random(n)
@@ -63,9 +65,10 @@ def reference(s, nodes, values, weights, side):
     return H, spla.solve(D.T, (dN - H @ dD).T).T
 
 
+@pytest.mark.parametrize('infinity', [False, True])
 @pytest.mark.parametrize(('form', 'side', 'shape'), form_list)
-def test_evaluation(form, side, shape, rng):
-    nodes, values, weights = get_data(form, side, shape, rng)
+def test_evaluation(form, side, shape, infinity, rng):
+    nodes, values, weights = get_data(form, side, shape, infinity, rng)
     tf = BarycentricRationalTransferFunction(nodes, values, weights, side=side)
     assert tf.form == form
     for s in [-1 + 1e-14j, 0.5j + 1e-14, 0.3j, 5 + 2j, 1e4j]:
@@ -77,12 +80,16 @@ def test_evaluation(form, side, shape, rng):
     assert np.all(tf.eval_dtf(np.inf) == 0)
 
 
+@pytest.mark.parametrize('infinity', [False, True])
 @pytest.mark.parametrize('scale', [1e-160, 1., 1e200])
 @pytest.mark.parametrize(('form', 'side', 'shape'), form_list[1:])
-def test_extreme_scales(form, side, shape, scale):
+def test_extreme_scales(form, side, shape, scale, infinity):
     # H(s) = residue / (s / scale + 1)
     residue = np.arange(1., 7.).reshape(shape) + 0.2j
-    nodes, values, weights = [0., scale], [residue, residue / 2], np.array([-1., 2.])
+    if infinity:
+        nodes, values, weights = [np.inf, 0.], [0 * residue, residue], np.array([1. / scale, 1.])
+    else:
+        nodes, values, weights = [0., scale], [residue, residue / 2], np.array([-1., 2.])
     if scale == 1:
         weights = 1e300 * (1 + 1j) * weights
     if form == 'bary-B':
@@ -121,9 +128,10 @@ def test_underflowing_products():
     np.testing.assert_allclose(tf.eval_dtf(0.), [[-3.]], rtol=1e-14)
 
 
+@pytest.mark.parametrize('infinity', [False, True])
 @pytest.mark.parametrize(('form', 'side', 'shape'), form_list)
-def test_add_sub_neg(form, side, shape, rng):
-    nodes, values, weights = get_data(form, side, shape, rng)
+def test_add_sub_neg(form, side, shape, infinity, rng):
+    nodes, values, weights = get_data(form, side, shape, infinity, rng)
     a = BarycentricRationalTransferFunction(nodes, values, weights, side=side, sampling_time=0.1)
     b = a.with_(values=rng.normal(size=values.shape))
     for result, left, right in ((a + b, 1, 1), (a - b, 1, -1), (-a, -1, 0)):
@@ -159,16 +167,17 @@ def test_rectangular_composition(barycentric_first):
     assert_tf_mul(m1, m2, result, False)
 
 
+@pytest.mark.parametrize('infinity', [False, True])
 @pytest.mark.parametrize(('form', 'side', 'shape'), form_list)
-def test_numerator_and_denominator(form, side, shape, rng):
-    nodes, values, weights = get_data(form, side, shape, rng)
+def test_numerator_and_denominator(form, side, shape, infinity, rng):
+    nodes, values, weights = get_data(form, side, shape, infinity, rng)
     tf = BarycentricRationalTransferFunction(nodes, values, weights, side=side, sampling_time=0.1)
     numerator, denominator = tf.numerator, tf.denominator
     for factor in (numerator, denominator):
         assert type(factor) is PoleResidueTransferFunction
         assert factor.sampling_time == 0.1
-        assert factor.D is None
-        assert np.array_equal(np.unique(factor.poles), np.unique(nodes))
+        assert (factor.D is not None) == infinity
+        assert np.array_equal(np.unique(factor.poles), np.unique(nodes[np.isfinite(nodes)]))
     for s in [0.3j, -0.7]:
         N, D = numerator.eval_tf(s), denominator.eval_tf(s)
         if form == 'bary-A':
@@ -180,8 +189,37 @@ def test_numerator_and_denominator(form, side, shape, rng):
         np.testing.assert_allclose(H, tf.eval_tf(s), rtol=1e-12)
 
 
+def test_strictly_proper_lti():
+    lti = LTIModel.from_matrices(np.diag([-1., -2., -3.]), np.ones((3, 1)), np.array([[1., 2., 3.]]))
+    nodes = np.array([0.5j, 1j, 3j])
+    values = np.array([lti.transfer_function.eval_tf(s)[0, 0] for s in nodes])
+    # weights from the null space of the Loewner matrix with a column for the node at infinity
+    points = np.array([0.1j, 2j, 5j, 7j])
+    samples = np.array([lti.transfer_function.eval_tf(s)[0, 0] for s in points])
+    loewner = np.column_stack([(samples - F) / (points - z) for z, F in zip(nodes, values, strict=True)] + [samples])
+    weights = spla.null_space(loewner)[:, 0]
+    tf = BarycentricRationalTransferFunction(np.r_[nodes, np.inf], np.r_[values, 0], weights)
+    assert tf.is_strictly_proper
+    assert tf.denominator.order == 3
+    for s in [0., 0.3j, 10j, 100.]:
+        np.testing.assert_allclose(tf.eval_tf(s), lti.transfer_function.eval_tf(s), rtol=1e-12)
+
+
+def test_is_strictly_proper():
+    tf = BarycentricRationalTransferFunction([0, 1, np.inf], np.zeros((3, 2, 3)), [1, 2, 3])
+    assert tf.is_strictly_proper
+    assert (tf + tf).is_strictly_proper
+    values = np.zeros((3, 2, 3))
+    values[2, 1, 2] = 1.
+    assert not tf.with_(values=values).is_strictly_proper
+    # H(inf) = 0 without a node at infinity
+    tf = BarycentricRationalTransferFunction([0, 1], [1, -1], [1, 1])
+    assert tf.eval_tf(np.inf) == 0
+    assert not tf.is_strictly_proper
+
+
 def test_copy_and_pickle(rng):
-    nodes, values, weights = get_data('bary-B', 'right', (2, 3), rng)
+    nodes, values, weights = get_data('bary-B', 'right', (2, 3), True, rng)
     tf = BarycentricRationalTransferFunction(nodes, values, weights, side='right', name='example')
     expected = tf.eval_tf(0.3j)
     values[:] = 0
