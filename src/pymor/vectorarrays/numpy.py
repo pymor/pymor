@@ -239,8 +239,8 @@ class NumpyVectorArray(VectorArray[NumpyVectorArrayImpl]):
         return str(self.to_numpy())
 
     def _format_repr(self, max_width, verbosity, override={}):
-        del override # ignored
-        return super()._format_repr(max_width, verbosity, override={'impl': str(self.to_numpy())})
+        return super()._format_repr(max_width, verbosity,
+                                    override={'impl': str(self.to_numpy()), **override})
 
 
 class NumpyVectorSpace(VectorSpace[NumpyVectorArray]):

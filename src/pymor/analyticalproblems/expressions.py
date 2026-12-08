@@ -394,8 +394,9 @@ class Array(Expression):
         return (f'(lambda a: moveaxis(array(a), 0, -1).reshape(a[0].shape + {self.shape}))'
                 f'(broadcast_arrays({", ".join(entries)}))')
 
-    def _format_repr(self, max_width, verbosity):
-        return super()._format_repr(max_width, verbosity, override={'array': repr(self.array.tolist())})
+    def _format_repr(self, max_width, verbosity, override={}):
+        return super()._format_repr(max_width, verbosity,
+                                    override={'array': repr(self.array.tolist()), **override})
 
     def fenics_expr(self, params):
         return np.vectorize(lambda x: x.fenics_expr(params).item())(self.array)
@@ -557,8 +558,8 @@ class UnaryFunctionCall(Expression):
         ufl_op = getattr(ufl, self.fenics_symbol)
         return np.vectorize(ufl_op)(self.arg.fenics_expr(params))
 
-    def _format_repr(self, max_width, verbosity):
-        return super()._format_repr(max_width, verbosity, override={'args': None})
+    def _format_repr(self, max_width, verbosity, override={}):
+        return super()._format_repr(max_width, verbosity, override={'args': None, **override})
 
     def __str__(self):
         return f'{self.numpy_symbol}({self.arg})'
