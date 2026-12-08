@@ -447,7 +447,7 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
         Returns
         -------
         result
-            A |NumPy array| `result` such that:
+            A |NumPy array| `result` such that::
 
                 result[i, j] = ( self[i], other[j] ).
         """
@@ -503,7 +503,7 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
         Returns
         -------
         result
-            A |NumPy array| `result` such that:
+            A |NumPy array| `result` such that::
 
                 result[i] = ( self[i], other[i] ).
         """
@@ -527,12 +527,12 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
         Returns
         -------
         result
-            A |VectorArray| `result` such that:
+            A |VectorArray| `result` such that::
 
             result[i] = sum_j self[j] * coefficients[j,i]
 
             in case `coefficients` is of dimension 2, otherwise
-            `len(result) == 1` and
+            `len(result) == 1` and::
 
             result[0] = sum_j self[j] * coefficients[j].
         """
