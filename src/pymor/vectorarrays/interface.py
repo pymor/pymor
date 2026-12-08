@@ -441,10 +441,9 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        result
-            A |NumPy array| such that ::
+        A |NumPy array| `result` such that:
 
-                result[i, j] = ( self[i], other[j] ).
+            result[i, j] = ( self[i], other[j] ).
         """
         if product is not None:
             return product.apply2(self, other)
@@ -497,10 +496,9 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        result
-            A |NumPy array| such that ::
+        A |NumPy array| `result` such that:
 
-                result[i] = ( self[i], other[i] ).
+            result[i] = ( self[i], other[i] ).
 
         """
         if product is not None:
@@ -522,14 +520,14 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        result
-            A |VectorArray| such that ::
+        A |VectorArray| `result` such that:
 
-                result[i] = sum_j self[j] * coefficients[j,i]
+            result[i] = sum_j self[j] * coefficients[j,i]
 
-            in case `coefficients` is of dimension 2, otherwise `len(result) == 1` and ::
+        in case `coefficients` is of dimension 2, otherwise
+        `len(result) == 1` and
 
-                result[0] = sum_j self[j] * coefficients[j].
+            result[0] = sum_j self[j] * coefficients[j].
         """
         assert 1 <= coefficients.ndim <= 2
         if coefficients.ndim == 1:
@@ -627,9 +625,8 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        result
-            A |NumPy array| such that `result[i]` contains the norm
-            of `self[i]`.
+        A |NumPy array| `result` such that `result[i]` contains the norm
+        of `self[i]`.
         """
         if self.dim == 0:
             return np.zeros(len(self))
@@ -647,9 +644,8 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        result
-            A |NumPy array| such that `result[i, j]` is the `dof_indices[i]`-th
-            DOF of the `j`-th vector of the array.
+        A |NumPy array| `result` such that `result[i, j]` is the `dof_indices[i]`-th
+        DOF of the `j`-th vector of the array.
         """
         assert isinstance(dof_indices, list) and (len(dof_indices) == 0 or min(dof_indices) >= 0) \
             or (isinstance(dof_indices, np.ndarray) and dof_indices.ndim == 1
