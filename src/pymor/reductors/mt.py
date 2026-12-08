@@ -127,8 +127,7 @@ class MTReductor(BasicObject):
                 rev = fom.A.source.from_numpy(ev_r)
                 lev = fom.A.source.from_numpy(ev_l)
 
-            for i in range(len(poles)):
-                lev[i].scal(1 / np.conj(lev[i].inner(fom.E.apply(rev[i]))[0][0]))
+            lev.scal(1 / lev.pairwise_inner(rev, product=fom.E).conj())
 
             if which == 'SM':
                 dominance = np.abs(poles)
