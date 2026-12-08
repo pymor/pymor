@@ -46,3 +46,6 @@ Further notable improvements
 - `[#2663] add missing main developers to maintainers list <https://github.com/pymor/pymor/pull/2663>`_
 - `[#2672] fix apply of QuadraticOperators <https://github.com/pymor/pymor/pull/2672>`_
 - `[#2678] add missing dominance filtering <https://github.com/pymor/pymor/pull/2678>`_
+- `[#2682] sync website from mains readme <https://github.com/pymor/pymor/pull/2682>`_
+- `[#2694] make logo and license links absolute <https://github.com/pymor/pymor/pull/2694>`_
+- `[#2697] make classes that inherit from RuleTable show properly in documentation <https://github.com/pymor/pymor/pull/2697>`_
