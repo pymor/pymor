@@ -160,7 +160,7 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
         return self.space.full(value, count, reserve=reserve)
 
     def random(self, count:int = 1, distribution: str = 'uniform', reserve: int = 0, **kwargs) -> Self:
-        """Create a |VectorArray| of vectors with random entries.
+        r"""Create a |VectorArray| of vectors with random entries.
 
         This is a shorthand for
         `self.space.random(count, distribution, **kwargs)`.
@@ -921,13 +921,8 @@ class VectorSpace(ImmutableObject, Generic[A]):  # noqa: UP046
         del reserve  # reserve unused
         return self.from_numpy(np.full((self.dim, count), value))
 
-<<<<<<< HEAD
     def random(self, count: int = 1, distribution: str = 'uniform', reserve: int = 0, **kwargs) -> A:
-        """Create a |VectorArray| of vectors with random entries.
-=======
-    def random(self, count=1, distribution='uniform', reserve=0, **kwargs):
         r"""Create a |VectorArray| of vectors with random entries.
->>>>>>> 26bdd9d8d (more minor improvements regarding the docstrings)
 
         Supported random distributions:
 
