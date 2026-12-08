@@ -159,7 +159,10 @@ def gram_schmidt_biorth(V, W, product=None,
 
     Returns
     -------
-    The biorthonormalized |VectorArrays|.
+    V
+        The biorthonormalized |VectorArray| `V`.
+    W
+        The biorthonormalized |VectorArray| `W`.
     """
     assert V.space == W.space
     assert len(V) == len(W)

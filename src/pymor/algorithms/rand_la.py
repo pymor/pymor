@@ -207,7 +207,8 @@ class RandomizedRangeFinder(BasicObject):
 
         Returns
         -------
-        |VectorArray| which contains the basis, whose span approximates the range of A.
+        Q
+            |VectorArray| which contains the basis, whose span approximates the range of A.
         """
         A, A_adj, Q, R = self.A, self.A_adj, self.Q, self.R
 

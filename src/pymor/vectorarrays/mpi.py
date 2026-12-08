@@ -139,7 +139,8 @@ class MPIVectorSpace(VectorSpace[MPIVectorArray]):
 
         Returns
         -------
-        The newly created :class:`MPIVectorArray`.
+        U
+            The newly created :class:`MPIVectorArray`.
         """
         assert mpi.call(_MPIVectorSpace_check_local_spaces,
                         self.local_spaces, obj_id)

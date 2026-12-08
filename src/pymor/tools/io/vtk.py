@@ -56,7 +56,8 @@ def _get_vtk_type(path):
 
     Returns
     -------
-    None if no VTKFile element found, else the type attribute of the VTKFile element
+    vtk_type
+        None if no VTKFile element found, else the type attribute of the VTKFile element
     """
     parser = etree.XMLPullParser(events=('start',))
     with open(path, 'rb') as xml:
@@ -78,7 +79,8 @@ def read_vtkfile(filename, metadata_key='timestep'):
 
     Returns
     -------
-    A list of (metadata_value, meshio.Mesh) tuples. The length of the list is either 1 for
+    data
+        A list of (metadata_value, meshio.Mesh) tuples. The length of the list is either 1 for
         a singular vtk/vtu/vtp input file (None is returned as metadata),
         or however many members are in the collection file (pvd).
     """
@@ -106,7 +108,8 @@ def write_vtk_collection(filename_base, meshes, metadata=None):
 
     Returns
     -------
-    full filename of saved file
+    filename
+        full filename of saved file
     """
     if not config.HAVE_VTKIO:
         raise IOLibsMissingError

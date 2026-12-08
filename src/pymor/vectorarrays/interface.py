@@ -117,7 +117,8 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        A |VectorArray| containing `count` vectors with each DOF set to zero.
+        U
+            A |VectorArray| containing `count` vectors with each DOF set to zero.
         """
         return self.space.zeros(count, reserve=reserve)
 
@@ -135,7 +136,8 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        A |VectorArray| containing `count` vectors with each DOF set to one.
+        U
+            A |VectorArray| containing `count` vectors with each DOF set to one.
         """
         return self.space.full(1., count, reserve)
 
@@ -155,7 +157,8 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        A |VectorArray| containing `count` vectors with each DOF set to `value`.
+        U
+            A |VectorArray| containing `count` vectors with each DOF set to `value`.
         """
         return self.space.full(value, count, reserve=reserve)
 
@@ -206,7 +209,8 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        An empty |VectorArray|.
+        U
+            An empty |VectorArray|.
         """
         return self.space.zeros(0, reserve=reserve)
 
@@ -331,7 +335,8 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        A copy of the |VectorArray|.
+        U
+            A copy of the |VectorArray|.
         """
         if self.is_view or deep:
             return type(self)(self.space, self.impl.copy(deep, self.ind))
@@ -441,9 +446,10 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        A |NumPy array| `result` such that:
+        result
+            A |NumPy array| `result` such that:
 
-            result[i, j] = ( self[i], other[j] ).
+                result[i, j] = ( self[i], other[j] ).
         """
         if product is not None:
             return product.apply2(self, other)
@@ -496,10 +502,10 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        A |NumPy array| `result` such that:
+        result
+            A |NumPy array| `result` such that:
 
-            result[i] = ( self[i], other[i] ).
-
+                result[i] = ( self[i], other[i] ).
         """
         if product is not None:
             return product.pairwise_apply2(self, other)
@@ -520,12 +526,13 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        A |VectorArray| `result` such that:
+        result
+            A |VectorArray| `result` such that:
 
             result[i] = sum_j self[j] * coefficients[j,i]
 
-        in case `coefficients` is of dimension 2, otherwise
-        `len(result) == 1` and
+            in case `coefficients` is of dimension 2, otherwise
+            `len(result) == 1` and
 
             result[0] = sum_j self[j] * coefficients[j].
         """
@@ -566,7 +573,8 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        A one-dimensional |NumPy array| of the norms of the vectors in the array.
+        norms
+            A one-dimensional |NumPy array| of the norms of the vectors in the array.
         """
         if product is not None:
             norm_squared = self.norm2(product=product, tol=tol, raise_complex=raise_complex)
@@ -608,7 +616,8 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        A one-dimensional |NumPy array| of the squared norms of the vectors in the array.
+        norms2
+            A one-dimensional |NumPy array| of the squared norms of the vectors in the array.
         """
         if product is not None:
             norm_squared = product.pairwise_apply2(self, self)
@@ -625,8 +634,9 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        A |NumPy array| `result` such that `result[i]` contains the norm
-        of `self[i]`.
+        result
+            A |NumPy array| `result` such that `result[i]` contains the norm
+            of `self[i]`.
         """
         if self.dim == 0:
             return np.zeros(len(self))
@@ -644,8 +654,9 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
 
         Returns
         -------
-        A |NumPy array| `result` such that `result[i, j]` is the `dof_indices[i]`-th
-        DOF of the `j`-th vector of the array.
+        result
+            A |NumPy array| `result` such that `result[i, j]` is the `dof_indices[i]`-th
+            DOF of the `j`-th vector of the array.
         """
         assert isinstance(dof_indices, list) and (len(dof_indices) == 0 or min(dof_indices) >= 0) \
             or (isinstance(dof_indices, np.ndarray) and dof_indices.ndim == 1
@@ -880,7 +891,8 @@ class VectorSpace(ImmutableObject, Generic[A]):  # noqa: UP046
 
         Returns
         -------
-        A |VectorArray| containing `count` vectors with each component zero.
+        U
+            A |VectorArray| containing `count` vectors with each component zero.
         """
         ...
 
@@ -898,7 +910,8 @@ class VectorSpace(ImmutableObject, Generic[A]):  # noqa: UP046
 
         Returns
         -------
-        A |VectorArray| containing `count` vectors with each DOF set to one.
+        U
+            A |VectorArray| containing `count` vectors with each DOF set to one.
         """
         return self.full(1., count, reserve)
 
@@ -916,7 +929,8 @@ class VectorSpace(ImmutableObject, Generic[A]):  # noqa: UP046
 
         Returns
         -------
-        A |VectorArray| containing `count` vectors with each DOF set to `value`.
+        U
+            A |VectorArray| containing `count` vectors with each DOF set to `value`.
         """
         del reserve  # reserve unused
         return self.from_numpy(np.full((self.dim, count), value))
@@ -967,7 +981,8 @@ class VectorSpace(ImmutableObject, Generic[A]):  # noqa: UP046
 
         Returns
         -------
-        An empty |VectorArray|.
+        U
+            An empty |VectorArray|.
         """
         return self.zeros(0, reserve=reserve)
 
@@ -988,7 +1003,8 @@ class VectorSpace(ImmutableObject, Generic[A]):  # noqa: UP046
 
         Returns
         -------
-        A |VectorArray| with `data` as data.
+        U
+            A |VectorArray| with `data` as data.
         """
         raise NotImplementedError
 
