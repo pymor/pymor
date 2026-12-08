@@ -209,6 +209,7 @@ def _MPIOperator_get_local_spaces(self: mpi.ObjectId, source: bool,
         local_space = _register_local_space(local_space)
     local_spaces = mpi.comm.gather(local_space, root=0)
     if mpi.rank0:
+        assert isinstance(local_spaces, list)
         return tuple(local_spaces)
     return None
 
@@ -323,5 +324,6 @@ def _mpi_wrap_operator_VectorArrayOperator_manage_array(
         local_space = _register_local_space(local_space)
     local_spaces = mpi.comm.gather(local_space, root=0)
     if mpi.rank0:
+        assert isinstance(local_spaces, list)
         return array_obj_id, tuple(local_spaces)
     return None
