@@ -272,7 +272,7 @@ class AssembleLincombRules(RuleTable):
             elif isinstance(op, LowRankUpdatedOperator):
                 new_ops.append(op.operators[0])
                 new_coeffs.append(coeff * op.coefficients[0])
-                new_lr_ops.append(op.operators[1])
+                new_lr_ops.append(op.lr_operator)
                 new_lr_coeffs.append(coeff * op.coefficients[1])
             else:
                 new_ops.append(op)

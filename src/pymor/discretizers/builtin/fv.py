@@ -627,10 +627,10 @@ class NonlinearReactionOperator(Operator):
 
         self.source = self.range = FVVectorSpace(grid)
 
-    def apply(self, U, ind=None, mu=None):
+    def apply(self, U, mu=None):
         assert U in self.source
 
-        R = U.to_numpy().T if ind is None else U.to_numpy().T[ind]
+        R = U.to_numpy().T
         R = self.reaction_function.evaluate(R.reshape(R.shape + (1,)), mu=mu)
 
         return self.range.make_array(R.T)
@@ -1125,7 +1125,7 @@ def discretize_stationary_fv(analytical_problem, diameter=None, domain_discretiz
     if p.outputs:
         if any(v[0] not in ('l2', 'l2_boundary') for v in p.outputs):
             raise NotImplementedError
-        outputs = []
+        outputs: list[Operator] = []
         for v in p.outputs:
             if v[0] == 'l2':
                 if isinstance(v[1], LincombFunction):

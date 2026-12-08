@@ -5,6 +5,8 @@
 """Empirically interpolated |Operators|."""
 
 import weakref
+from collections.abc import Sequence
+from typing import Any, cast
 
 import numpy as np
 from scipy.linalg import lu_factor, lu_solve, solve_triangular
@@ -17,11 +19,13 @@ from pymor.operators.constructions import (
 )
 from pymor.operators.interface import Operator
 from pymor.operators.numpy import NumpyMatrixOperator
+from pymor.parameters.base import Mu
+from pymor.solvers.interface import Solver
 from pymor.vectorarrays.interface import VectorArray
-from pymor.vectorarrays.numpy import NumpyVectorSpace
+from pymor.vectorarrays.numpy import NumpyVectorArray, NumpyVectorSpace
 
 
-class EmpiricalInterpolatedOperator(Operator):
+class EmpiricalInterpolatedOperator[R: VectorArray, S: VectorArray](Operator[R, S]):
     """Interpolate an |Operator| using Empirical Operator Interpolation.
 
     Let `L` be an |Operator|, `0 <= c_1, ..., c_M < L.range.dim` indices
@@ -64,8 +68,8 @@ class EmpiricalInterpolatedOperator(Operator):
         Name of the operator.
     """
 
-    def __init__(self, operator, interpolation_dofs, collateral_basis, triangular,
-                 solver=None, name=None):
+    def __init__(self, operator: Operator[R, S], interpolation_dofs: Sequence[int] | np.ndarray, collateral_basis: R,
+                 triangular: bool, solver: Solver | None = None, name: str | None = None):
         assert isinstance(operator, Operator)
         assert isinstance(collateral_basis, VectorArray)
         assert collateral_basis in operator.range
@@ -77,7 +81,7 @@ class EmpiricalInterpolatedOperator(Operator):
         self.solver = solver
         self.name = name or f'{operator.name}_interpolated'
 
-        self._operator = weakref.ref(operator)
+        self._operator: weakref.ref[Operator[R, S]] | Operator[R, S] = weakref.ref(operator)
         interpolation_dofs = np.array(interpolation_dofs, dtype=np.int32)
         self.interpolation_dofs = interpolation_dofs
         self.triangular = triangular
@@ -95,13 +99,18 @@ class EmpiricalInterpolatedOperator(Operator):
         self.collateral_basis = collateral_basis.copy()
 
     @property
-    def operator(self):
-        if hasattr(self, 'restricted_operator'):
+    def operator(self) -> Operator[R, S] | None:
+        """The interpolated |Operator|.
+
+        If a restricted operator is used, only a weak reference to the operator is kept,
+        so `None` is returned if the operator has been deleted.
+        """
+        if isinstance(self._operator, weakref.ref):
             return self._operator()
         else:
             return self._operator
 
-    def apply(self, U, mu=None):
+    def apply(self, U: S, mu: Mu | None = None) -> R:
         assert self.parameters.assert_compatible(mu)
         if len(self.interpolation_dofs) == 0:
             return self.range.zeros(len(U))
@@ -110,7 +119,9 @@ class EmpiricalInterpolatedOperator(Operator):
             U_dofs = NumpyVectorSpace.make_array(U.dofs(self.source_dofs))
             AU = self.restricted_operator.apply(U_dofs, mu=mu)
         else:
-            AU = NumpyVectorSpace.make_array(self.operator.apply(U, mu=mu).dofs(self.interpolation_dofs))
+            operator = self.operator
+            assert operator is not None  # no weak reference without restricted operator
+            AU = NumpyVectorSpace.make_array(operator.apply(U, mu=mu).dofs(self.interpolation_dofs))
         try:
             if self.triangular:
                 interpolation_coefficients = solve_triangular(self.interpolation_matrix, AU.to_numpy(),
@@ -121,17 +132,20 @@ class EmpiricalInterpolatedOperator(Operator):
             interpolation_coefficients = np.empty((len(self.collateral_basis), len(AU))) + np.nan
         return self.collateral_basis.lincomb(interpolation_coefficients)
 
-    def jacobian(self, U, mu=None):
+    def jacobian(self, U: S, mu: Mu | None = None) -> Operator[R, S]:
         assert self.parameters.assert_compatible(mu)
 
         if len(self.interpolation_dofs) == 0:
             if isinstance(self.source, NumpyVectorSpace) and isinstance(self.range, NumpyVectorSpace):
-                return NumpyMatrixOperator(np.zeros((self.range.dim, self.source.dim)),
-                                           solver=self._jacobian_solver)
+                # narrowing source/range does not narrow R, S
+                return cast(Operator[R, S], NumpyMatrixOperator(np.zeros((self.range.dim, self.source.dim)),
+                                                                solver=self._jacobian_solver))
             else:
                 return ZeroOperator(self.range, self.source, solver=self._jacobian_solver)
-        elif hasattr(self, 'operator'):
-            return EmpiricalInterpolatedOperator(self.operator.jacobian(U, mu=mu), self.interpolation_dofs,
+        elif not hasattr(self, 'restricted_operator'):
+            operator = self.operator
+            assert operator is not None  # no weak reference without restricted operator
+            return EmpiricalInterpolatedOperator(operator.jacobian(U, mu=mu), self.interpolation_dofs,
                                                  self.collateral_basis, self.triangular, solver=self._jacobian_solver)
         else:
             restricted_source = self.restricted_operator.source
@@ -154,17 +168,21 @@ class EmpiricalInterpolatedOperator(Operator):
             return ConcatenationOperator([J, ComponentProjectionOperator(self.source_dofs, self.source)],
                                          solver=self._jacobian_solver)
 
-    def __getstate__(self):
+    def __getstate__(self) -> dict[str, Any]:
         d = self.__dict__.copy()
         del d['_operator']
         return d
 
 
-class ProjectedEmpiricalInterpolatedOperator(Operator):
+class ProjectedEmpiricalInterpolatedOperator(Operator[NumpyVectorArray, NumpyVectorArray]):
     """A projected |EmpiricalInterpolatedOperator|."""
 
-    def __init__(self, restricted_operator, interpolation_matrix, source_basis_dofs,
-                 projected_collateral_basis, triangular, solver=None, name=None):
+    source: NumpyVectorSpace
+
+    def __init__(self, restricted_operator: Operator[NumpyVectorArray, NumpyVectorArray],
+                 interpolation_matrix: np.ndarray, source_basis_dofs: NumpyVectorArray,
+                 projected_collateral_basis: NumpyVectorArray, triangular: bool, solver: Solver | None = None,
+                 name: str | None = None):
 
         name = name or f'{restricted_operator.name}_projected'
 
@@ -182,7 +200,7 @@ class ProjectedEmpiricalInterpolatedOperator(Operator):
         if not triangular:
             self.lu_factors = lu_factor(self.interpolation_matrix)
 
-    def apply(self, U, mu=None):
+    def apply(self, U: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
         assert self.parameters.assert_compatible(mu)
         U_dofs = self.source_basis_dofs.lincomb(U.to_numpy())
         AU = self.restricted_operator.apply(U_dofs, mu=mu)
@@ -196,7 +214,7 @@ class ProjectedEmpiricalInterpolatedOperator(Operator):
             interpolation_coefficients = np.empty((len(self.projected_collateral_basis), len(AU))) + np.nan
         return self.projected_collateral_basis.lincomb(interpolation_coefficients)
 
-    def jacobian(self, U, mu=None):
+    def jacobian(self, U: NumpyVectorArray, mu: Mu | None = None) -> Operator[NumpyVectorArray, NumpyVectorArray]:
         assert len(U) == 1
         assert self.parameters.assert_compatible(mu)
 
@@ -221,7 +239,7 @@ class ProjectedEmpiricalInterpolatedOperator(Operator):
         else:
             return VectorArrayOperator(M, solver=self._jacobian_solver)
 
-    def with_cb_dim(self, dim):
+    def with_cb_dim(self, dim: int) -> 'ProjectedEmpiricalInterpolatedOperator':
         assert dim <= self.restricted_operator.range.dim
 
         interpolation_matrix = self.interpolation_matrix[:dim, :dim]

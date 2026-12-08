@@ -20,6 +20,7 @@ from pymor.discretizers.builtin.grids.referenceelements import line, square, tri
 from pymor.discretizers.builtin.gui.visualizers import OnedVisualizer, PatchVisualizer
 from pymor.models.basic import InstationaryModel, StationaryModel
 from pymor.operators.constructions import LincombOperator, QuadraticFunctional
+from pymor.operators.interface import Operator
 from pymor.operators.numpy import NumpyMatrixBasedOperator
 from pymor.vectorarrays.numpy import NumpyVectorSpace
 
@@ -1271,7 +1272,7 @@ def discretize_stationary_cg(analytical_problem, diameter=None, domain_discretiz
     if p.outputs:
         if any(v[0] not in ('l2', 'l2_boundary', 'quadratic') for v in p.outputs):
             raise NotImplementedError
-        outputs = []
+        outputs: list[Operator] = []
         for v in p.outputs:
             if v[0] == 'l2':
                 if isinstance(v[1], LincombFunction):

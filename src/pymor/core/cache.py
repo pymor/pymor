@@ -245,14 +245,14 @@ def clear_caches():
 class CacheableObject(ImmutableObject):
     """Base class for anything that wants to use our built-in caching."""
 
-    cache_region = None
+    cache_region: str | None = None
     """Name of the :class:`~pymor.core.cache.CacheRegion` to use.
 
     Must correspond to a key in the :attr:`~pymor.core.cache.cache_regions` dict. If `None` or
     `'none'`, caching is disabled.
     """
 
-    cache_id = None
+    cache_id: str | None = None
     """Identifier for the object instance on which a cached method is called."""
 
     def disable_caching(self):

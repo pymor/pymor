@@ -56,7 +56,7 @@ def numpy_matrix_operator_with_arrays_factory(dim_source, dim_range, count_sourc
         mat = sps.csc_matrix(mat)
     elif sparse == 'array':
         mat = sps.csc_array(mat)
-    op = NumpyMatrixOperator(rng.random((dim_range, dim_source)))
+    op = NumpyMatrixOperator(mat)
     s = op.source.make_array(rng.random((dim_source, count_source)))
     r = op.range.make_array(rng.random((dim_range, count_range)))
     return op, None, s, r

@@ -4,6 +4,8 @@
 
 """Linear and matrix equation solvers based on SciPy."""
 
+from typing import Any, cast
+
 import numpy as np
 import scipy.sparse as sps
 from packaging.version import parse
@@ -79,7 +81,8 @@ class ScipyLinearSolver(Solver):
 
         V = V.to_numpy()
         initial_guess = initial_guess.to_numpy() if initial_guess is not None else None
-        promoted_type = np.promote_types(matrix.dtype, V.dtype)
+        # _spbase does not define dtype, but all sparse array and matrix classes do
+        promoted_type = np.promote_types(cast(Any, matrix).dtype, V.dtype)
 
         R = self._solve_impl(matrix, V, initial_guess, promoted_type)
 
