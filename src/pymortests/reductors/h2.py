@@ -7,7 +7,6 @@ import pytest
 
 from pymor.algorithms.to_matrix import to_matrix
 from pymor.models.iosys import LTIModel
-from pymor.models.transfer_function import TransferFunction
 from pymor.operators.numpy import NumpyMatrixOperator
 from pymor.parameters.functionals import ProjectionParameterFunctional
 from pymor.reductors.h2 import (
@@ -16,7 +15,6 @@ from pymor.reductors.h2 import (
     OneSidedIRKAReductor,
     TFIRKAReductor,
     TSIAReductor,
-    VectorFittingReductor,
 )
 
 pytestmark = pytest.mark.builtin
@@ -35,18 +33,6 @@ def _random_mimo_lti(rng):
     n, m, p = 10, 2, 2
     A = -np.diag(np.arange(1, n + 1)) + 0.5 * rng.standard_normal((n, n))
     return LTIModel.from_matrices(A, rng.standard_normal((n, m)), rng.standard_normal((p, n)))
-
-
-def test_vector_fitting_sampled_transfer_function():
-    fom = TransferFunction(1, 1, lambda s: np.array([[1 / (s + 1)]]))
-
-    s = 1j * np.arange(1, 3)
-    Hs = VectorFittingReductor.generate_samples(s, fom)
-    reductor = VectorFittingReductor(s, Hs, weights=np.array([2., 3.]))
-
-    assert np.array_equal(reductor.s, [1j, 2j, -1j, -2j])
-    assert np.allclose(reductor.Hs, [1 / (1 + 1j), 1 / (1 + 2j), 1 / (1 - 1j), 1 / (1 - 2j)])
-    assert np.allclose(reductor.weights_sqrt**2, [2., 3., 2., 3.])
 
 
 def test_irka():

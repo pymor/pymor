@@ -10,8 +10,8 @@ from pymor.core.logger import set_log_levels
 from pymor.models.examples import heat_equation_non_parametric_example
 from pymor.models.transfer_function import TransferFunction
 from pymor.reductors.aaa import PAAAReductor
-from pymor.reductors.h2 import VectorFittingReductor
 from pymor.reductors.loewner import LoewnerReductor
+from pymor.reductors.vf import VectorFittingReductor
 
 
 def run_mor_method_dd(fom, ss, reductor_cls, reductor_short_name, reductor_kwargs={}, reduce_args=(), reduce_kwargs={}):
@@ -76,7 +76,7 @@ def main(
       rational :class:`~pymor.models.transfer_function.TransferFunction` in barycentric form,
     - the Loewner framework (Loewner, :class:`~pymor.reductors.loewner.LoewnerReductor`), where the
       reduced order is determined by the numerical rank of the Loewner matrices, and
-    - vector fitting (VF, :class:`~pymor.reductors.h2.VectorFittingReductor`) with reduced order 20.
+    - vector fitting (VF, :class:`~pymor.reductors.vf.VectorFittingReductor`) with reduced order 20.
 
     For each method, the plot shows the magnitudes of the transfer functions of the full-order
     model, the reduced-order model, and the error system.
@@ -100,7 +100,7 @@ def main(
 
     run_mor_method_dd(lti, ss, PAAAReductor, 'AAA')
     run_mor_method_dd(lti, ss, LoewnerReductor, 'Loewner')
-    run_mor_method_dd(lti, ss, VectorFittingReductor, 'VF', reduce_args=(20,), reduce_kwargs={'maxit': 30})
+    run_mor_method_dd(lti, ss, VectorFittingReductor, 'VF', reduce_args=(20,))
 
     plt.show()
 
