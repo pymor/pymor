@@ -388,10 +388,15 @@ class NumpyCirculantOperator(Operator[NumpyVectorArray, NumpyVectorArray], Cache
     def _circulant(self) -> np.ndarray:
         return rfft(self._arr, axis=0) if np.isrealobj(self._arr) else fft(self._arr, axis=0)
 
-    def _circular_matvec(self, vec: np.ndarray, output_dim: int | None = None) -> np.ndarray:
+    def _circular_matvec(self, vec: np.ndarray, output_dim: int | None = None,
+                         adjoint: bool = False) -> np.ndarray:
+        # the adjoint of a block circulant matrix is block circulant again
+        # it can be applied with the same cached DFT by swapping the block indices and conjugating
         n, p, m = self._arr.shape
+        if adjoint:
+            p, m = m, p
         s, k = vec.shape
-        d = self.range.dim if output_dim is None else output_dim
+        d = (self.source.dim if adjoint else self.range.dim) if output_dim is None else output_dim
 
         # use real arithmetic if possible
         isreal = np.isrealobj(self._arr) and np.isrealobj(vec)
@@ -399,8 +404,7 @@ class NumpyCirculantOperator(Operator[NumpyVectorArray, NumpyVectorArray], Cache
 
         C = self._circulant()
         if ismixed:
-            l =  s // m - C.shape[0] + 1
-            C = np.concatenate([C, C[1:l].conj()[::-1]])
+            C = np.concatenate([C, C[1:n - C.shape[0] + 1].conj()[::-1]])
 
         dtype = float if isreal else complex
         y = np.zeros((d, k), dtype=dtype, order='F')
@@ -408,7 +412,8 @@ class NumpyCirculantOperator(Operator[NumpyVectorArray, NumpyVectorArray], Cache
             x = vec[j::m]
             X = rfft(x, axis=0) if isreal else fft(x, axis=0)
             for i in range(p):
-                Y = X*C[:, i, j].reshape(-1, 1)
+                c = C[:, j, i].conj() if adjoint else C[:, i, j]
+                Y = X*c.reshape(-1, 1)
                 # setting n=n below is necessary to allow uneven lengths but considerably slower
                 # Hankel operator will always pad to even length to avoid that
                 Y = irfft(Y, n=n, axis=0) if isreal else ifft(Y, axis=0)
@@ -421,8 +426,9 @@ class NumpyCirculantOperator(Operator[NumpyVectorArray, NumpyVectorArray], Cache
         return self.range.make_array(self._circular_matvec(U.to_numpy()))
 
     def apply_adjoint(self, V: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
+        del mu  # unused
         assert V in self.range
-        return self.H.apply(V, mu=mu)
+        return self.source.make_array(self._circular_matvec(V.to_numpy(), adjoint=True))
 
     @property
     def H(self) -> 'NumpyCirculantOperator':
@@ -510,8 +516,15 @@ class NumpyToeplitzOperator(Operator[NumpyVectorArray, NumpyVectorArray]):
         return self.range.make_array(self._circulant._circular_matvec(x, self.range.dim))
 
     def apply_adjoint(self, V: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
+        del mu  # unused
         assert V in self.range
-        return self.H.apply(V, mu=mu)
+        # T = R C P with zero padding P and restriction R, hence T^H = P^H C^H R^H
+        n, p, _ = self._circulant._arr.shape
+        v = V.to_numpy()
+        y = np.zeros((n*p, v.shape[1]), dtype=v.dtype, order='F')
+        y[:self.range.dim] = v
+        return self.source.make_array(
+            self._circulant._circular_matvec(y, self.source.dim, adjoint=True))
 
     @property
     def H(self) -> 'NumpyToeplitzOperator':
@@ -605,8 +618,19 @@ class NumpyHankelOperator(Operator[NumpyVectorArray, NumpyVectorArray]):
         return self.range.make_array(self._circulant._circular_matvec(x, self.range.dim))
 
     def apply_adjoint(self, V: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
+        del mu  # unused
         assert V in self.range
-        return self.H.apply(V, mu=mu)
+        # H = R C J with block reversal and zero padding J and restriction R,
+        # hence H^H = J^H C^H R^H, where J^H restricts and reverses the blocks
+        n, p, m = self._circulant._arr.shape
+        v = V.to_numpy()
+        y = np.zeros((n*p, v.shape[1]), dtype=v.dtype, order='F')
+        y[:self.range.dim] = v
+        x = self._circulant._circular_matvec(y, self.source.dim, adjoint=True)
+        u = np.empty_like(x)
+        for j in range(m):
+            u[j::m] = np.flip(x[j::m], axis=0)
+        return self.source.make_array(u)
 
     @property
     def H(self) -> 'NumpyHankelOperator':
