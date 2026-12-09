@@ -447,7 +447,8 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
         Returns
         -------
         result
-            A |NumPy array| `result` such that::
+            A |NumPy array| `result` containing the inner products
+            such that::
 
                 result[i, j] = ( self[i], other[j] ).
         """
@@ -503,7 +504,8 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
         Returns
         -------
         result
-            A |NumPy array| `result` such that::
+            A |NumPy array| `result` containing the pairwise inner products
+            such that::
 
                 result[i] = ( self[i], other[i] ).
         """
@@ -527,7 +529,8 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
         Returns
         -------
         result
-            A |VectorArray| `result` such that::
+            A |VectorArray| `result` containing the linear combinations
+            such that::
 
             result[i] = sum_j self[j] * coefficients[j,i]
 
