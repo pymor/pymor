@@ -59,6 +59,77 @@ pyMOR now provides the :func:`~pymor.models.examples.slicot_model` function, whi
 downloads the desired benchmark model from the internet, caches it, and makes it available as an |LTIModel|
 instance `[#2655] <https://github.com/pymor/pymor/pull/2655>`_.
 
+Pole-residue transfer functions and new vector fitting implementation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In `[#2661] <https://github.com/pymor/pymor/pull/2661>`_ and
+`[#2709] <https://github.com/pymor/pymor/pull/2709>`_, we added
+:class:`~pymor.models.pole_residue.PoleResidueTransferFunction` for transfer functions in
+pole-residue form
+
+.. math::
+    H(s) = \sum_{i = 1}^r \frac{c_i b_i^T}{s - \lambda_i} + D.
+
+An |LTIModel| can be converted to this form using
+:meth:`~pymor.models.iosys.LTIModel.to_pole_residue`, and
+:meth:`~pymor.models.pole_residue.PoleResidueTransferFunction.to_lti` returns a real
+|LTIModel| in block-diagonal form.
+
+Based on this, we reimplemented vector fitting as
+:class:`~pymor.reductors.vf.VectorFittingReductor` in the new module :mod:`pymor.reductors.vf`
+`[#2664] <https://github.com/pymor/pymor/pull/2664>`_.
+In contrast to the previous implementation, it brings many improvements:
+
+- the relaxed non-triviality constraint of :cite:`G06`, which improves the relocation of the
+  poles,
+- support for MIMO data following :cite:`DGB15`, where all entries share the same poles and,
+  by default, residues are restricted to rank one using alternating least squares, such that
+  the McMillan degree of the reduced-order model equals the number of poles,
+- the elimination of residues from the linearized least squares problem using QR decompositions
+  as in fast vector fitting :cite:`DMDD08`, where, following :cite:`DGB15`, a single QR
+  decomposition is shared by all entries of the data,
+- the numerical improvements of :cite:`DGB15`: residues are computed from a
+  high-relative-accuracy SVD of the Cauchy matrix :cite:`D00` (optionally with Tikhonov
+  regularization for noisy data), and the iteration is stopped based on a backward error bound.
+
+Following :cite:`DGB15a`, unstable poles can be reflected to the left half-plane, periodic
+behavior of the poles is detected, and the iterate with the smallest error is returned.
+Together with the nodes and weights from the new :func:`~pymor.reductors.vf.h2_quadrature_rule`,
+the weighted least squares error approximates the :math:`\mathcal{H}_2` error, resulting in a
+quadrature-based :math:`\mathcal{H}_2`-optimal vector fitting method.
+
+Refactored IRKA-type reductors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In `[#2665] <https://github.com/pymor/pymor/pull/2665>`_, we refactored
+:class:`~pymor.reductors.h2.IRKAReductor` and related reductors
+(:class:`~pymor.reductors.h2.OneSidedIRKAReductor`, :class:`~pymor.reductors.h2.TSIAReductor`,
+:class:`~pymor.reductors.h2.TFIRKAReductor`, :class:`~pymor.reductors.h2.GapIRKAReductor`,
+:class:`~pymor.reductors.sor_irka.SORIRKAReductor`, and
+:class:`~pymor.reductors.ph.ph_irka.PHIRKAReductor`), which now all use a common fixed-point
+iteration implemented in :class:`~pymor.reductors.h2.GenericIRKAReductor`.
+
+
+Backward incompatible changes
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Vector fitting moved to `pymor.reductors.vf`
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+:class:`~pymor.reductors.vf.VectorFittingReductor` is now located in :mod:`pymor.reductors.vf`
+instead of :mod:`pymor.reductors.h2`
+`[#2664] <https://github.com/pymor/pymor/pull/2664>`_.
+Further, the `conjugate` argument of the constructor was renamed to `force_real` and the
+`lambdas` argument of :meth:`~pymor.reductors.vf.VectorFittingReductor.reduce` was renamed to
+`initial_poles`.
+
+Bernoulli equation solver classes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Following the matrix equation solver classes introduced in the previous release, the
+`solve_bernoulli` function in :mod:`pymor.algorithms.bernoulli` was replaced by
+:class:`~pymor.solvers.matrix_equations.bernoulli.SignBernoulliSolver`, which solves
+:class:`~pymor.solvers.matrix_equations.equations.BernoulliEquation`
+`[#2662] <https://github.com/pymor/pymor/pull/2662>`_.
+The Bernoulli equation solver used by an |LTIModel| can now be configured via the `bernoulli`
+argument of :class:`~pymor.solvers.matrix_equations.default.MatrixEquationSolvers`.
+
 Further notable improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 - `[#2610] Fix #2609 <https://github.com/pymor/pymor/pull/2610>`_
@@ -71,11 +142,8 @@ Further notable improvements
 - `[#2651] include conda-forge pymor-full installation instructions <https://github.com/pymor/pymor/pull/2651>`_
 - `[#2654] [vkoga] speed up greedy training of VKOGARegressor <https://github.com/pymor/pymor/pull/2654>`_
 - `[#2657] Appearance of demos in docs <https://github.com/pymor/pymor/pull/2657>`_
-- `[#2661] Add pole-residue transfer function <https://github.com/pymor/pymor/pull/2661>`_
-- `[#2662] Move Bernoulli equation solver <https://github.com/pymor/pymor/pull/2662>`_
-- `[#2664] Reimplement vector fitting <https://github.com/pymor/pymor/pull/2664>`_
-- `[#2665] Fix bugs and refactor IRKA and related reductors <https://github.com/pymor/pymor/pull/2665>`_
-- `[#2667] Add scalar multiplication for systems and transfer functions <https://github.com/pymor/pymor/pull/2667>`_ **(not merged yet)**
+- `[#2667] Add scalar multiplication for systems and transfer functions <https://github.com/pymor/pymor/pull/2667>`_
+- `[#2669] Use prek for running pre-commit hooks <https://github.com/pymor/pymor/pull/2669>`_ **(not merged yet)**
 - `[#2672] fix apply of QuadraticOperators <https://github.com/pymor/pymor/pull/2672>`_
 - `[#2676] Fix preset usage in hinf_norm <https://github.com/pymor/pymor/pull/2676>`_
 - `[#2678] add missing dominance filtering <https://github.com/pymor/pymor/pull/2678>`_
