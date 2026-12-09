@@ -34,18 +34,46 @@ pyMOR support `S`. Further, the new
 :class:`~pymor.solvers.matrix_equations.default.DefaultPositiveRiccatiSolverLR` for large
 problems, for which previously only dense solvers were available.
 
+Better static analysis, __auto_init removed
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- `[#2635] Remove __auto_init <https://github.com/pymor/pymor/pull/2635>`_
+- `[#2642] Make (some) type checkers happy with ImmutableMeta and classinstancemethod <https://github.com/pymor/pymor/pull/2642>`_
+- `[#2671] Add type annotations for getLogger <https://github.com/pymor/pymor/pull/2671>`_
+- `[#2680] Add type annotations for pymor.vectorarrays <https://github.com/pymor/pymor/pull/2680>`_
+- `[#2706] Add type annotations for pymor.operators <https://github.com/pymor/pymor/pull/2706>`_
+
+SLICOT benchmark models
+~~~~~~~~~~~~~~~~~~~~~~~
+- `[#2655] Add SLICOT benchmarks to models.examples <https://github.com/pymor/pymor/pull/2655>`_
 
 Further notable improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- `[#2610] Fix #2609 <https://github.com/pymor/pymor/pull/2610>`_
 - `[#2623] Missing E in from_passive_LTIModel <https://github.com/pymor/pymor/pull/2623>`_
-- `[#2637] fixes wrong article in slycot bindings <https://github.com/pymor/pymor/pull/2637>`_
+- `[#2624] improve structured operators <https://github.com/pymor/pymor/pull/2624>`_
 - `[#2641] include timestepper in build_rom of PHLTIPGReductor <https://github.com/pymor/pymor/pull/2641>`_
 - `[#2643] remember the assembled and converted operator in ScipyLinearSolver <https://github.com/pymor/pymor/pull/2643>`_
 - `[#2644] remove inplace modification of the operator in LRO merge action <https://github.com/pymor/pymor/pull/2644>`_
-- `[#2651] include conda forge pymor-full installation instructions <https://github.com/pymor/pymor/pull/2651>`_
-- `[#2663] add missing main developers to maintainers list <https://github.com/pymor/pymor/pull/2663>`_
+- `[#2645] Enable progress bars by default <https://github.com/pymor/pymor/pull/2645>`_
+- `[#2651] include conda-forge pymor-full installation instructions <https://github.com/pymor/pymor/pull/2651>`_
+- `[#2654] [vkoga] speed up greedy training of VKOGARegressor <https://github.com/pymor/pymor/pull/2654>`_
+- `[#2657] Appearance of demos in docs <https://github.com/pymor/pymor/pull/2657>`_
+- `[#2661] Add pole-residue transfer function <https://github.com/pymor/pymor/pull/2661>`_
+- `[#2662] Move Bernoulli equation solver <https://github.com/pymor/pymor/pull/2662>`_
+- `[#2664] Reimplement vector fitting <https://github.com/pymor/pymor/pull/2664>`_
+- `[#2665] Fix bugs and refactor IRKA and related reductors <https://github.com/pymor/pymor/pull/2665>`_
+- `[#2667] Add scalar multiplication for systems and transfer functions <https://github.com/pymor/pymor/pull/2667>`_ **(not merged yet)**
 - `[#2672] fix apply of QuadraticOperators <https://github.com/pymor/pymor/pull/2672>`_
+- `[#2676] Fix preset usage in hinf_norm <https://github.com/pymor/pymor/pull/2676>`_
 - `[#2678] add missing dominance filtering <https://github.com/pymor/pymor/pull/2678>`_
-- `[#2682] sync website from mains readme <https://github.com/pymor/pymor/pull/2682>`_
-- `[#2694] make logo and license links absolute <https://github.com/pymor/pymor/pull/2694>`_
-- `[#2697] make classes that inherit from RuleTable show properly in documentation <https://github.com/pymor/pymor/pull/2697>`_
+- `[#2679] Add orthogonalization of left and right eigenvalues in MTReductor <https://github.com/pymor/pymor/pull/2679>`_ **(not merged yet)**
+- `[#2681] Bump oldest supported Python version to 3.12. <https://github.com/pymor/pymor/pull/2681>`_
+- `[#2683] Fix timestamps yielded by DiscreteTimeStepper (fixes #2677) <https://github.com/pymor/pymor/pull/2683>`_
+- `[#2685] Add TimeDiscreteFunction for model inputs given at discrete time points (closes #2442) <https://github.com/pymor/pymor/pull/2685>`_
+- `[#2691] Bump Sphinx and switch back to autodoc and remove 'Attributes' sections <https://github.com/pymor/pymor/pull/2691>`_
+- `[#2693] Add AI policy <https://github.com/pymor/pymor/pull/2693>`_
+- `[#2695] Fix bugs in parabolic MOR, function EI and analyze pickle demos <https://github.com/pymor/pymor/pull/2695>`_
+- `[#2696] replace unicode with latex and add latex expressions in more places <https://github.com/pymor/pymor/pull/2696>`_ **(not merged yet)**
+- `[#2698] Add single-line module docstrings <https://github.com/pymor/pymor/pull/2698>`_
+- `[#2711] name all entries in Return sections of docstrings <https://github.com/pymor/pymor/pull/2711>`_ **(not merged yet)**
+- `[#2712] remove return type section and place the return type in the returns section <https://github.com/pymor/pymor/pull/2712>`_ **(not merged yet)**
