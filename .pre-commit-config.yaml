@@ -64,3 +64,6 @@ repos:
         language: python
         entry: python .ci/check_demo_docstrings.py
         files: ^src/pymordemos/.*\.py$
+ci:
+  autofix_prs: false
+  autoupdate_schedule: quarterly
