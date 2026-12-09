@@ -198,8 +198,7 @@ class PoleResidueTransferFunction(TransferFunction):
         `b` is multiplied by `sqrt(abs(alpha))` and `c` by `alpha / sqrt(abs(alpha))`.
         Multiplication by zero returns a |PoleResidueTransferFunction| without poles.
         In both cases, the result is a |PoleResidueTransferFunction|.
-        The scalar can be a real Python or |NumPy| number or a 0-d |NumPy| array;
-        complex scalars are not supported.
+        The scalar can be a real Python or |NumPy| number; complex scalars are not supported.
         Multiplication by a |TransferFunction| or a |Model| returns a |TransferFunction|.
         """
         alpha = _scalar_factor(other)

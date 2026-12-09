@@ -62,10 +62,6 @@ class TransferFunction(CacheableObject, ParametricObject):
     dtf: Callable | None
     """The complex derivative of the transfer function."""
 
-    # make NumPy defer binary operators (e.g., multiplication by a 0-d array) to this class
-    __array_priority__ = 100.0
-    __array_ufunc__ = None
-
     def __init__(self, dim_input, dim_output, tf, dtf=None, parameters={}, sampling_time=0, presets=None, name=None):
         sampling_time = float(sampling_time)
         assert sampling_time >= 0
@@ -761,8 +757,8 @@ def _scalar_factor(other):
     """Return the factor of a scalar multiplication of a system.
 
     Used in `__mul__` and `__rmul__` of systems and transfer functions to decide whether
-    `other` is a scalar factor. Python numbers, |NumPy| scalars and |NumPy| 0-d arrays are
-    treated as scalars. Only real scalars are supported.
+    `other` is a scalar factor. Python numbers and |NumPy| scalars are treated as scalars.
+    Only real scalars are supported.
 
     Parameters
     ----------
@@ -778,8 +774,6 @@ def _scalar_factor(other):
     TypeError
         If `other` is a non-real (e.g., complex) scalar.
     """
-    if isinstance(other, np.generic | np.ndarray) and np.ndim(other) == 0:
-        other = other.item()
     if not isinstance(other, Number):
         return None
     if not isinstance(other, Real):

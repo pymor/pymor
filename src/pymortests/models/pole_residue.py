@@ -150,7 +150,7 @@ def test_add_sub_neg(rng, with_D1, with_D2):
         assert np.allclose(pr_neg.eval_dtf(s), -pr1.eval_dtf(s))
 
 
-@pytest.mark.parametrize('alpha', [0, 2, -0.5, Fraction(1, 3), np.float64(3), np.array(-2.)])
+@pytest.mark.parametrize('alpha', [0, 2, -0.5, Fraction(1, 3), np.float64(3)])
 @pytest.mark.parametrize('scalar_first', [False, True])
 @pytest.mark.parametrize('sampling_time', sampling_time_list)
 @pytest.mark.parametrize('with_D', [False, True])
@@ -176,20 +176,12 @@ def test_mul_scalar(rng, with_D, sampling_time, scalar_first, alpha):
     assert_same_tf(pr, pr.to_lti())
 
 
-@pytest.mark.parametrize('alpha', [1j, np.complex128(1 + 1j), np.array(1j)])
+@pytest.mark.parametrize('alpha', [1j, np.complex128(1 + 1j)])
 @pytest.mark.parametrize('scalar_first', [False, True])
 def test_mul_complex_scalar(rng, scalar_first, alpha):
     pr = get_pole_residue_tf(rng, 2, 3, True, 0)
     with pytest.raises(TypeError):
         _ = alpha * pr if scalar_first else pr * alpha
-
-
-@pytest.mark.parametrize('array_first', [False, True])
-def test_mul_array(rng, array_first):
-    pr = get_pole_residue_tf(rng, 2, 3, True, 0)
-    a = np.array([2.])
-    with pytest.raises(TypeError):
-        _ = a * pr if array_first else pr * a
 
 
 @pytest.mark.parametrize('parametric', [False, True])

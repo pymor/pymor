@@ -198,7 +198,7 @@ def test_mul(n1, n2, sampling_time, param1, param2):
     assert_tf_mul(m1, m2, m, param1 or param2)
 
 
-@pytest.mark.parametrize('alpha', [0, 2, -0.5, Fraction(1, 3), np.float64(3), np.array(-2.)])
+@pytest.mark.parametrize('alpha', [0, 2, -0.5, Fraction(1, 3), np.float64(3)])
 @pytest.mark.parametrize('scalar_first', [False, True])
 @pytest.mark.parametrize('param', [False, True])
 @pytest.mark.parametrize('sampling_time', sampling_time_list)
@@ -221,22 +221,13 @@ def test_mul_scalar(n, sampling_time, param, scalar_first, alpha):
         assert np.allclose(m.eval_dtf(s, mu=mu), float(alpha) * m1.eval_dtf(s, mu=mu))
 
 
-@pytest.mark.parametrize('alpha', [1j, np.complex128(1 + 1j), np.array(1j)])
+@pytest.mark.parametrize('alpha', [1j, np.complex128(1 + 1j)])
 @pytest.mark.parametrize('scalar_first', [False, True])
 @pytest.mark.parametrize('n', name_list + ['PHLTIModel'])
 def test_mul_complex_scalar(n, scalar_first, alpha):
     m1 = get_model(n, 0, False)
     with pytest.raises(TypeError):
         _ = alpha * m1 if scalar_first else m1 * alpha
-
-
-@pytest.mark.parametrize('array_first', [False, True])
-@pytest.mark.parametrize('n', name_list + ['PHLTIModel'])
-def test_mul_array(n, array_first):
-    m1 = get_model(n, 0, False)
-    a = np.array([2.])
-    with pytest.raises(TypeError):
-        _ = a * m1 if array_first else m1 * a
 
 
 def get_lti_model():

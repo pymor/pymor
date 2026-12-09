@@ -163,10 +163,6 @@ class LTIModel(Model):
     transfer_function: FactorizedTransferFunction
     """The transfer function."""
 
-    # make NumPy defer binary operators (e.g., multiplication by a 0-d array) to this class
-    __array_priority__ = 100.0
-    __array_ufunc__ = None
-
     def __init__(self, A, B, C, D=None, E=None, sampling_time=0,
                  T=None, initial_data=None, time_stepper=None, num_values=None, presets=None,
                  matrix_equation_solvers=None, shifted_system_solver=None, ast_pole_data=None,
@@ -850,8 +846,7 @@ class LTIModel(Model):
         `B` is multiplied by `sqrt(abs(alpha))` and `C` by `alpha / sqrt(abs(alpha))`.
         Multiplication by zero returns a zero model with zero state space dimension and the same
         |Parameters|.
-        The scalar can be a real Python or |NumPy| number or a 0-d |NumPy| array;
-        complex scalars are not supported.
+        The scalar can be a real Python or |NumPy| number; complex scalars are not supported.
         """
         alpha = _scalar_factor(other)
         if alpha is not None:
@@ -2194,10 +2189,6 @@ class SecondOrderModel(Model):
     transfer_function: FactorizedTransferFunction
     """The transfer function."""
 
-    # make NumPy defer binary operators (e.g., multiplication by a 0-d array) to this class
-    __array_priority__ = 100.0
-    __array_ufunc__ = None
-
     def __init__(self, M, E, K, B, Cp, Cv=None, D=None, sampling_time=0,
                  matrix_equation_solvers=None, error_estimator=None, visualizer=None, name=None):
 
@@ -2586,8 +2577,7 @@ class SecondOrderModel(Model):
         i.e., `B` is multiplied by `sqrt(abs(alpha))` and `Cp`, `Cv` by `alpha / sqrt(abs(alpha))`.
         Multiplication by zero returns a zero model with zero state space dimension and the same
         |Parameters|.
-        The scalar can be a real Python or |NumPy| number or a 0-d |NumPy| array;
-        complex scalars are not supported.
+        The scalar can be a real Python or |NumPy| number; complex scalars are not supported.
         """
         alpha = _scalar_factor(other)
         if alpha is not None:
@@ -2937,10 +2927,6 @@ class LinearDelayModel(Model):
     transfer_function: FactorizedTransferFunction
     """The transfer function."""
 
-    # make NumPy defer binary operators (e.g., multiplication by a 0-d array) to this class
-    __array_priority__ = 100.0
-    __array_ufunc__ = None
-
     def __init__(self, A, Ad, tau, B, C, D=None, E=None, sampling_time=0,
                  error_estimator=None, visualizer=None, name=None):
 
@@ -3095,8 +3081,7 @@ class LinearDelayModel(Model):
         `B` is multiplied by `sqrt(abs(alpha))` and `C` by `alpha / sqrt(abs(alpha))`.
         Multiplication by zero returns a zero model with zero state space dimension and the same
         |Parameters|.
-        The scalar can be a real Python or |NumPy| number or a 0-d |NumPy| array;
-        complex scalars are not supported.
+        The scalar can be a real Python or |NumPy| number; complex scalars are not supported.
         """
         alpha = _scalar_factor(other)
         if alpha is not None:
