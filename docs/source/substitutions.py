@@ -46,6 +46,8 @@ common = """
 .. |AdjointOperators| replace:: :class:`AdjointOperators <pymor.operators.constructions.AdjointOperator>`
 .. |AdjointOperator| replace:: :class:`~pymor.operators.constructions.AdjointOperator`
 .. |Array| replace:: :class:`NumPy array <numpy.ndarray>`
+.. |BarycentricRationalTransferFunctions| replace:: :class:`BarycentricRationalTransferFunctions <pymor.models.barycentric.BarycentricRationalTransferFunction>`
+.. |BarycentricRationalTransferFunction| replace:: :class:`~pymor.models.barycentric.BarycentricRationalTransferFunction`
 .. |BernoulliEquations| replace:: :class:`BernoulliEquations <pymor.solvers.matrix_equations.equations.BernoulliEquation>`
 .. |BernoulliEquation| replace:: :class:`~pymor.solvers.matrix_equations.equations.BernoulliEquation`
 .. |BernoulliSolver| replace:: :class:`~pymor.solvers.matrix_equations.interface.BernoulliSolver`
