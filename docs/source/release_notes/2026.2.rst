@@ -34,13 +34,22 @@ pyMOR support `S`. Further, the new
 :class:`~pymor.solvers.matrix_equations.default.DefaultPositiveRiccatiSolverLR` for large
 problems, for which previously only dense solvers were available.
 
-Better static analysis, __auto_init removed
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-- `[#2635] Remove __auto_init <https://github.com/pymor/pymor/pull/2635>`_
-- `[#2642] Make (some) type checkers happy with ImmutableMeta and classinstancemethod <https://github.com/pymor/pymor/pull/2642>`_
-- `[#2671] Add type annotations for getLogger <https://github.com/pymor/pymor/pull/2671>`_
-- `[#2680] Add type annotations for pymor.vectorarrays <https://github.com/pymor/pymor/pull/2680>`_
-- `[#2706] Add type annotations for pymor.operators <https://github.com/pymor/pymor/pull/2706>`_
+Improved static analysis, __auto_init removed
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+pyMOR now works much better with static analysis tools for code completion or type checking.
+In addition to adding type annotations to some of pyMOR's core functionality
+`[#2642] <https://github.com/pymor/pymor/pull/2642>`_,
+`[#2671] <https://github.com/pymor/pymor/pull/2671>`_, we have removed the `__auto_init` method
+throughout pyMOR `[#2635] <https://github.com/pymor/pymor/pull/2635>`_.
+`__auto_init` was used to automatically initialize instance attributes from `__init__`
+arguments. While this approach avoided a lot of boilerplate code, static analysis tools were unable
+to detect the existence of these attributes. With `__auto_init` removed, completion of instance
+attributes should now work as expected.
+
+Furthermore, we have started providing type annotations for pyMOR's main classes. With this release,
+all classes in the :mod:`~pymor.vectorarrays` and :mod:`~pymor.operators` packages are
+fully annotated and type checked `[#2680] <https://github.com/pymor/pymor/pull/2680>`_,
+`[#2706] <https://github.com/pymor/pymor/pull/2706>`_.
 
 SLICOT benchmark models
 ~~~~~~~~~~~~~~~~~~~~~~~
