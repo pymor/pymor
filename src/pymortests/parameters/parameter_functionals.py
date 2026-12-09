@@ -72,7 +72,7 @@ def test_ParameterFunctionals_conjugate_method():
     # real-valued functional
     g = ProjectionParameterFunctional('mu', 2, 0)
 
-    # basic property: (f.conjugate())(μ) == conj(f(μ))
+    # basic property: (f.conjugate())(mu) == conj(f(mu))
     fc = f.conjugate()
     assert np.allclose(fc(mu), np.conjugate(f(mu)))
 

@@ -882,13 +882,15 @@ class VectorArrayOperator(Operator):
 
 
 class VectorOperator(VectorArrayOperator):
-    """Wrap a vector as a vector-like |Operator|.
+    r"""Wrap a vector as a vector-like |Operator|.
 
-    Given a vector `v` of dimension `d`, this class represents
-    the operator ::
+    Given a vector :math:`v` of dimension :math:`d`, this class represents
+    the operator
 
-        op: R^1 ----> R^d
-             x  |---> x⋅v
+    .. math::
+
+        \mathrm{op}\colon \mathbb{R}^1 &\to \mathbb{R}^d, \\
+                       x &\mapsto x \cdot v.
 
     In particular::
 
@@ -897,7 +899,7 @@ class VectorOperator(VectorArrayOperator):
     Parameters
     ----------
     vector
-        |VectorArray| of length 1 containing the vector `v`.
+        |VectorArray| of length 1 containing the vector :math:`v`.
     solver
         The |Solver| for the operator.
     name
@@ -915,15 +917,17 @@ class VectorOperator(VectorArrayOperator):
 
 
 class VectorFunctional(VectorArrayOperator):
-    """Wrap a vector as a linear |Functional|.
+    r"""Wrap a vector as a linear |Functional|.
 
-    Given a vector `v` of dimension `d`, this class represents
-    the functional ::
+    Given a vector :math:`v` of dimension :math:`d`, this class represents
+    the functional
 
-        f: R^d ----> R^1
-            u  |---> (u, v)
+    .. math::
 
-    where `( , )` denotes the inner product given by `product`.
+        f\colon \mathbb{R}^d &\to \mathbb{R}^1, \\
+                   u &\mapsto (u, v),
+
+    where :math:`(\cdot, \cdot)` denotes the inner product given by `product`.
 
     In particular, if `product` is `None` ::
 
@@ -936,7 +940,7 @@ class VectorFunctional(VectorArrayOperator):
     Parameters
     ----------
     vector
-        |VectorArray| of length 1 containing the vector `v`.
+        |VectorArray| of length 1 containing the vector :math:`v`.
     product
         |Operator| representing the scalar product to use.
     solver
@@ -1599,12 +1603,14 @@ class LinearInputOperator[R: VectorArray](Operator[R, NumpyVectorArray]):
 
 
 class QuadraticFunctional[S: VectorArray](Operator[NumpyVectorArray, S]):
-    """An `Operator` representing a quadratic functional.
+    r"""An |Operator| representing a quadratic functional.
 
-    Given an operator `A` acting on R^d, this class represents the functional::
+    Given an operator :math:`A` acting on :math:`\mathbb{R}^d`, this class represents the functional
 
-        op: R^d ----> R^1
-             u  |---> (A(u), u).
+    .. math::
+
+        \mathrm{op}\colon \mathbb{R}^d &\to \mathbb{R}^1, \\
+                             u &\mapsto (A(u), u).
 
     Parameters
     ----------
@@ -1643,12 +1649,15 @@ class QuadraticFunctional[S: VectorArray](Operator[NumpyVectorArray, S]):
 
 
 class QuadraticProductFunctional[S: VectorArray](QuadraticFunctional[S]):
-    """An `Operator` representing a quadratic functional by multiplying two linear functionals.
+    r"""An |Operator| representing a quadratic functional by multiplying two linear functionals.
 
-    Given linear operators `A`, `B`: R^d ----> R^n, this class represents the functional::
+    Given linear operators :math:`A, B\colon \mathbb{R}^d \to \mathbb{R}^n`, this class represents
+    the functional
 
-        op: R^d ----> R^1
-             u  |---> (A(u), B(u)).
+    .. math::
+
+        \mathrm{op}\colon \mathbb{R}^d &\to \mathbb{R}^1, \\
+                             u &\mapsto (A(u), B(u)).
 
     Parameters
     ----------

@@ -88,7 +88,7 @@ port-Hamiltonian structure, i.e., to compute a ROM that is also port-Hamiltonian
 If desired, a passive {{ LTIModel }} can be converted into a {{ PHLTIModel }} using
 the {meth}`~pymor.models.iosys.PHLTIModel.from_passive_LTIModel` method.
 Consequently, one option to preserve port-Hamiltonian structure is to use a reductor
-that preserves passivity (but returns a ROM of type {{ LTIModel }}) and convert the
+that preserves passivity (but returns a ROM of type {{ LTIModel }}) and convert the
 ROM into a {{ PHLTIModel }} in a post-processing step.
 
 ## A toy problem: Mass-spring-damper chain
@@ -176,7 +176,7 @@ print(f'rom1 is of type {type(rom1).__qualname__}.')
 Positive-real balanced truncation (PRBT) works analogously to the standard balanced truncation
 method described in {doc}`tutorial_bt`, but uses positive real controllability
 and observability Gramians instead. PRBT preserves passivity but returns a ROM
-of type {{ LTIModel }}. Thus, we convert the ROM into a {{ PHLTIModel }} in a
+of type {{ LTIModel }}. Thus, we convert the ROM into a {{ PHLTIModel }} in a
 post-processing step. Note that PRBT can be used with any passive {{ LTIModel}} FOM.
 
 ```{code-cell} ipython3
@@ -201,8 +201,8 @@ If the inner reductor returns a stable ROM, passivity is preserved.
 The spectral factor method and PRBT are related since the computation of
 the optimal spectral factor for model reduction depends on the computation of
 the positive-real observability Gramian. The spectral factor method can be used with
-any passive {{ LTIModel}} FOM. Again, we convert the ROM of type {{ LTIModel}} into a
-{{ PHLTIModel }} in a post-processing step.
+any passive {{ LTIModel}} FOM. Again, we convert the ROM of type {{ LTIModel}} into a
+{{ PHLTIModel }} in a post-processing step.
 
 ```{code-cell} ipython3
 from pymor.reductors.spectral_factor import SpectralFactorReductor

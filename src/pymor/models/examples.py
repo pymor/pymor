@@ -459,7 +459,7 @@ def two_dimensional_parametric_diffusion(diameter=1/50):
 
         u((x_1, x_2), \mu) = 2x_1\mu + 0.5,\quad x=(x_1, x_2) \in \partial\Omega.
 
-    The outputs of the model are given as the l2-product of the solution with
+    The outputs of the model are given as the :math:`L^2`-product of the solution with
     the right hand side respectively Dirichlet boundary data.
 
     Parameters

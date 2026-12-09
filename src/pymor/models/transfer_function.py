@@ -33,11 +33,11 @@ class TransferFunction(CacheableObject, ParametricObject):
     dim_output
         The number of outputs.
     tf
-        The transfer function H, given by a callable that takes a complex value `s` and,
+        The transfer function :math:`H`, given by a callable that takes a complex value `s` and,
         if parametric, a |parameter value| `mu`.
         The result of `tf(s, mu)` is a |NumPy array| of shape `(dim_output, dim_input)`.
     dtf
-        The complex derivative of `H` with respect to `s` (optional).
+        The complex derivative of :math:`H` with respect to :math:`s` (optional).
     parameters
         The |Parameters| of the transfer function.
     sampling_time
@@ -401,7 +401,7 @@ class TransferFunction(CacheableObject, ParametricObject):
 
     @cached
     def h2_norm(self, return_norm_only=True, mu=None, **quad_kwargs):
-        """Compute the H2-norm using quadrature.
+        r"""Compute the :math:`\mathcal{H}_2`-norm using quadrature.
 
         This method uses `scipy.integrate.quad` and makes no assumptions on the form of the transfer
         function.
@@ -414,7 +414,7 @@ class TransferFunction(CacheableObject, ParametricObject):
         Parameters
         ----------
         return_norm_only
-            Whether to only return the approximate H2-norm.
+            Whether to only return the approximate :math:`\mathcal{H}_2`-norm.
         mu
             |Parameter values|.
         quad_kwargs
@@ -423,7 +423,7 @@ class TransferFunction(CacheableObject, ParametricObject):
         Returns
         -------
         norm
-            Computed H2-norm.
+            Computed :math:`\mathcal{H}_2`-norm.
         norm_relerr
             Relative error estimate (returned if `return_norm_only` is `False` and `presets` does
             not contain `'h2_norm'`).
@@ -453,7 +453,7 @@ class TransferFunction(CacheableObject, ParametricObject):
             return norm, norm_relerr, quad_out[2:]
 
     def h2_inner(self, other, mu=None):
-        """Compute H2 inner product with an |LTIModel| or a |PoleResidueTransferFunction|.
+        r"""Compute :math:`\mathcal{H}_2` inner product with `other`.
 
         Uses the inner product formula based on the pole-residue form of `other`
         (see, e.g., Lemma 1 in :cite:`ABG10`).
@@ -471,7 +471,7 @@ class TransferFunction(CacheableObject, ParametricObject):
         Returns
         -------
         inner
-            H2 inner product.
+            :math:`\mathcal{H}_2` inner product.
         """
         from pymor.models.iosys import LTIModel
         from pymor.models.pole_residue import PoleResidueTransferFunction

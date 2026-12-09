@@ -160,17 +160,17 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
         return self.space.full(value, count, reserve=reserve)
 
     def random(self, count:int = 1, distribution: str = 'uniform', reserve: int = 0, **kwargs) -> Self:
-        """Create a |VectorArray| of vectors with random entries.
+        r"""Create a |VectorArray| of vectors with random entries.
 
         This is a shorthand for
         `self.space.random(count, distribution, **kwargs)`.
 
-        Supported random distributions::
+        Supported random distributions:
 
-            'uniform': Uniform distribution in half-open interval
-                       [`low`, `high`).
-            'normal':  Normal (Gaussian) distribution with mean
-                       `loc` and standard deviation `scale`.
+        - `'uniform'`: Uniform distribution in the half-open interval
+          :math:`[\mathtt{low}, \mathtt{high})`.
+        - `'normal'`: Normal (Gaussian) distribution with mean `loc` and
+          standard deviation `scale`.
 
         Note that not all random distributions are necessarily implemented
         by all |VectorSpace| implementations.
@@ -522,12 +522,12 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
         -------
         A |VectorArray| `result` such that:
 
-            result[i] = ∑ self[j] * coefficients[j,i]
+            result[i] = sum_j self[j] * coefficients[j,i]
 
         in case `coefficients` is of dimension 2, otherwise
         `len(result) == 1` and
 
-            result[0] = ∑ self[j] * coefficients[j].
+            result[0] = sum_j self[j] * coefficients[j].
         """
         assert 1 <= coefficients.ndim <= 2
         if coefficients.ndim == 1:
@@ -922,14 +922,14 @@ class VectorSpace(ImmutableObject, Generic[A]):  # noqa: UP046
         return self.from_numpy(np.full((self.dim, count), value))
 
     def random(self, count: int = 1, distribution: str = 'uniform', reserve: int = 0, **kwargs) -> A:
-        """Create a |VectorArray| of vectors with random entries.
+        r"""Create a |VectorArray| of vectors with random entries.
 
-        Supported random distributions::
+        Supported random distributions:
 
-            'uniform': Uniform distribution in half-open interval
-                       [`low`, `high`).
-            'normal':  Normal (Gaussian) distribution with mean
-                       `loc` and standard deviation `scale`.
+        - `'uniform'`: Uniform distribution in the half-open interval
+          :math:`[\mathtt{low}, \mathtt{high})`.
+        - `'normal'`: Normal (Gaussian) distribution with mean `loc` and
+          standard deviation `scale`.
 
         Note that not all random distributions are necessarily implemented
         by all |VectorSpace| implementations.

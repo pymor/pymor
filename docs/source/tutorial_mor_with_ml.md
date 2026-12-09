@@ -208,9 +208,9 @@ training_parameters = parameter_space.sample_uniformly(100)
 ```
 
 In this tutorial, we construct the reduced basis such that no more modes than
-required to bound the l2-approximation error by a given value are used.
-The l2-approximation error is the error of the orthogonal projection (in the
-l2-sense) of the training snapshots onto the reduced basis. That is, we
+required to bound the {math}`\ell^2`-approximation error by a given value are used.
+The {math}`\ell^2`-approximation error is the error of the orthogonal projection (in the
+{math}`\ell^2`-sense) of the training snapshots onto the reduced basis. That is, we
 prescribe `l2_err` in the POD method. It is also possible to determine a relative
 or absolute tolerance (in the singular values) that should not be exceeded on
 the training parameters. Further, one can preset the size of the reduced basis.
@@ -388,7 +388,7 @@ and use the {class}`~pymor.reductors.data_driven.DataDrivenReductor` with the ar
 `target_quantity='output'` to derive a reduced model that can solely be used to solve
 for the output quantity without computing a reduced state at all.
 
-Our problem from above also has two outputs, namely the l2-product of the solution with
+Our problem from above also has two outputs, namely the {math}`L^2`-product of the solution with
 the right hand side respectively Dirichlet boundary data of our original problem.
 Consequently, the output dimension is {math}`q=2`.
 

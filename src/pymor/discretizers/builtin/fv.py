@@ -71,19 +71,24 @@ class NumericalConvectiveFlux(ParametricObject):
 
 
 class LaxFriedrichsFlux(NumericalConvectiveFlux):
-    """Lax-Friedrichs numerical flux.
+    r"""Lax-Friedrichs numerical flux.
 
-    If `f` is the analytical flux, the Lax-Friedrichs flux `F` is given
-    by::
+    If :math:`f` is the analytical flux, the Lax-Friedrichs flux :math:`F` is given by
 
-      F(U_in, U_out, normal, vol) = vol * [normal⋅(f(U_in) + f(U_out))/2 + (U_in - U_out)/(2*λ)]
+    .. math::
+
+        F(U_{\mathrm{in}}, U_{\mathrm{out}}, \mathrm{normal}, \mathrm{vol})
+            = \mathrm{vol} \cdot \left[
+                  \mathrm{normal} \cdot \frac{f(U_{\mathrm{in}}) + f(U_{\mathrm{out}})}{2}
+                  + \frac{U_{\mathrm{in}} - U_{\mathrm{out}}}{2 \lambda}
+              \right]
 
     Parameters
     ----------
     flux
-        |Function| defining the analytical flux `f`.
+        |Function| defining the analytical flux :math:`f`.
     lxf_lambda
-        The stabilization parameter `λ`.
+        The stabilization parameter :math:`\lambda`.
     """
 
     def __init__(self, flux, lxf_lambda=1.0):
@@ -104,14 +109,14 @@ class SimplifiedEngquistOsherFlux(NumericalConvectiveFlux):
 
     For the definition of the Engquist-Osher flux see :class:`EngquistOsherFlux`.
     This class provides a faster and more accurate implementation for the special
-    case that `f(0) == 0` and the derivative of `f` only changes sign at `0`.
+    case that :math:`f(0) = 0` and the derivative of :math:`f` only changes sign at :math:`0`.
 
     Parameters
     ----------
     flux
-        |Function| defining the analytical flux `f`.
+        |Function| defining the analytical flux :math:`f`.
     flux_derivative
-        |Function| defining the analytical flux derivative `f'`.
+        |Function| defining the analytical flux derivative :math:`f'`.
     """
 
     def __init__(self, flux, flux_derivative):
@@ -134,28 +139,29 @@ class SimplifiedEngquistOsherFlux(NumericalConvectiveFlux):
 
 
 class EngquistOsherFlux(NumericalConvectiveFlux):
-    """Engquist-Osher numerical flux.
+    r"""Engquist-Osher numerical flux.
 
-    If `f` is the analytical flux, and `f'` its derivative, the Engquist-Osher flux is
-    given by::
+    If :math:`f` is the analytical flux, and :math:`f'` its derivative, the Engquist-Osher
+    flux is
+    given by
 
-      F(U_in, U_out, normal, vol) = vol * [c^+(U_in, normal)  +  c^-(U_out, normal)]
+    .. math::
 
-                                         U_in
-      c^+(U_in, normal)  = f(0)⋅normal +  ∫   max(f'(s)⋅normal, 0) ds
-                                         s=0
-
-                                        U_out
-      c^-(U_out, normal) =                ∫   min(f'(s)⋅normal, 0) ds
-                                         s=0
-
+        F(U_{\mathrm{in}}, U_{\mathrm{out}}, \mathrm{normal}, \mathrm{vol})
+            &= \mathrm{vol} \cdot [c^+(U_{\mathrm{in}}, \mathrm{normal})
+                                   + c^-(U_{\mathrm{out}}, \mathrm{normal})], \\
+        c^+(U_{\mathrm{in}}, \mathrm{normal})
+            &= f(0) \cdot \mathrm{normal}
+               + \int_0^{U_{\mathrm{in}}} \max(f'(s) \cdot \mathrm{normal}, 0) \, ds, \\
+        c^-(U_{\mathrm{out}}, \mathrm{normal})
+            &= \int_0^{U_{\mathrm{out}}} \min(f'(s) \cdot \mathrm{normal}, 0) \, ds.
 
     Parameters
     ----------
     flux
-        |Function| defining the analytical flux `f`.
+        |Function| defining the analytical flux :math:`f`.
     flux_derivative
-        |Function| defining the analytical flux derivative `f'`.
+        |Function| defining the analytical flux derivative :math:`f'`.
     gausspoints
         Number of Gauss quadrature points to be used for integration.
     intervals
@@ -192,11 +198,13 @@ class EngquistOsherFlux(NumericalConvectiveFlux):
 
 
 class NonlinearAdvectionOperator(Operator):
-    """Nonlinear finite volume advection |Operator|.
+    r"""Nonlinear finite volume advection |Operator|.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        L(u, mu)(x) = ∇ ⋅ f(u(x), mu)
+    .. math::
+
+        L(u, \mu)(x) = \nabla \cdot f(u(x), \mu)
 
     Parameters
     ----------
@@ -457,11 +465,13 @@ def nonlinear_advection_engquist_osher_operator(grid, boundary_info, flux, flux_
 
 
 class LinearAdvectionLaxFriedrichsOperator(NumpyMatrixBasedOperator):
-    """Linear advection finite Volume |Operator| using Lax-Friedrichs flux.
+    r"""Linear advection finite Volume |Operator| using Lax-Friedrichs flux.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        L(u, mu)(x) = ∇ ⋅ (v(x, mu)⋅u(x))
+    .. math::
+
+        L(u, \mu)(x) = \nabla \cdot (v(x, \mu) u(x))
 
     See :class:`LaxFriedrichsFlux` for the definition of the Lax-Friedrichs flux.
 
@@ -472,9 +482,9 @@ class LinearAdvectionLaxFriedrichsOperator(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| determining the Dirichlet and Neumann boundaries.
     velocity_field
-        |Function| defining the velocity field `v`.
+        |Function| defining the velocity field :math:`v`.
     lxf_lambda
-        The stabilization parameter `λ`.
+        The stabilization parameter :math:`\lambda`.
     solver
         The |Solver| for the operator.
     name
@@ -534,7 +544,7 @@ class LinearAdvectionLaxFriedrichsOperator(NumpyMatrixBasedOperator):
 
 
 class L2Product(NumpyMatrixBasedOperator):
-    """|Operator| representing the L2-product between finite volume functions.
+    """|Operator| representing the :math:`L^2`-product between finite volume functions.
 
     Parameters
     ----------
@@ -563,18 +573,20 @@ class L2Product(NumpyMatrixBasedOperator):
 
 
 class ReactionOperator(NumpyMatrixBasedOperator):
-    """Finite Volume reaction |Operator|.
+    r"""Finite Volume reaction |Operator|.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        L(u, mu)(x) = c(x, mu)⋅u(x)
+    .. math::
+
+        L(u, \mu)(x) = c(x, \mu) u(x)
 
     Parameters
     ----------
     grid
         The |Grid| for which to assemble the operator.
     reaction_coefficient
-        The function 'c'
+        The function :math:`c`.
     solver
         The |Solver| for the operator.
     name
@@ -647,7 +659,7 @@ class NonlinearReactionOperator(Operator):
 
 
 class L2Functional(NumpyMatrixBasedOperator):
-    """Finite volume functional representing the inner product with an L2-|Function|.
+    """Finite volume functional representing the inner product with an :math:`L^2`-|Function|.
 
     Additionally, boundary conditions can be enforced by providing `dirichlet_data`
     and `neumann_data` functions.
@@ -751,7 +763,7 @@ class L2Functional(NumpyMatrixBasedOperator):
 
 
 class BoundaryL2Functional(NumpyMatrixBasedOperator):
-    """FV functional representing the inner product with an L2-|Function| on the boundary.
+    """FV functional representing the inner product with an :math:`L^2`-|Function| on the boundary.
 
     Parameters
     ----------
@@ -802,11 +814,13 @@ class BoundaryL2Functional(NumpyMatrixBasedOperator):
 
 
 class DiffusionOperator(NumpyMatrixBasedOperator):
-    """Finite Volume Diffusion |Operator|.
+    r"""Finite Volume Diffusion |Operator|.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        (Lu)(x) = c ∇ ⋅ [ d(x) ∇ u(x) ]
+    .. math::
+
+        (Lu)(x) = c \nabla \cdot [d(x) \nabla u(x)]
 
     Parameters
     ----------
@@ -815,9 +829,9 @@ class DiffusionOperator(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| for the treatment of Dirichlet boundary conditions.
     diffusion_function
-        The scalar-valued |Function| `d(x)`. If `None`, constant one is assumed.
+        The scalar-valued |Function| :math:`d(x)`. If `None`, constant one is assumed.
     diffusion_constant
-        The constant `c`. If `None`, `c` is set to one.
+        The constant :math:`c`. If `None`, :math:`c` is set to one.
     solver
         The |Solver| for the operator.
     name
@@ -920,7 +934,7 @@ class DiffusionOperator(NumpyMatrixBasedOperator):
 
 
 class InterpolationOperator(NumpyMatrixBasedOperator):
-    """Vector-like L^2-projection interpolation |Operator| for finite volume spaces.
+    """Vector-like :math:`L^2`-projection interpolation |Operator| for finite volume spaces.
 
     Parameters
     ----------

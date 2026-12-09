@@ -380,7 +380,7 @@ class RuleTable(BasicObject, metaclass=RuleTableMeta):
             2. `a` is a `dict` and each of its values is either an |Operator| or `None`.
             3. `a` is a `list` or `tuple` and each of its elements is either an |Operator|
                or `None`.
-            4. `a` is an 'np.ndarray` of `dtype=object` and each of its elements is either
+            4. `a` is an `np.ndarray` of `dtype=object` and each of its elements is either
                an |Operator| or `None`.
         """
         # Note: we return a list instead of a set (as was done previously) to ensure

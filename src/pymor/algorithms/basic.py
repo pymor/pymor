@@ -13,12 +13,14 @@ from pymor.tools.floatcmp import float_cmp
 
 @defaults('rtol', 'atol')
 def almost_equal(U, V, product=None, sup_norm=False, rtol=1e-14, atol=1e-14):
-    """Compare U and V for almost equality.
+    r"""Compare U and V for almost equality.
 
     The vectors of `U` and `V` are compared in pairs for almost equality.
-    Two vectors `u` and `v` are considered almost equal iff
+    Two vectors :math:`u` and :math:`v` are considered almost equal iff
 
-       ||u - v|| <= atol + ||v|| * rtol.
+    .. math::
+
+        \|u - v\| \leq \mathtt{atol} + \|v\|\,\mathtt{rtol}.
 
     The norm to be used can be specified via the `product` or `sup_norm`
     parameters.

@@ -1164,7 +1164,7 @@ class LTIModel(Model):
                 has a unique solution, i.e. no pair of system poles adds to zero in the
                 continuous-time case and no pair of system poles multiplies to one in the
                 discrete-time case.
-                Additionally, for `'pr_c_lr'` and `'pr_o_lr'`, it is assumed that `D + D^T` is
+                Additionally, for `'pr_c_lr'` and `'pr_o_lr'`, it is assumed that :math:`D + D^T` is
                 invertible.
         mu
             |Parameter values|.
@@ -2397,7 +2397,7 @@ class SecondOrderModel(Model):
         Parameters
         ----------
         M_file
-            The name of the file (with extension) containing A.
+            The name of the file (with extension) containing M.
         E_file
             The name of the file (with extension) containing E.
         K_file
@@ -2463,7 +2463,7 @@ class SecondOrderModel(Model):
         Cp_file
             The name of the file (with extension) containing Cp.
         Cv_file
-            The name of the file (with extension) containing Cv or `None` if D is a `ZeroOperator`.
+            The name of the file (with extension) containing Cv or `None` if Cv is a `ZeroOperator`.
         D_file
             The name of the file (with extension) containing D or `None` if D is a `ZeroOperator`.
         mu
