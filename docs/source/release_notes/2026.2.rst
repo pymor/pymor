@@ -53,7 +53,11 @@ fully annotated and type checked `[#2680] <https://github.com/pymor/pymor/pull/2
 
 SLICOT benchmark models
 ~~~~~~~~~~~~~~~~~~~~~~~
-- `[#2655] Add SLICOT benchmarks to models.examples <https://github.com/pymor/pymor/pull/2655>`_
+The `SLICOT benchmark collection <https://www.slicot.org/20-site/126-benchmark-examples-for-model-reduction/>`_
+is a set of |LTIModels| that are often used as a reference for evaluating MOR algorithms.
+pyMOR now provides the :func:`~pymor.models.examples.slicot_model` function, which automatically
+downloads the desired benchmark model from the internet, caches it, and makes it available as an |LTIModel|
+instance `[#2655] <https://github.com/pymor/pymor/pull/2655>`_.
 
 Further notable improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
