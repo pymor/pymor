@@ -127,6 +127,8 @@ class MTReductor(BasicObject):
                 rev = fom.A.source.from_numpy(ev_r)
                 lev = fom.A.source.from_numpy(ev_l)
 
+            # scale left eigenvectors so that w^H E v = 1 (eig normalizes w and v to unit Euclidean
+            # norm not w.r.t. E). Thus W^T E V would not be diagonal for complex pairs
             lev.scal(1 / lev.pairwise_inner(rev, product=fom.E).conj())
 
             if which == 'SM':
