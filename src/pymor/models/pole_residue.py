@@ -7,7 +7,7 @@
 import numpy as np
 import scipy.linalg as spla
 
-from pymor.models.transfer_function import TransferFunction
+from pymor.models.transfer_function import TransferFunction, _scalar_factor
 from pymor.parameters.base import Mu
 
 
@@ -192,3 +192,23 @@ class PoleResidueTransferFunction(TransferFunction):
 
     def __neg__(self):
         return self.with_(c=-self.c, D=None if self.D is None else -self.D)
+
+    def __mul__(self, other):
+        """Multiply by a real scalar or postmultiply by a |TransferFunction| or a |Model|.
+
+        Multiplication by a nonzero real scalar `alpha` is balanced between `b` and `c`, i.e.,
+        `b` is multiplied by `sqrt(abs(alpha))` and `c` by `alpha / sqrt(abs(alpha))`.
+        Multiplication by zero returns a |PoleResidueTransferFunction| without poles.
+        In both cases, the result is a |PoleResidueTransferFunction|.
+        The scalar can be a real Python or |NumPy| number; complex scalars are not supported.
+        Multiplication by a |TransferFunction| or a |Model| returns a |TransferFunction|.
+        """
+        alpha = _scalar_factor(other)
+        if alpha is None:
+            return super().__mul__(other)
+        if alpha == 0:
+            return self.with_(poles=self.poles[:0], b=self.b[:0], c=self.c[:0],
+                              D=None if self.D is None else np.zeros_like(self.D))
+        gamma = np.sqrt(abs(alpha))
+        return self.with_(b=self.b * gamma, c=self.c * (alpha / gamma),
+                          D=None if self.D is None else self.D * alpha)

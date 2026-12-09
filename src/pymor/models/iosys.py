@@ -22,7 +22,7 @@ from pymor.core.defaults import defaults
 from pymor.core.typing import NumpyMatrix
 from pymor.models.interface import Model
 from pymor.models.pole_residue import PoleResidueTransferFunction
-from pymor.models.transfer_function import FactorizedTransferFunction
+from pymor.models.transfer_function import FactorizedTransferFunction, _scalar_factor
 from pymor.models.transforms import BilinearTransformation, MoebiusTransformation
 from pymor.operators.block import (
     BlockColumnOperator,
@@ -43,12 +43,17 @@ from pymor.operators.constructions import (
 from pymor.operators.interface import Operator
 from pymor.operators.numpy import NumpyMatrixOperator
 from pymor.parameters.base import Mu, Parameters
-from pymor.parameters.functionals import ExpressionParameterFunctional, ProjectionParameterFunctional
+from pymor.parameters.functionals import (
+    ExpressionParameterFunctional,
+    LincombParameterFunctional,
+    ProjectionParameterFunctional,
+)
 from pymor.solvers.matrix_equations.default import MatrixEquationSolvers
 from pymor.solvers.matrix_equations.equations import LyapunovEquation, PositiveRiccatiEquation, RiccatiEquation
 from pymor.solvers.matrix_equations.utils import chol
 from pymor.vectorarrays.block import BlockVectorSpace
 from pymor.vectorarrays.interface import VectorArray
+from pymor.vectorarrays.numpy import NumpyVectorSpace
 
 
 @defaults('value')
@@ -838,7 +843,35 @@ class LTIModel(Model):
         return self.with_(C=-self.C, D=-self.D, new_type=LTIModel)  # ensure that __neg__ works in subclasses
 
     def __mul__(self, other):
-        """Postmultiply by an |LTIModel|."""
+        """Multiply by a real scalar or postmultiply by an |LTIModel|.
+
+        Multiplication by a nonzero real scalar `alpha` is balanced between `B` and `C`, i.e.,
+        `B` is multiplied by `sqrt(abs(alpha))` and `C` by `alpha / sqrt(abs(alpha))`.
+        Multiplication by zero returns a zero model with zero state space dimension and the same
+        |Parameters|.
+        The scalar can be a real Python or |NumPy| number; complex scalars are not supported.
+        """
+        alpha = _scalar_factor(other)
+        if alpha is not None:
+            if alpha == 0:
+                X = NumpyVectorSpace(0)
+                return LTIModel(ZeroOperator(X, X), ZeroOperator(X, self.B.source), ZeroOperator(self.C.range, X),
+                                D=_zero_operator(self.C.range, self.B.source, self.parameters),
+                                sampling_time=self.sampling_time,
+                                T=self.T, time_stepper=self.time_stepper, num_values=self.num_values,
+                                matrix_equation_solvers=self.matrix_equation_solvers)
+
+            c = np.sqrt(abs(alpha))
+            # the state and Gramian factors are scaled by c, the remaining presets by abs(alpha)
+            preset_factors = {'c_lr': c, 'o_lr': c, 'c_dense': abs(alpha), 'o_dense': abs(alpha),
+                              'hsv': abs(alpha), 'h2_norm': abs(alpha), 'hinf_norm': abs(alpha),
+                              'l2_norm': abs(alpha), 'linf_norm': abs(alpha)}
+            presets = {k: v * preset_factors[k] if k in preset_factors else v for k, v in self.presets.items()}
+            initial_data = self.initial_data * c if self.initial_data is not None else None
+            return self.with_(B=self.B * c, C=self.C * (alpha / c), D=self.D * alpha,
+                              initial_data=initial_data, presets=presets,
+                              new_type=LTIModel)  # ensure that __mul__ works in subclasses
+
         if not isinstance(other, LTIModel):
             return NotImplemented
 
@@ -870,6 +903,12 @@ class LTIModel(Model):
         return LTIModel(A, B, C, D, E, sampling_time=self.sampling_time,
                         T=T, initial_data=initial_data, time_stepper=time_stepper, num_values=self.num_values,
                         matrix_equation_solvers=self.matrix_equation_solvers)
+
+    def __rmul__(self, other):
+        """Multiply by a real scalar."""
+        if _scalar_factor(other) is not None:
+            return self.__mul__(other)
+        return NotImplemented
 
     def impulse_resp(self, mu=None, return_solution=False):
         """Compute impulse response from all inputs.
@@ -975,6 +1014,9 @@ class LTIModel(Model):
 
     @cached
     def _poles(self, mu=None):
+        if self.order == 0:
+            return np.empty(0)
+
         A = self.A.assemble(mu=mu)
         E = self.E.assemble(mu=mu)
 
@@ -1015,6 +1057,9 @@ class LTIModel(Model):
 
     @cached
     def _gramian(self, typ, mu=None):
+        if self.order == 0:
+            return self.A.source.empty() if isinstance(typ, tuple) or typ.endswith('_lr') else np.zeros((0, 0))
+
         if typ == 'c_lr' and 'c_dense' in self.presets:
             return self.A.source.from_numpy(chol(self.presets['c_dense']))
         elif typ == 'o_lr' and 'o_dense' in self.presets:
@@ -1201,6 +1246,8 @@ class LTIModel(Model):
             of = self.gramian(('br_o_lr', gamma), mu=mu)
         else:
             raise ValueError(f'Unknown typ ({typ}).')
+        if self.order == 0:
+            return np.empty((0, 0)), np.empty(0), np.empty((0, 0))
         return spla.svd(self.E.apply2(of, cf, mu=mu), lapack_driver=svd_lapack_driver())
 
     def hsv(self, mu=None):
@@ -1323,6 +1370,8 @@ class LTIModel(Model):
         norm
             Hankel-norm.
         """
+        if self.order == 0:
+            return 0.
         return self.hsv(mu=mu)[0]
 
     @cached
@@ -1333,7 +1382,7 @@ class LTIModel(Model):
         ast_spectrum = self.get_ast_spectrum(mu=mu)
 
         if len(ast_spectrum[0]) == 0:
-            return self.h2_norm()
+            return self.h2_norm(mu=mu)
 
         K = bernoulli_stabilize(A, E, C.as_source_array(mu=mu), ast_spectrum, trans=False,
                                 solver=self.matrix_equation_solvers.bernoulli)
@@ -1395,12 +1444,16 @@ class LTIModel(Model):
     def _linf_norm(self, mu=None, ab13dd_equilibrate=False, tol=1e-10):
         if 'fpeak' in self.presets:
             return spla.norm(self.transfer_function.eval_tf(self.presets['fpeak']), ord=2), self.presets['fpeak']
-        elif not config.HAVE_SLYCOT:
-            raise NotImplementedError('The computation of the L-infinity norm requires slycot.')
 
         if not isinstance(mu, Mu):
             mu = self.parameters.parse(mu)
         assert self.parameters.assert_compatible(mu)
+
+        if self.order == 0:
+            # the transfer function is constant
+            return spla.norm(to_matrix(self.D, format='dense', mu=mu), ord=2), 0.
+        if not config.HAVE_SLYCOT:
+            raise NotImplementedError('The computation of the L-infinity norm requires slycot.')
 
         A, B, C, D, E = (op.assemble(mu=mu) for op in [self.A, self.B, self.C, self.D, self.E])
 
@@ -1487,6 +1540,9 @@ class LTIModel(Model):
         if not isinstance(mu, Mu):
             mu = self.parameters.parse(mu)
         assert self.parameters.assert_compatible(mu)
+
+        if self.order == 0:
+            return self.A.source.empty(), np.empty(0), self.A.range.empty()
 
         A, B, C, D, E = (op.assemble(mu=mu) for op in [self.A, self.B, self.C, self.D, self.E])
 
@@ -2521,7 +2577,26 @@ class SecondOrderModel(Model):
         return self.with_(Cp=-self.Cp, Cv=-self.Cv, D=-self.D)
 
     def __mul__(self, other):
-        """Postmultiply by a |SecondOrderModel| or an |LTIModel|."""
+        """Multiply by a real scalar or postmultiply by a |SecondOrderModel| or an |LTIModel|.
+
+        Multiplication by a nonzero real scalar `alpha` is balanced between `B` and `Cp`, `Cv`,
+        i.e., `B` is multiplied by `sqrt(abs(alpha))` and `Cp`, `Cv` by `alpha / sqrt(abs(alpha))`.
+        Multiplication by zero returns a zero model with zero state space dimension and the same
+        |Parameters|.
+        The scalar can be a real Python or |NumPy| number; complex scalars are not supported.
+        """
+        alpha = _scalar_factor(other)
+        if alpha is not None:
+            if alpha == 0:
+                X = NumpyVectorSpace(0)
+                return SecondOrderModel(IdentityOperator(X), ZeroOperator(X, X), ZeroOperator(X, X),
+                                        ZeroOperator(X, self.B.source), ZeroOperator(self.Cp.range, X),
+                                        D=_zero_operator(self.Cp.range, self.B.source, self.parameters),
+                                        sampling_time=self.sampling_time,
+                                        matrix_equation_solvers=self.matrix_equation_solvers)
+            c = np.sqrt(abs(alpha))
+            return self.with_(B=self.B * c, Cp=self.Cp * (alpha / c), Cv=self.Cv * (alpha / c), D=self.D * alpha)
+
         if isinstance(other, LTIModel):
             return self.to_lti() * other
 
@@ -2543,7 +2618,9 @@ class SecondOrderModel(Model):
         return self.with_(M=M, E=E, K=K, B=B, Cp=Cp, Cv=Cv, D=D)
 
     def __rmul__(self, other):
-        """Premultiply by an |LTIModel|."""
+        """Multiply by a real scalar or premultiply by an |LTIModel|."""
+        if _scalar_factor(other) is not None:
+            return self.__mul__(other)
         if isinstance(other, LTIModel):
             return other * self.to_lti()
         else:
@@ -3003,7 +3080,26 @@ class LinearDelayModel(Model):
         return self.with_(C=-self.C, D=-self.D)
 
     def __mul__(self, other):
-        """Postmultiply an |LTIModel|, |SecondOrderModel| or |LinearDelayModel|."""
+        """Multiply by a real scalar or postmultiply by a model.
+
+        Postmultiplication is supported for an |LTIModel|, |SecondOrderModel| or |LinearDelayModel|.
+        Multiplication by a nonzero real scalar `alpha` is balanced between `B` and `C`, i.e.,
+        `B` is multiplied by `sqrt(abs(alpha))` and `C` by `alpha / sqrt(abs(alpha))`.
+        Multiplication by zero returns a zero model with zero state space dimension and the same
+        |Parameters|.
+        The scalar can be a real Python or |NumPy| number; complex scalars are not supported.
+        """
+        alpha = _scalar_factor(other)
+        if alpha is not None:
+            if alpha == 0:
+                X = NumpyVectorSpace(0)
+                return LinearDelayModel(ZeroOperator(X, X), tuple(ZeroOperator(X, X) for _ in self.tau), self.tau,
+                                        ZeroOperator(X, self.B.source), ZeroOperator(self.C.range, X),
+                                        D=_zero_operator(self.C.range, self.B.source, self.parameters),
+                                        sampling_time=self.sampling_time)
+            c = np.sqrt(abs(alpha))
+            return self.with_(B=self.B * c, C=self.C * (alpha / c), D=self.D * alpha)
+
         if isinstance(other, SecondOrderModel):
             other = other.to_lti()
 
@@ -3043,7 +3139,13 @@ class LinearDelayModel(Model):
         return self.with_(E=E, A=A, Ad=Ad, tau=tau, B=B, C=C, D=D)
 
     def __rmul__(self, other):
-        """Premultiply by an |LTIModel| or a |SecondOrderModel|."""
+        """Multiply by a real scalar or premultiply by an |LTIModel| or a |SecondOrderModel|."""
+        if _scalar_factor(other) is not None:
+            return self.__mul__(other)
+
+        if not isinstance(other, LTIModel | SecondOrderModel):
+            return NotImplemented
+
         assert self.sampling_time == other.sampling_time
         assert self.D.source == other.D.range
 
@@ -3353,6 +3455,21 @@ class BilinearModel(Model):
             f'    solution_space:  {self.solution_space}'
         )
         return string
+
+
+def _zero_operator(range, source, parameters):
+    """Return a |ZeroOperator| that formally depends on the given |Parameters|.
+
+    Used to ensure that multiplying a parametric model by zero gives a model with the same
+    |Parameters|.
+    """
+    op = ZeroOperator(range, source)
+    if not parameters:
+        return op
+    zero = LincombParameterFunctional(
+        [ProjectionParameterFunctional(name, size=size, index=0) for name, size in parameters.items()],
+        [0.] * len(parameters))
+    return LincombOperator([op], [zero])
 
 
 class StepFunction(Function):
