@@ -24,6 +24,7 @@ from pymor.operators.constructions import (
 )
 from pymor.operators.interface import as_array_max_length
 from pymor.operators.numpy import (
+    NumpyCirculantOperator,
     NumpyHankelOperator,
     NumpyMatrixOperator,
     NumpyToeplitzOperator,
@@ -61,6 +62,36 @@ def test_structured_operators_use_compact_fortran_matvec(operator, matrix, monke
     result = operator.apply(U).to_numpy()
     assert result.flags.f_contiguous
     assert np.allclose(result, matrix @ U.to_numpy())
+
+
+@pytest.mark.builtin
+@pytest.mark.parametrize('structure', ['circulant', 'toeplitz', 'hankel', 'hankel_r'])
+@pytest.mark.parametrize('iscomplex', [False, True])
+@pytest.mark.parametrize('vec_iscomplex', [False, True])
+def test_structured_operators_apply_adjoint_reuses_fft(structure, iscomplex, vec_iscomplex, rng,
+                                                       monkeypatch):
+    def rand(*shape):
+        return rng.random(shape) + (1j * rng.random(shape) if iscomplex else 0)
+
+    c, r = rand(5, 2, 3), rand(4, 2, 3)
+    if structure == 'circulant':
+        op = NumpyCirculantOperator(c)
+    elif structure == 'toeplitz':
+        r[0] = c[0]
+        op = NumpyToeplitzOperator(c, r)
+    else:
+        r[0] = c[-1]
+        op = NumpyHankelOperator(c, r if structure == 'hankel_r' else None)
+    V = op.range.random(2)
+    if vec_iscomplex:
+        V = V + 1j * op.range.random(2)
+    M = to_matrix(op, format='dense')  # also computes and caches the FFT
+
+    # applying the adjoint must neither build the adjoint operator nor compute a new FFT
+    monkeypatch.setattr(type(op), 'H', property(lambda self: pytest.fail('H was called')))
+    monkeypatch.setattr(NumpyCirculantOperator, '__init__',
+                        lambda *args, **kwargs: pytest.fail('new NumpyCirculantOperator created'))
+    assert np.allclose(op.apply_adjoint(V).to_numpy(), M.conj().T @ V.to_numpy())
 
 
 @pytest.mark.builtin
