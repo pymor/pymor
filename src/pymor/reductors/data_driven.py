@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Data-driven reductors based on machine learning surrogates."""
+
 import numpy as np
 
 from pymor.algorithms.ml.vkoga import VKOGARegressor

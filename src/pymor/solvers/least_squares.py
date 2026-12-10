@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Least-squares |Solvers|."""
+
 import scipy.linalg as spla
 
 from pymor.algorithms.gram_schmidt import gram_schmidt

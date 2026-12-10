@@ -10,8 +10,8 @@ from pymor.core.logger import set_log_levels
 from pymor.models.examples import heat_equation_non_parametric_example
 from pymor.models.transfer_function import TransferFunction
 from pymor.reductors.aaa import PAAAReductor
-from pymor.reductors.h2 import VectorFittingReductor
 from pymor.reductors.loewner import LoewnerReductor
+from pymor.reductors.vf import VectorFittingReductor
 
 
 def run_mor_method_dd(fom, ss, reductor_cls, reductor_short_name, reductor_kwargs={}, reduce_args=(), reduce_kwargs={}):
@@ -53,14 +53,36 @@ def run_mor_method_dd(fom, ss, reductor_cls, reductor_short_name, reductor_kwarg
     ax.legend()
 
 
-app = App(help_on_error=True)
+TAGS = ('instationary', 'linear', 'system-theoretic', 'data-driven', 'builtin-discretizer')
+
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(
         diameter: float = 0.1,
         n: int = 50,
 ):
-    """1D heat equation example.
+    r"""Data-driven MOR for a 2D heat equation from transfer function samples.
+
+    This demo compares data-driven model order reduction methods, which construct reduced-order
+    models only from samples of the transfer function of a full-order model. The full-order model is
+    the 2D heat equation from :ref:`cyclopts-pymor-demo-heat`, given
+    by :func:`~pymor.models.examples.heat_equation_non_parametric_example` and converted into
+    an :class:`~pymor.models.iosys.LTIModel`. Its transfer function :math:`H` is sampled
+    at :math:`H(\mathrm{i} \omega_k)` for :math:`n` logarithmically spaced
+    frequencies :math:`\omega_k \in [10^{-1}, 10^4]`. The compared methods are
+
+    - the AAA algorithm (AAA, :class:`~pymor.reductors.aaa.PAAAReductor`), which yields a
+      rational :class:`~pymor.models.transfer_function.TransferFunction` in barycentric form,
+    - the Loewner framework (Loewner, :class:`~pymor.reductors.loewner.LoewnerReductor`), where the
+      reduced order is determined by the numerical rank of the Loewner matrices, and
+    - vector fitting (VF, :class:`~pymor.reductors.vf.VectorFittingReductor`) with reduced order 20.
+
+    For each method, the plot shows the magnitudes of the transfer functions of the full-order
+    model, the reduced-order model, and the error system.
+
+    For a parametric problem, see :ref:`cyclopts-pymor-demo-dd_parametric_heat`, and for system
+    identification from impulse response data, see :ref:`cyclopts-pymor-demo-era`.
 
     Parameters
     ----------
@@ -78,7 +100,7 @@ def main(
 
     run_mor_method_dd(lti, ss, PAAAReductor, 'AAA')
     run_mor_method_dd(lti, ss, LoewnerReductor, 'Loewner')
-    run_mor_method_dd(lti, ss, VectorFittingReductor, 'VF', reduce_args=(20,), reduce_kwargs={'maxit': 30})
+    run_mor_method_dd(lti, ss, VectorFittingReductor, 'VF', reduce_args=(20,))
 
     plt.show()
 

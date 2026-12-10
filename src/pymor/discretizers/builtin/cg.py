@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module provides some operators for continuous finite element discretizations."""
+"""Continuous finite element discretizations."""
 
 from functools import partial
 
@@ -20,6 +20,7 @@ from pymor.discretizers.builtin.grids.referenceelements import line, square, tri
 from pymor.discretizers.builtin.gui.visualizers import OnedVisualizer, PatchVisualizer
 from pymor.models.basic import InstationaryModel, StationaryModel
 from pymor.operators.constructions import LincombOperator, QuadraticFunctional
+from pymor.operators.interface import Operator
 from pymor.operators.numpy import NumpyMatrixBasedOperator
 from pymor.vectorarrays.numpy import NumpyVectorSpace
 
@@ -53,7 +54,7 @@ def CGVectorSpace(grid):
 
 
 class L2ProductFunctionalP1(NumpyMatrixBasedOperator):
-    """Linear functional representing the inner product with an L2-|Function|.
+    """Linear functional representing the inner product with an :math:`L^2`-|Function|.
 
     Parameters
     ----------
@@ -119,7 +120,7 @@ class L2ProductFunctionalP1(NumpyMatrixBasedOperator):
 
 
 class BoundaryL2ProductFunctional(NumpyMatrixBasedOperator):
-    """Linear functional representing the inner product with an L2-|Function| on the boundary.
+    """Linear functional for the inner product with an :math:`L^2`-|Function| on the boundary.
 
     Parameters
     ----------
@@ -228,7 +229,7 @@ class BoundaryDirichletFunctional(NumpyMatrixBasedOperator):
 
 
 class L2ProductFunctionalQ1(NumpyMatrixBasedOperator):
-    """Bilinear functional representing the inner product with an L2-|Function|.
+    """Bilinear functional representing the inner product with an :math:`L^2`-|Function|.
 
     Parameters
     ----------
@@ -295,7 +296,7 @@ class L2ProductFunctionalQ1(NumpyMatrixBasedOperator):
 
 
 class L2ProductP1(NumpyMatrixBasedOperator):
-    """|Operator| representing the L2-product between linear finite element functions.
+    """|Operator| representing the :math:`L^2`-product between linear finite element functions.
 
     Parameters
     ----------
@@ -383,7 +384,7 @@ class L2ProductP1(NumpyMatrixBasedOperator):
 
 
 class L2ProductQ1(NumpyMatrixBasedOperator):
-    """|Operator| representing the L2-product between bilinear finite element functions.
+    """|Operator| representing the :math:`L^2`-product between bilinear finite element functions.
 
     Parameters
     ----------
@@ -472,13 +473,15 @@ class L2ProductQ1(NumpyMatrixBasedOperator):
 
 
 class DiffusionOperatorP1(NumpyMatrixBasedOperator):
-    """Diffusion |Operator| for linear finite elements.
+    r"""Diffusion |Operator| for linear finite elements.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        (Lu)(x) = c ∇ ⋅ [ d(x) ∇ u(x) ]
+    .. math::
 
-    The function `d` can be scalar- or matrix-valued.
+        (Lu)(x) = c \nabla \cdot [d(x) \nabla u(x)]
+
+    The function :math:`d` can be scalar- or matrix-valued.
 
     Parameters
     ----------
@@ -487,11 +490,11 @@ class DiffusionOperatorP1(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| for the treatment of Dirichlet boundary conditions.
     diffusion_function
-        The |Function| `d(x)` with `shape_range == ()` or
+        The |Function| :math:`d(x)` with `shape_range == ()` or
         `shape_range = (grid.dim, grid.dim)`. If `None`, constant one is
         assumed.
     diffusion_constant
-        The constant `c`. If `None`, `c` is set to one.
+        The constant :math:`c`. If `None`, :math:`c` is set to one.
     dirichlet_clear_columns
         If `True`, set columns of the system matrix corresponding to Dirichlet boundary
         DOFs to zero to obtain a symmetric system matrix. Otherwise, only the rows will
@@ -586,13 +589,15 @@ class DiffusionOperatorP1(NumpyMatrixBasedOperator):
 
 
 class DiffusionOperatorQ1(NumpyMatrixBasedOperator):
-    """Diffusion |Operator| for bilinear finite elements.
+    r"""Diffusion |Operator| for bilinear finite elements.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        (Lu)(x) = c ∇ ⋅ [ d(x) ∇ u(x) ]
+    .. math::
 
-    The function `d` can be scalar- or matrix-valued.
+        (Lu)(x) = c \nabla \cdot [d(x) \nabla u(x)]
+
+    The function :math:`d` can be scalar- or matrix-valued.
 
     Parameters
     ----------
@@ -601,11 +606,11 @@ class DiffusionOperatorQ1(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| for the treatment of Dirichlet boundary conditions.
     diffusion_function
-        The |Function| `d(x)` with `shape_range == ()` or
+        The |Function| :math:`d(x)` with `shape_range == ()` or
         `shape_range = (grid.dim, grid.dim)`. If `None`, constant one is
         assumed.
     diffusion_constant
-        The constant `c`. If `None`, `c` is set to one.
+        The constant :math:`c`. If `None`, :math:`c` is set to one.
     dirichlet_clear_columns
         If `True`, set columns of the system matrix corresponding to Dirichlet boundary
         DOFs to zero to obtain a symmetric system matrix. Otherwise, only the rows will
@@ -703,13 +708,15 @@ class DiffusionOperatorQ1(NumpyMatrixBasedOperator):
 
 
 class AdvectionOperatorP1(NumpyMatrixBasedOperator):
-    """Linear advection |Operator| for linear finite elements.
+    r"""Linear advection |Operator| for linear finite elements.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        (Lu)(x) = c ∇ ⋅ [ v(x) u(x) ]
+    .. math::
 
-    The function `v` has to be vector-valued.
+        (Lu)(x) = c \nabla \cdot [v(x) u(x)]
+
+    The function :math:`v` has to be vector-valued.
 
     Parameters
     ----------
@@ -718,10 +725,10 @@ class AdvectionOperatorP1(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| for the treatment of Dirichlet boundary conditions.
     advection_function
-        The |Function| `v(x)` with `shape_range = (grid.dim, )`.
+        The |Function| :math:`v(x)` with `shape_range = (grid.dim, )`.
         If `None`, constant one is assumed.
     advection_constant
-        The constant `c`. If `None`, `c` is set to one.
+        The constant :math:`c`. If `None`, :math:`c` is set to one.
     dirichlet_clear_columns
         If `True`, set columns of the system matrix corresponding to Dirichlet boundary
         DOFs to zero to obtain a symmetric system matrix. Otherwise, only the rows will
@@ -813,13 +820,15 @@ class AdvectionOperatorP1(NumpyMatrixBasedOperator):
 
 
 class AdvectionOperatorQ1(NumpyMatrixBasedOperator):
-    """Linear advection |Operator| for bilinear finite elements.
+    r"""Linear advection |Operator| for bilinear finite elements.
 
-    The operator is of the form ::
+    The operator is of the form
 
-        (Lu)(x) = c ∇ ⋅ [ v(x) u(x) ]
+    .. math::
 
-    The function `v` has to be vector-valued.
+        (Lu)(x) = c \nabla \cdot [v(x) u(x)]
+
+    The function :math:`v` has to be vector-valued.
 
     Parameters
     ----------
@@ -828,10 +837,10 @@ class AdvectionOperatorQ1(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| for the treatment of Dirichlet boundary conditions.
     advection_function
-        The |Function| `v(x)` with `shape_range = (grid.dim, )`.
+        The |Function| :math:`v(x)` with `shape_range = (grid.dim, )`.
         If `None`, constant one is assumed.
     advection_constant
-        The constant `c`. If `None`, `c` is set to one.
+        The constant :math:`c`. If `None`, :math:`c` is set to one.
     dirichlet_clear_columns
         If `True`, set columns of the system matrix corresponding to Dirichlet boundary
         DOFs to zero to obtain a symmetric system matrix. Otherwise, only the rows will
@@ -923,17 +932,19 @@ class AdvectionOperatorQ1(NumpyMatrixBasedOperator):
 
 
 class RobinBoundaryOperator(NumpyMatrixBasedOperator):
-    """Robin boundary |Operator| for linear finite elements.
+    r"""Robin boundary |Operator| for linear finite elements.
 
     The operator represents the contribution of Robin boundary conditions to the
     stiffness matrix, where the boundary condition is supposed to be given in the
-    form ::
+    form
 
-        -[ d(x) ∇u(x) ] ⋅ n(x) = c(x) (u(x) - g(x))
+    .. math::
 
-    `d` and `n` are the diffusion function (see :class:`DiffusionOperatorP1`) and
-    the unit outer normal in `x`, while `c` is the (scalar) Robin parameter
-    function and `g` is the (also scalar) Robin boundary value function.
+        -[d(x) \nabla u(x)] \cdot n(x) = c(x) (u(x) - g(x))
+
+    :math:`d` and :math:`n` are the diffusion function (see :class:`DiffusionOperatorP1`)
+    and the unit outer normal in :math:`x`, while :math:`c` is the (scalar) Robin parameter
+    function and :math:`g` is the (also scalar) Robin boundary value function.
 
     Parameters
     ----------
@@ -942,7 +953,7 @@ class RobinBoundaryOperator(NumpyMatrixBasedOperator):
     boundary_info
         |BoundaryInfo| for the treatment of Dirichlet boundary conditions.
     robin_data
-        Tuple (c(x), g(x)) providing two |Functions| that represent the Robin parameter
+        Tuple :math:`(c(x), g(x))` providing two |Functions| that represent the Robin parameter
         and boundary value function. If `None`, the resulting operator is zero.
     solver
         The |Solver| for the operator.
@@ -1271,7 +1282,7 @@ def discretize_stationary_cg(analytical_problem, diameter=None, domain_discretiz
     if p.outputs:
         if any(v[0] not in ('l2', 'l2_boundary', 'quadratic') for v in p.outputs):
             raise NotImplementedError
-        outputs = []
+        outputs: list[Operator] = []
         for v in p.outputs:
             if v[0] == 'l2':
                 if isinstance(v[1], LincombFunction):

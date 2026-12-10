@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""'Thermal block' diffusion problem."""
+
 from itertools import product
 
 from pymor.analyticalproblems.domaindescriptions import RectDomain
@@ -11,33 +13,35 @@ from pymor.parameters.functionals import ProjectionParameterFunctional
 
 
 def thermal_block_problem(num_blocks=(3, 3), parameter_range=(0.1, 1)):
-    """Analytical description of a 2D 'thermal block' diffusion problem.
+    r"""Analytical description of a 2D 'thermal block' diffusion problem.
 
-    The problem is to solve the elliptic equation ::
+    The problem is to solve the elliptic equation
 
-      - ∇ ⋅ [ d(x, μ) ∇ u(x, μ) ] = 1
+    .. math::
 
-    on the domain [0,1]^2 with Dirichlet zero boundary values. The domain is
-    partitioned into nx x ny blocks and the diffusion function d(x, μ) is
-    constant on each such block i with value μ_i. ::
+        -\nabla \cdot [d(x, \mu) \nabla u(x, \mu)] = 1
 
-           ----------------------------
-           |        |        |        |
-           |  μ_4   |  μ_5   |  μ_6   |
-           |        |        |        |
-           |---------------------------
-           |        |        |        |
-           |  μ_1   |  μ_2   |  μ_3   |
-           |        |        |        |
-           ----------------------------
+    on the domain :math:`[0, 1]^2` with Dirichlet zero boundary values. The domain is
+    partitioned into :math:`n_x \times n_y` blocks and the diffusion function
+    :math:`d(x, \mu)` is constant on each such block :math:`i` with value :math:`\mu_i`. ::
+
+        (0,1)------------------------(1,1)
+        |          |          |          |
+        |   mu_3   |   mu_4   |   mu_5   |
+        |          |          |          |
+        |----------+----------+----------|
+        |          |          |          |
+        |   mu_0   |   mu_1   |   mu_2   |
+        |          |          |          |
+        (0,0)------------------------(1,0)
 
     Parameters
     ----------
     num_blocks
-        The tuple `(nx, ny)`
+        The tuple :math:`(n_x, n_y)`.
     parameter_range
-        A tuple `(μ_min, μ_max)`. Each |Parameter| component μ_i is allowed
-        to lie in the interval [μ_min, μ_max].
+        A tuple :math:`(\mu_{\min}, \mu_{\max})`. Each |Parameter| component :math:`\mu_i`
+        is allowed to lie in the interval :math:`[\mu_{\min}, \mu_{\max}]`.
     """
 
     def parameter_functional_factory(ix, iy):

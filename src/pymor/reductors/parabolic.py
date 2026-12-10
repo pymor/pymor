@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Reduced basis reductor for parabolic problems."""
+
 import numpy as np
 
 from pymor.algorithms.image import estimate_image
@@ -18,8 +20,8 @@ class ParabolicRBReductor(InstationaryRBReductor):
 
     This reductor uses :class:`~pymor.reductors.basic.InstationaryRBReductor` for the actual
     RB-projection. The only addition is the assembly of an error estimator which
-    bounds the discrete l2-in time / energy-in space error similar to :cite:`GP05`, :cite:`HO08`
-    as follows:
+    bounds the discrete :math:`\ell^2`-in time / energy-in space error similar to :cite:`GP05`,
+    :cite:`HO08` as follows:
 
     .. math::
         \left[ C_a^{-1}(\mu)\|e_N(\mu)\|^2 + \sum_{n=1}^{N} \Delta t\|e_n(\mu)\|^2_e \right]^{1/2}
@@ -27,7 +29,7 @@ class ParabolicRBReductor(InstationaryRBReductor):
                         + C_a^{-1}(\mu)\|e_0\|^2 \right]^{1/2}
 
     Here, :math:`\|\cdot\|` denotes the norm induced by the problem's mass matrix
-    (e.g. the L^2-norm) and :math:`\|\cdot\|_e` is an arbitrary energy norm w.r.t.
+    (e.g. the :math:`L^2`-norm) and :math:`\|\cdot\|_e` is an arbitrary energy norm w.r.t.
     which the space operator :math:`A(\mu)` is coercive, and :math:`C_a(\mu)` is a
     lower bound for its coercivity constant. Finally, :math:`\mathcal{R}^n` denotes
     the implicit Euler timestepping residual for the (fixed) time step size :math:`\Delta t`,

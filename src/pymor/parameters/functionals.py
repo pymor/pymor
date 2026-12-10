@@ -2,12 +2,15 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""|ParameterFunctionals|."""
+
 from numbers import Number
 
 import numpy as np
 
 from pymor.analyticalproblems.expressions import parse_expression
 from pymor.core.base import abstractmethod
+from pymor.core.typing import Complex
 from pymor.parameters.base import Mu, Parameters, ParametricObject
 from pymor.tools.floatcmp import float_cmp
 
@@ -20,7 +23,7 @@ class ParameterFunctional(ParametricObject):
     """
 
     @abstractmethod
-    def evaluate(self, mu=None):
+    def evaluate(self, mu: Mu | None = None) -> Complex:
         """Evaluate the functional for given |parameter values| `mu`."""
         pass
 
@@ -422,11 +425,6 @@ class LincombParameterFunctional(ParameterFunctional):
         A list of scalar coefficients.
     name
         Name of the functional.
-
-    Attributes
-    ----------
-    functionals
-    coefficients
     """
 
     def __init__(self, functionals, coefficients, name=None):
@@ -451,39 +449,50 @@ class LincombParameterFunctional(ParameterFunctional):
 
 
 class MinThetaParameterFunctional(ParameterFunctional):
-    """|ParameterFunctional| implementing the min-theta approach from :cite:`Haa17` (Prop. 2.35).
+    r"""|ParameterFunctional| implementing the min-theta approach from :cite:`Haa17` (Prop. 2.35).
 
-    Let V denote a Hilbert space and let a: V x V -> K denote a parametric coercive bilinear form
-    with affine decomposition ::
+    Let :math:`V` denote a Hilbert space and let :math:`a\colon V \times V \to \mathbb{K}` denote
+    a parametric coercive bilinear form with affine decomposition
 
-      a(u, v, mu) = sum_{q = 1}^Q theta_q(mu) a_q(u, v),
+    .. math::
 
-    for Q positive coefficient |ParameterFunctional| theta_1, ..., theta_Q and positive
-    semi-definite component bilinear forms a_1, ..., a_Q: V x V -> K. Let mu_bar be a
-    parameter with respect to which the coercivity constant
-    of a(., ., mu_bar) is known, i.e. we know alpha_mu_bar > 0, s.t. ::
+        a(u, v, \mu) = \sum_{q=1}^Q \theta_q(\mu) a_q(u, v),
 
-      alpha_mu_bar |u|_V^2 <= a(u, u, mu=mu_bar).
+    for :math:`Q` positive coefficient |ParameterFunctional| :math:`\theta_1, \ldots, \theta_Q`
+    and positive semi-definite component bilinear forms
+    :math:`a_1, \ldots, a_Q\colon V \times V \to \mathbb{K}`. Let :math:`\bar{\mu}` be a
+    parameter with respect to which the coercivity constant of
+    :math:`a(\cdot, \cdot, \bar{\mu})` is known, i.e. we know :math:`\alpha_{\bar{\mu}} > 0`,
+    s.t.
+
+    .. math::
+
+        \alpha_{\bar{\mu}} \|u\|_V^2 \leq a(u, u, \bar{\mu}).
 
     The min-theta approach from :cite:`Haa17` (Proposition 2.35) allows to obtain a computable
-    bound for the coercivity constant of a(., ., mu) for arbitrary parameters mu, since ::
+    bound for the coercivity constant of :math:`a(\cdot, \cdot, \mu)` for arbitrary parameters
+    :math:`\mu`, since
 
-      a(u, u, mu=mu) >= min_{q = 1}^Q theta_q(mu)/theta_q(mu_bar) a(u, u, mu=mu_bar).
+    .. math::
 
-    Given a list of the thetas, the |parameter values| mu_bar and the constant alpha_mu_bar, this
-    functional thus evaluates to ::
+        a(u, u, \mu) \geq \min_{q=1,\ldots,Q} \frac{\theta_q(\mu)}{\theta_q(\bar{\mu})}
+            a(u, u, \bar{\mu}).
 
-      alpha_mu_bar * min_{q = 1}^Q theta_q(mu)/theta_q(mu_bar)
+    Given a list of the thetas, the |parameter values| :math:`\bar{\mu}` and the constant
+    :math:`\alpha_{\bar{\mu}}`, this functional thus evaluates to
 
+    .. math::
+
+        \alpha_{\bar{\mu}} \min_{q=1,\ldots,Q} \frac{\theta_q(\mu)}{\theta_q(\bar{\mu})}.
 
     Parameters
     ----------
     thetas
-        List or tuple of |ParameterFunctionals|.
+        List or tuple of |ParameterFunctionals| :math:`\theta_1, \ldots, \theta_Q`.
     mu_bar
-        Parameter associated with alpha_mu_bar.
+        The |parameter values| :math:`\bar{\mu}` associated with :math:`\alpha_{\bar{\mu}}`.
     alpha_mu_bar
-        Known coercivity constant.
+        Known coercivity constant :math:`\alpha_{\bar{\mu}}`.
     name
         Name of the functional.
     """
@@ -517,64 +526,89 @@ class MinThetaParameterFunctional(ParameterFunctional):
 
 
 class BaseMaxThetaParameterFunctional(ParameterFunctional):
-    """Implements a generalization of the max-theta approach from :cite:`Haa17` (Exercise 5.12).
+    r"""Implements a generalization of the max-theta approach from :cite:`Haa17` (Exercise 5.12).
 
-    Let V denote a Hilbert space and let a: V x V -> K denote a continuous bilinear form or
-    l: V -> K a continuous linear functional, either with affine decomposition ::
+    Let :math:`V` denote a Hilbert space and let :math:`a\colon V \times V \to \mathbb{K}` denote
+    a continuous bilinear form or :math:`l\colon V \to \mathbb{K}` a continuous linear functional,
+    either with affine decomposition
 
-      a(u, v, mu) = sum_{q = 1}^Q theta_q(mu) a_q(u, v)
+    .. math::
 
-    or ::
+        a(u, v, \mu) = \sum_{q=1}^Q \theta_q(\mu) a_q(u, v)
 
-      l(v, mu) = sum_{q = 1}^Q theta_q(mu) l_q(v)
+    or
 
-    for Q coefficient |ParameterFunctional| theta_1, ..., theta_Q and continuous bilinear forms
-    a_1, ..., a_Q: V x V -> K or continuous linear functionals l_q: V -> K. Let mu_bar be a
-    parameter with respect to which the continuity constant of a(., ., mu_bar) or l(., mu_bar)
-    is known, i.e. we know gamma_mu_bar > 0, s.t. ::
+    .. math::
 
-      a(u, v, mu_bar) <= gamma_mu_bar |u|_V |v|_V
+        l(v, \mu) = \sum_{q=1}^Q \theta_q(\mu) l_q(v)
 
-    or::
+    for :math:`Q` coefficient |ParameterFunctional| :math:`\theta_1, \ldots, \theta_Q` and
+    continuous bilinear forms :math:`a_1, \ldots, a_Q\colon V \times V \to \mathbb{K}` or
+    continuous linear functionals :math:`l_q\colon V \to \mathbb{K}`. Let :math:`\bar{\mu}` be a
+    parameter with respect to which the continuity constant of :math:`a(\cdot, \cdot, \bar{\mu})`
+    or :math:`l(\cdot, \bar{\mu})` is known, i.e. we know :math:`\gamma_{\bar{\mu}} > 0`, s.t.
 
-      l(v, mu_bar) <= gamma_mu_bar |v|_V.
+    .. math::
+
+        a(u, v, \bar{\mu}) \leq \gamma_{\bar{\mu}} \|u\|_V \|v\|_V
+
+    or
+
+    .. math::
+
+        l(v, \bar{\mu}) \leq \gamma_{\bar{\mu}} \|v\|_V.
 
     The max-theta approach (in its generalized form) from :cite:`Haa17` (Exercise 5.12) allows
     to obtain a computable bound for the continuity constant of another bilinear form
-    a_prime(., ., mu) or linear form l_prime(., mu) with the same
-    affine decomposition but different theta_prime_q for arbitrary parameters mu, since ::
+    :math:`a'(\cdot, \cdot, \mu)` or linear form :math:`l'(\cdot, \mu)` with the same
+    affine decomposition but different :math:`\theta'_q` for arbitrary parameters :math:`\mu`,
+    since
 
-      a_prime(u, v, mu=mu) <= |max_{q = 1}^Q theta_prime_q(mu)/theta_q(mu_bar)| |a(u, v, mu=mu_bar)|
+    .. math::
 
-    or ::
+        a'(u, v, \mu) \leq \left|\max_{q=1,\ldots,Q}
+            \frac{\theta'_q(\mu)}{\theta_q(\bar{\mu})}\right| |a(u, v, \bar{\mu})|
 
-      l_prime(v, mu=mu) <= |max_{q = 1}^Q theta_prime_q(mu)/theta_q(mu_bar)| |l(v, mu=mu_bar)|,
+    or
 
-    if all theta_q(mu_bar) != 0.
+    .. math::
 
-    Given a list of the thetas, the |parameter values| mu_bar and the constant gamma_mu_bar,
-    this functional thus evaluates to ::
+        l'(v, \mu) \leq \left|\max_{q=1,\ldots,Q}
+            \frac{\theta'_q(\mu)}{\theta_q(\bar{\mu})}\right| |l(v, \bar{\mu})|,
 
-      |gamma_mu_bar * max_{q = 1}^Q theta_prime_q(mu)/theta_q(mu_bar)|
+    if all :math:`\theta_q(\bar{\mu}) \neq 0`.
 
-    Note that we also get an upper bound if theta_prime_q(mu) == 0 for any q. However, if
-    theta_prime_q(mu) == 0 for at least one q, we need to use the absolute value in the denominator,
-    i.e. ::
+    Given a list of the thetas, the |parameter values| :math:`\bar{\mu}` and the constant
+    :math:`\gamma_{\bar{\mu}}`, this functional thus evaluates to
 
-      |gamma_mu_bar * max_{q = 1}^Q theta_prime_q(mu)/|theta_q(mu_bar)| |
+    .. math::
+
+        \left|\gamma_{\bar{\mu}} \max_{q=1,\ldots,Q}
+            \frac{\theta'_q(\mu)}{\theta_q(\bar{\mu})}\right|.
+
+    If, however, :math:`\theta'_q(\mu) = 0` for at least one :math:`q` and
+    :math:`\theta_q(\bar{\mu}) < 0` for at least one :math:`q`, the maximum above can vanish
+    although the remaining quotients do not, so that no valid bound is obtained. In this case,
+    the absolute value is also used in the denominator, i.e. the functional evaluates to
+
+    .. math::
+
+        \left|\gamma_{\bar{\mu}} \max_{q=1,\ldots,Q}
+            \frac{\theta'_q(\mu)}{|\theta_q(\bar{\mu})|}\right|.
 
     Parameters
     ----------
-    thetas
-        List or tuple of |ParameterFunctional| of the base bilinear form a which is used for
-        estimation.
     thetas_prime
-        List or tuple of |ParameterFunctional| of the bilinear form a_prime for the numerator of the
-        MaxThetaParameterFunctional.
+        List or tuple of |ParameterFunctional| :math:`\theta'_1, \ldots, \theta'_Q` of the
+        bilinear form :math:`a'` for the numerator of the MaxThetaParameterFunctional.
+    thetas
+        List or tuple of |ParameterFunctional| :math:`\theta_1, \ldots, \theta_Q` of the base
+        bilinear form :math:`a` which is used for estimation.
     mu_bar
-        Parameter associated with gamma_mu_bar.
+        The |parameter values| :math:`\bar{\mu}` associated with :math:`\gamma_{\bar{\mu}}`.
     gamma_mu_bar
-        Known continuity constant of the base bilinear form a.
+        Known continuity constant :math:`\gamma_{\bar{\mu}}` of the base bilinear form
+        :math:`a`.
     name
         Name of the functional.
     """
@@ -625,33 +659,42 @@ class BaseMaxThetaParameterFunctional(ParameterFunctional):
 
 
 class MaxThetaParameterFunctional(BaseMaxThetaParameterFunctional):
-    """|ParameterFunctional| implementing the max-theta approach from :cite:`Haa17` (Exercise 5.12).
+    r"""|ParameterFunctional| implementing the max-theta approach from :cite:`Haa17` (Ex. 5.12).
 
     This is a specialized version of BaseMaxThetaParameterFunctional which allows to obtain a
-    computable bound for the continuity constant of the actual a(., ., mu) or l(., mu) for
-    arbitrary parameters mu, since ::
+    computable bound for the continuity constant of the actual :math:`a(\cdot, \cdot, \mu)` or
+    :math:`l(\cdot, \mu)` for arbitrary parameters :math:`\mu`, since
 
-      a(u, v, mu=mu) <= |max_{q = 1}^Q theta_q(mu)/theta_q(mu_bar)|  |a(u, v, mu=mu_bar)|
+    .. math::
 
-    or ::
+        a(u, v, \mu) \leq \left|\max_{q=1,\ldots,Q}
+            \frac{\theta_q(\mu)}{\theta_q(\bar{\mu})}\right| |a(u, v, \bar{\mu})|
 
-      l(v, mu=mu) <= |max_{q = 1}^Q theta_q(mu)/theta_q(mu_bar)| |l(v, mu=mu_bar)|,
+    or
 
-    if all theta_q(mu_bar) != 0.
+    .. math::
 
-    Given a list of the thetas, the |parameter values| mu_bar and the constant gamma_mu_bar, this
-    functional thus evaluates to ::
+        l(v, \mu) \leq \left|\max_{q=1,\ldots,Q}
+            \frac{\theta_q(\mu)}{\theta_q(\bar{\mu})}\right| |l(v, \bar{\mu})|,
 
-     |gamma_mu_bar * max{q = 1}^Q theta_q(mu)/theta_q(mu_bar)|
+    if all :math:`\theta_q(\bar{\mu}) \neq 0`.
+
+    Given a list of the thetas, the |parameter values| :math:`\bar{\mu}` and the constant
+    :math:`\gamma_{\bar{\mu}}`, this functional thus evaluates to
+
+    .. math::
+
+        \left|\gamma_{\bar{\mu}} \max_{q=1,\ldots,Q}
+            \frac{\theta_q(\mu)}{\theta_q(\bar{\mu})}\right|.
 
     Parameters
     ----------
     thetas
-        List or tuple of |ParameterFunctionals|.
+        List or tuple of |ParameterFunctionals| :math:`\theta_1, \ldots, \theta_Q`.
     mu_bar
-        Parameter associated with gamma_mu_bar.
+        The |parameter values| :math:`\bar{\mu}` associated with :math:`\gamma_{\bar{\mu}}`.
     gamma_mu_bar
-        Known continuity constant.
+        Known continuity constant :math:`\gamma_{\bar{\mu}}`.
     name
         Name of the functional.
     """

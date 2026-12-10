@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Shifted CholeskyQR orthonormalization of |VectorArrays|."""
+
 import numpy as np
 import scipy.linalg as spla
 import scipy.sparse.linalg as spsla
@@ -63,8 +65,8 @@ def shifted_chol_qr(A, product=None, return_R=False, maxiter=3, offset=0, orth_t
         and reused in possible further iterations. However, the initial shift might be too large
         for further iterations, which would lead to a non-orthonormal basis.
         If `True`, the shift is recomputed in iterations in which the Cholesky decomposition fails.
-        Even for an ill-conditioned `A` (at least for matrix condition numbers up to 10^20)
-        it is able to compute an orthonormal basis at the cost of higher runtimes.
+        Even for an ill-conditioned `A` (at least for matrix condition numbers up to
+        :math:`10^{20}`) it is able to compute an orthonormal basis at the cost of higher runtimes.
     check_finite
         This argument is passed down to |SciPy linalg| functions. Disabling may give a
         performance gain, but may result in problems (crashes, non-termination) if the

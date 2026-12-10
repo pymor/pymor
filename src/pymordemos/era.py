@@ -66,11 +66,36 @@ def compute_markov_parameters(sys, n=100):
         x = A @ x
     return mp
 
-app = App(help_on_error=True)
+TAGS = ('instationary', 'linear', 'system-theoretic', 'data-driven', 'system-identification')
+
+app = App(help_on_error=True, help_format='plaintext')
 
 @app.default
 def main(n: int = 10):
-    """ERA system identification demo.
+    r"""ERA system identification demo.
+
+    This demo identifies a discrete-time linear system from its Markov
+    parameters :math:`h_i = C A^{i-1} B`, i.e., from its impulse response, using the eigensystem
+    realization algorithm. The full-order model is a single-input single-output
+    discrete-time :class:`~pymor.models.iosys.LTIModel` of order :math:`n` with sampling
+    time :math:`0.1`, adapted from Section III-C of
+    `this paper <https://ieeexplore.ieee.org/document/508900>`_. Its dynamics are dominated by two
+    pairs of complex conjugate poles, while the remaining poles are close to zero. From the first
+    100 Markov parameters and the known feedthrough term, the following methods identify
+    reduced-order models of order 4:
+
+    - the eigensystem realization algorithm (ERA, :class:`~pymor.reductors.era.ERAReductor`) and
+    - the randomized eigensystem realization algorithm
+      (RandERA, :class:`~pymor.reductors.era.RandomizedERAReductor`).
+
+    For comparison, a reduced-order model of the same order is computed using balanced truncation
+    (BT, :class:`~pymor.reductors.bt.BTReductor`), which requires the state-space realization of the
+    full-order model. The plots show the magnitudes of the transfer functions of the full-order and
+    reduced-order models, and the magnitudes of the error systems.
+
+    For system identification from trajectory data using dynamic mode decomposition,
+    see :ref:`cyclopts-pymor-demo-dmd_identification`, and for data-driven methods based on transfer
+    function samples, see :ref:`cyclopts-pymor-demo-dd_heat`.
 
     Parameters
     ----------

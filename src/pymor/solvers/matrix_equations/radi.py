@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""RADI iteration for Riccati equations."""
+
 import numpy as np
 import scipy.linalg as spla
 
@@ -198,7 +200,7 @@ class RADIRiccatiSolver(RiccatiSolverLR):
         r"""Computes a rank-truncated :math:`LDL^T` factorization.
 
         Computes the QR factorization of :math:`L = QR` followed by an
-        eigendecomposition of :math:'RDR^T' and a rank decision based on the absolute
+        eigendecomposition of :math:`RDR^T` and a rank decision based on the absolute
         values of the computed eigenvalues. The truncated core matrix is the diagonal
         matrix of preserved eigenvalues and the truncated :math:`L` is computed as
         :math:`Q` times the preserved (left) eingenvectors.

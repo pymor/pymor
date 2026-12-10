@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Data-driven |Models| based on |regressors|."""
+
 import numpy as np
 
 from pymor.models.interface import Model

@@ -1,3 +1,9 @@
+# This file is part of the pyMOR project (https://www.pymor.org).
+# Copyright pyMOR developers and contributors. All rights reserved.
+# License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
+
+"""Dynamic Mode Decomposition."""
+
 import numpy as np
 import scipy.linalg as spla
 
@@ -11,7 +17,7 @@ from pymor.vectorarrays.interface import VectorArray
 @defaults('svd_method')
 def dmd(X, Y=None, modes=None, atol=None, rtol=None, cont_time_dt=None, type='exact', order='magnitude',
         svd_method='method_of_snapshots', return_A_approx=False, return_A_tilde=False):
-    """Dynamic Mode Decomposition.
+    r"""Dynamic Mode Decomposition.
 
     See Algorithm 1 and Algorithm 2 in :cite:`TRLBK14`.
 
@@ -29,8 +35,8 @@ def dmd(X, Y=None, modes=None, atol=None, rtol=None, cont_time_dt=None, type='ex
     rtol
         Relative truncation tolerance for singular values of `X`.
     cont_time_dt
-        If not `None`, return continuous-time DMD eigenvalues with scaling
-        log(lambda) / dt.
+        If not `None`, return continuous-time DMD eigenvalues
+        :math:`\log(\lambda) / \Delta t`, where :math:`\Delta t` is `cont_time_dt`.
     type
         - 'standard': uses the standard definition to compute the dynamic modes
             `Wk = U * evecs`, where `U` are the left singular vectors of `X`.

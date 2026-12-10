@@ -1,11 +1,13 @@
 # This file is part of the pyMOR project (https://www.pymor.org).
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
+
+"""Input-output |Models|."""
+
 from numbers import Number
 
 import numpy as np
 import scipy.linalg as spla
-import scipy.sparse as sps
 
 from pymor.algorithms.bernoulli import bernoulli_stabilize
 from pymor.algorithms.eigs import eigs
@@ -13,12 +15,14 @@ from pymor.algorithms.simplify import contract, expand
 from pymor.algorithms.timestepping import DiscreteTimeStepper, TimeStepper
 from pymor.algorithms.to_matrix import to_matrix
 from pymor.analyticalproblems.functions import Function
-from pymor.bindings.scipy import sparray, svd_lapack_driver
+from pymor.bindings.scipy import svd_lapack_driver
 from pymor.core.cache import cached
 from pymor.core.config import config
 from pymor.core.defaults import defaults
+from pymor.core.typing import NumpyMatrix
 from pymor.models.interface import Model
-from pymor.models.transfer_function import FactorizedTransferFunction
+from pymor.models.pole_residue import PoleResidueTransferFunction
+from pymor.models.transfer_function import FactorizedTransferFunction, _scalar_factor
 from pymor.models.transforms import BilinearTransformation, MoebiusTransformation
 from pymor.operators.block import (
     BlockColumnOperator,
@@ -36,14 +40,20 @@ from pymor.operators.constructions import (
     VectorOperator,
     ZeroOperator,
 )
+from pymor.operators.interface import Operator
 from pymor.operators.numpy import NumpyMatrixOperator
 from pymor.parameters.base import Mu, Parameters
-from pymor.parameters.functionals import ExpressionParameterFunctional, ProjectionParameterFunctional
+from pymor.parameters.functionals import (
+    ExpressionParameterFunctional,
+    LincombParameterFunctional,
+    ProjectionParameterFunctional,
+)
 from pymor.solvers.matrix_equations.default import MatrixEquationSolvers
 from pymor.solvers.matrix_equations.equations import LyapunovEquation, PositiveRiccatiEquation, RiccatiEquation
 from pymor.solvers.matrix_equations.utils import chol
 from pymor.vectorarrays.block import BlockVectorSpace
 from pymor.vectorarrays.interface import VectorArray
+from pymor.vectorarrays.numpy import NumpyVectorSpace
 
 
 @defaults('value')
@@ -134,30 +144,27 @@ class LTIModel(Model):
         the visualizer's `visualize` method.
     name
         Name of the system.
-
-    Attributes
-    ----------
-    order
-        The order of the system.
-    dim_input
-        The number of inputs.
-    dim_output
-        The number of outputs.
-    A
-        The |Operator| A.
-    B
-        The |Operator| B.
-    C
-        The |Operator| C.
-    D
-        The |Operator| D.
-    E
-        The |Operator| E.
-    transfer_function
-        The transfer function.
     """
 
     cache_region = 'memory'
+
+    A: Operator
+    """The |Operator| A."""
+
+    B: Operator
+    """The |Operator| B."""
+
+    C: Operator
+    """The |Operator| C."""
+
+    D: Operator
+    """The |Operator| D."""
+
+    E: Operator
+    """The |Operator| E."""
+
+    transfer_function: FactorizedTransferFunction
+    """The transfer function."""
 
     def __init__(self, A, B, C, D=None, E=None, sampling_time=0,
                  T=None, initial_data=None, time_stepper=None, num_values=None, presets=None,
@@ -332,11 +339,11 @@ class LTIModel(Model):
         lti
             The |LTIModel| with operators A, B, C, D, and E.
         """
-        assert isinstance(A, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(B, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(C, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(D, np.ndarray | sps.spmatrix | sparray | type(None))
-        assert isinstance(E, np.ndarray | sps.spmatrix | sparray | type(None))
+        assert isinstance(A, NumpyMatrix)
+        assert isinstance(B, NumpyMatrix)
+        assert isinstance(C, NumpyMatrix)
+        assert isinstance(D, NumpyMatrix | type(None))
+        assert isinstance(E, NumpyMatrix | type(None))
         assert isinstance(initial_data, np.ndarray | type(None))
 
         A = NumpyMatrixOperator(A)
@@ -414,6 +421,46 @@ class LTIModel(Model):
         D = None if isinstance(self.D, ZeroOperator) else to_matrix(self.D, format, mu)
         E = None if isinstance(self.E, IdentityOperator) else to_matrix(self.E, format, mu)
         return A, B, C, D, E
+
+    def to_pole_residue(self, mu=None):
+        """Return the transfer function in pole-residue form.
+
+        .. note::
+            Uses a dense eigenvalue solver and assumes that `E` is invertible and that the
+            matrix pencil `(A, E)` is diagonalizable.
+
+        Parameters
+        ----------
+        mu
+            |Parameter values| for which to convert the system.
+            All |Operators| need to be convertible to |NumPy arrays| for `mu`.
+
+        Returns
+        -------
+        tf
+            |PoleResidueTransferFunction| equal to the transfer function of the system.
+        """
+        if not isinstance(mu, Mu):
+            mu = self.parameters.parse(mu)
+        assert self.parameters.assert_compatible(mu)
+
+        A = to_matrix(self.A, format='dense', mu=mu)
+        B = to_matrix(self.B, format='dense', mu=mu)
+        C = to_matrix(self.C, format='dense', mu=mu)
+        D = None if isinstance(self.D, ZeroOperator) else to_matrix(self.D, format='dense', mu=mu)
+        if self.order == 0:
+            return PoleResidueTransferFunction(np.empty(0), B, C.T, D,
+                                               sampling_time=self.sampling_time, name=self.name)
+        if isinstance(self.E, IdentityOperator):
+            poles, X = spla.eig(A)
+            EX = X
+        else:
+            E = to_matrix(self.E, format='dense', mu=mu)
+            poles, X = spla.eig(A, E)
+            EX = E @ X
+        b = spla.solve(EX, B)
+        c = (C @ X).T
+        return PoleResidueTransferFunction(poles, b, c, D, sampling_time=self.sampling_time, name=self.name)
 
     @classmethod
     def from_files(cls, A_file, B_file, C_file, D_file=None, E_file=None, sampling_time=0,
@@ -796,7 +843,35 @@ class LTIModel(Model):
         return self.with_(C=-self.C, D=-self.D, new_type=LTIModel)  # ensure that __neg__ works in subclasses
 
     def __mul__(self, other):
-        """Postmultiply by an |LTIModel|."""
+        """Multiply by a real scalar or postmultiply by an |LTIModel|.
+
+        Multiplication by a nonzero real scalar `alpha` is balanced between `B` and `C`, i.e.,
+        `B` is multiplied by `sqrt(abs(alpha))` and `C` by `alpha / sqrt(abs(alpha))`.
+        Multiplication by zero returns a zero model with zero state space dimension and the same
+        |Parameters|.
+        The scalar can be a real Python or |NumPy| number; complex scalars are not supported.
+        """
+        alpha = _scalar_factor(other)
+        if alpha is not None:
+            if alpha == 0:
+                X = NumpyVectorSpace(0)
+                return LTIModel(ZeroOperator(X, X), ZeroOperator(X, self.B.source), ZeroOperator(self.C.range, X),
+                                D=_zero_operator(self.C.range, self.B.source, self.parameters),
+                                sampling_time=self.sampling_time,
+                                T=self.T, time_stepper=self.time_stepper, num_values=self.num_values,
+                                matrix_equation_solvers=self.matrix_equation_solvers)
+
+            c = np.sqrt(abs(alpha))
+            # the state and Gramian factors are scaled by c, the remaining presets by abs(alpha)
+            preset_factors = {'c_lr': c, 'o_lr': c, 'c_dense': abs(alpha), 'o_dense': abs(alpha),
+                              'hsv': abs(alpha), 'h2_norm': abs(alpha), 'hinf_norm': abs(alpha),
+                              'l2_norm': abs(alpha), 'linf_norm': abs(alpha)}
+            presets = {k: v * preset_factors[k] if k in preset_factors else v for k, v in self.presets.items()}
+            initial_data = self.initial_data * c if self.initial_data is not None else None
+            return self.with_(B=self.B * c, C=self.C * (alpha / c), D=self.D * alpha,
+                              initial_data=initial_data, presets=presets,
+                              new_type=LTIModel)  # ensure that __mul__ works in subclasses
+
         if not isinstance(other, LTIModel):
             return NotImplemented
 
@@ -828,6 +903,12 @@ class LTIModel(Model):
         return LTIModel(A, B, C, D, E, sampling_time=self.sampling_time,
                         T=T, initial_data=initial_data, time_stepper=time_stepper, num_values=self.num_values,
                         matrix_equation_solvers=self.matrix_equation_solvers)
+
+    def __rmul__(self, other):
+        """Multiply by a real scalar."""
+        if _scalar_factor(other) is not None:
+            return self.__mul__(other)
+        return NotImplemented
 
     def impulse_resp(self, mu=None, return_solution=False):
         """Compute impulse response from all inputs.
@@ -933,6 +1014,9 @@ class LTIModel(Model):
 
     @cached
     def _poles(self, mu=None):
+        if self.order == 0:
+            return np.empty(0)
+
         A = self.A.assemble(mu=mu)
         E = self.E.assemble(mu=mu)
 
@@ -973,6 +1057,9 @@ class LTIModel(Model):
 
     @cached
     def _gramian(self, typ, mu=None):
+        if self.order == 0:
+            return self.A.source.empty() if isinstance(typ, tuple) or typ.endswith('_lr') else np.zeros((0, 0))
+
         if typ == 'c_lr' and 'c_dense' in self.presets:
             return self.A.source.from_numpy(chol(self.presets['c_dense']))
         elif typ == 'o_lr' and 'o_dense' in self.presets:
@@ -1003,14 +1090,16 @@ class LTIModel(Model):
             return solver.solve(LyapunovEquation(A, E, C, trans=True, cont_time=cont_time))
         elif typ == 'bs_c_lr':
             ast_spectrum = self.get_ast_spectrum(mu=mu)
-            K = bernoulli_stabilize(A, E, B, ast_spectrum, trans=True)
+            K = bernoulli_stabilize(A, E, B, ast_spectrum, trans=True,
+                                    solver=self.matrix_equation_solvers.bernoulli)
             BK = LowRankOperator(B, np.eye(len(K)), K)
             return LyapunovEquation(A - BK, E, B, trans=False).solve_lr(
                 solver=self.matrix_equation_solvers.lyapunov_lr
             )
         elif typ == 'bs_o_lr':
             ast_spectrum = self.get_ast_spectrum(mu=mu)
-            K = bernoulli_stabilize(A, E, C, ast_spectrum, trans=False)
+            K = bernoulli_stabilize(A, E, C, ast_spectrum, trans=False,
+                                    solver=self.matrix_equation_solvers.bernoulli)
             KC = LowRankOperator(K, np.eye(len(K)), C)
             return LyapunovEquation(A - KC, E, C, trans=True).solve_lr(
                 solver=self.matrix_equation_solvers.lyapunov_lr
@@ -1075,7 +1164,7 @@ class LTIModel(Model):
                 has a unique solution, i.e. no pair of system poles adds to zero in the
                 continuous-time case and no pair of system poles multiplies to one in the
                 discrete-time case.
-                Additionally, for `'pr_c_lr'` and `'pr_o_lr'`, it is assumed that `D + D^T` is
+                Additionally, for `'pr_c_lr'` and `'pr_o_lr'`, it is assumed that :math:`D + D^T` is
                 invertible.
         mu
             |Parameter values|.
@@ -1157,6 +1246,8 @@ class LTIModel(Model):
             of = self.gramian(('br_o_lr', gamma), mu=mu)
         else:
             raise ValueError(f'Unknown typ ({typ}).')
+        if self.order == 0:
+            return np.empty((0, 0)), np.empty(0), np.empty((0, 0))
         return spla.svd(self.E.apply2(of, cf, mu=mu), lapack_driver=svd_lapack_driver())
 
     def hsv(self, mu=None):
@@ -1246,20 +1337,20 @@ class LTIModel(Model):
         fpeak
             Frequency at which the maximum is achieved (if `return_fpeak` is `True`).
         """
-        if 'hinf_norm' in self.presets:
-            hinf_norm = self.presets['hinf_norm']
-        elif not return_fpeak:
-            hinf_norm = self.linf_norm(mu=mu, ab13dd_equilibrate=ab13dd_equilibrate, tol=tol)
-        else:
-            hinf_norm, fpeak = self.linf_norm(
-                mu=mu, return_fpeak=return_fpeak, ab13dd_equilibrate=ab13dd_equilibrate, tol=tol
-            )
-
         if return_fpeak:
+            if {'fpeak', 'hinf_norm'} <= self.presets.keys():
+                hinf_norm, fpeak = self.presets['hinf_norm'], self.presets['fpeak']
+            else:
+                hinf_norm, fpeak = self.linf_norm(mu=mu, return_fpeak=True, ab13dd_equilibrate=ab13dd_equilibrate,
+                                                  tol=tol)
             assert isinstance(fpeak, Number)
             assert hinf_norm >= 0
             return hinf_norm, fpeak
         else:
+            if 'hinf_norm' in self.presets:
+                hinf_norm = self.presets['hinf_norm']
+            else:
+                hinf_norm = self.linf_norm(mu=mu, ab13dd_equilibrate=ab13dd_equilibrate, tol=tol)
             assert hinf_norm >= 0
             return hinf_norm
 
@@ -1279,6 +1370,8 @@ class LTIModel(Model):
         norm
             Hankel-norm.
         """
+        if self.order == 0:
+            return 0.
         return self.hsv(mu=mu)[0]
 
     @cached
@@ -1289,9 +1382,10 @@ class LTIModel(Model):
         ast_spectrum = self.get_ast_spectrum(mu=mu)
 
         if len(ast_spectrum[0]) == 0:
-            return self.h2_norm()
+            return self.h2_norm(mu=mu)
 
-        K = bernoulli_stabilize(A, E, C.as_source_array(mu=mu), ast_spectrum, trans=False)
+        K = bernoulli_stabilize(A, E, C.as_source_array(mu=mu), ast_spectrum, trans=False,
+                                solver=self.matrix_equation_solvers.bernoulli)
         KC = LowRankOperator(K, np.eye(len(K)), C.as_source_array(mu=mu))
 
         if not isinstance(D, ZeroOperator):
@@ -1350,12 +1444,16 @@ class LTIModel(Model):
     def _linf_norm(self, mu=None, ab13dd_equilibrate=False, tol=1e-10):
         if 'fpeak' in self.presets:
             return spla.norm(self.transfer_function.eval_tf(self.presets['fpeak']), ord=2), self.presets['fpeak']
-        elif not config.HAVE_SLYCOT:
-            raise NotImplementedError('The computation of the L-infinity norm requires slycot.')
 
         if not isinstance(mu, Mu):
             mu = self.parameters.parse(mu)
         assert self.parameters.assert_compatible(mu)
+
+        if self.order == 0:
+            # the transfer function is constant
+            return spla.norm(to_matrix(self.D, format='dense', mu=mu), ord=2), 0.
+        if not config.HAVE_SLYCOT:
+            raise NotImplementedError('The computation of the L-infinity norm requires slycot.')
 
         A, B, C, D, E = (op.assemble(mu=mu) for op in [self.A, self.B, self.C, self.D, self.E])
 
@@ -1442,6 +1540,9 @@ class LTIModel(Model):
         if not isinstance(mu, Mu):
             mu = self.parameters.parse(mu)
         assert self.parameters.assert_compatible(mu)
+
+        if self.order == 0:
+            return self.A.source.empty(), np.empty(0), self.A.range.empty()
 
         A, B, C, D, E = (op.assemble(mu=mu) for op in [self.A, self.B, self.C, self.D, self.E])
 
@@ -1675,36 +1776,30 @@ class PHLTIModel(LTIModel):
         The |Solver| for the shifted systems arising in transfer function evaluation.
     name
         Name of the system.
-
-    Attributes
-    ----------
-    order
-        The order of the system.
-    dim_input
-        The number of inputs.
-    dim_output
-        The number of outputs.
-    J
-        The |Operator| J.
-    R
-        The |Operator| R.
-    G
-        The |Operator| G.
-    P
-        The |Operator| P.
-    S
-        The |Operator| S.
-    N
-        The |Operator| N.
-    E
-        The |Operator| E.
-    Q
-        The |Operator| Q.
-    transfer_function
-        The transfer function.
     """
 
     cache_region = 'memory'
+
+    J: Operator
+    """The |Operator| J."""
+
+    R: Operator
+    """The |Operator| R."""
+
+    G: Operator
+    """The |Operator| G."""
+
+    P: Operator
+    """The |Operator| P."""
+
+    S: Operator
+    """The |Operator| S."""
+
+    N: Operator
+    """The |Operator| N."""
+
+    Q: Operator
+    """The |Operator| Q."""
 
     def __init__(self, J, R, G, P=None, S=None, N=None, E=None, Q=None,
                  sampling_time=0, T=None, initial_data=None, time_stepper=None,
@@ -1786,7 +1881,7 @@ class PHLTIModel(LTIModel):
     @classmethod
     def from_passive_LTIModel(cls, model):
         """
-        Convert a passive |LTIModel| to a |PHLTIModel|.
+        Convert a passive |LTIModel| to a |PHLTIModel| in Berlin form.
 
         .. note::
             The method uses dense computations and converts `model` to dense matrices.
@@ -1795,26 +1890,29 @@ class PHLTIModel(LTIModel):
         ----------
         model
             The passive |LTIModel| to convert.
-        generalized
-            If `True`, the resulting |PHLTIModel| will have :math:`Q=I`.
+
+        Returns
+        -------
+        phlti
+            The |PHLTIModel| in Berlin form.
         """
         # Determine solution of KYP inequality
         X = model.gramian('pr_o_dense')
-        A, B, C, D, E = model.to_matrices()
+        A, B, C, D, E = model.to_matrices(format='dense')
 
-        XinvAT = np.linalg.solve(X, A.T)
-        AXinv = XinvAT.T # X is symmetric
-        XinvCT = np.linalg.solve(X, C.T)
+        ETX = X if E is None else E.T @ X
+        ETXA = ETX @ A
+        ETXB = ETX @ B
 
-        Q = X
-        J = 0.5 * (AXinv - XinvAT)
-        R = -0.5 * (AXinv + XinvAT)
-        G = 0.5 * (XinvCT + B)
-        P = 0.5 * (XinvCT - B)
+        H = X if E is None else ETX @ E
+        J = 0.5 * (ETXA - ETXA.T)
+        R = -0.5 * (ETXA + ETXA.T)
+        G = 0.5 * (C.T + ETXB)
+        P = 0.5 * (C.T - ETXB)
         S = 0.5 * (D + D.T)
-        N = 0.5 * (D - D.T)
+        N = 0.5 * (D.T - D)
 
-        return PHLTIModel.from_matrices(J, R, G, P=P, S=S, N=N, E=E, Q=Q, sampling_time=model.sampling_time,
+        return PHLTIModel.from_matrices(J, R, G, P=P, S=S, N=N, E=H, sampling_time=model.sampling_time,
                                         T=model.T, initial_data=model.initial_data, time_stepper=model.time_stepper,
                                         num_values=model.num_values,
                                         matrix_equation_solvers=model.matrix_equation_solvers,
@@ -1902,14 +2000,14 @@ class PHLTIModel(LTIModel):
         phlti
             The |PHLTIModel| with operators J, R, G, P, S, N, and E.
         """
-        assert isinstance(J, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(R, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(G, np.ndarray | sps.spmatrix | sparray)
-        assert P is None or isinstance(P, np.ndarray | sps.spmatrix | sparray)
-        assert S is None or isinstance(S, np.ndarray | sps.spmatrix | sparray)
-        assert N is None or isinstance(N, np.ndarray | sps.spmatrix | sparray)
-        assert E is None or isinstance(E, np.ndarray | sps.spmatrix | sparray)
-        assert Q is None or isinstance(Q, np.ndarray | sps.spmatrix | sparray)
+        assert isinstance(J, NumpyMatrix)
+        assert isinstance(R, NumpyMatrix)
+        assert isinstance(G, NumpyMatrix)
+        assert P is None or isinstance(P, NumpyMatrix)
+        assert S is None or isinstance(S, NumpyMatrix)
+        assert N is None or isinstance(N, NumpyMatrix)
+        assert E is None or isinstance(E, NumpyMatrix)
+        assert Q is None or isinstance(Q, NumpyMatrix)
 
         J = NumpyMatrixOperator(J)
         R = NumpyMatrixOperator(R)
@@ -2069,34 +2167,33 @@ class SecondOrderModel(Model):
         the model which forwards its arguments to the visualizer's `visualize` method.
     name
         Name of the system.
-
-    Attributes
-    ----------
-    order
-        The order of the system (equal to M.source.dim).
-    dim_input
-        The number of inputs.
-    dim_output
-        The number of outputs.
-    M
-        The |Operator| M.
-    E
-        The |Operator| E.
-    K
-        The |Operator| K.
-    B
-        The |Operator| B.
-    Cp
-        The |Operator| Cp.
-    Cv
-        The |Operator| Cv.
-    D
-        The |Operator| D.
-    transfer_function
-        The transfer function.
     """
 
     cache_region = 'memory'
+
+    M: Operator
+    """The |Operator| M."""
+
+    E: Operator
+    """The |Operator| E."""
+
+    K: Operator
+    """The |Operator| K."""
+
+    B: Operator
+    """The |Operator| B."""
+
+    Cp: Operator
+    """The |Operator| Cp."""
+
+    Cv: Operator
+    """The |Operator| Cv."""
+
+    D: Operator
+    """The |Operator| D."""
+
+    transfer_function: FactorizedTransferFunction
+    """The transfer function."""
 
     def __init__(self, M, E, K, B, Cp, Cv=None, D=None, sampling_time=0,
                  matrix_equation_solvers=None, error_estimator=None, visualizer=None, name=None):
@@ -2236,13 +2333,13 @@ class SecondOrderModel(Model):
         lti
             The SecondOrderModel with operators M, E, K, B, Cp, Cv, and D.
         """
-        assert isinstance(M, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(E, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(K, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(B, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(Cp, np.ndarray | sps.spmatrix | sparray)
-        assert Cv is None or isinstance(Cv, np.ndarray | sps.spmatrix | sparray)
-        assert D is None or isinstance(D, np.ndarray | sps.spmatrix | sparray)
+        assert isinstance(M, NumpyMatrix)
+        assert isinstance(E, NumpyMatrix)
+        assert isinstance(K, NumpyMatrix)
+        assert isinstance(B, NumpyMatrix)
+        assert isinstance(Cp, NumpyMatrix)
+        assert Cv is None or isinstance(Cv, NumpyMatrix)
+        assert D is None or isinstance(D, NumpyMatrix)
 
         M = NumpyMatrixOperator(M)
         E = NumpyMatrixOperator(E)
@@ -2300,7 +2397,7 @@ class SecondOrderModel(Model):
         Parameters
         ----------
         M_file
-            The name of the file (with extension) containing A.
+            The name of the file (with extension) containing M.
         E_file
             The name of the file (with extension) containing E.
         K_file
@@ -2366,7 +2463,7 @@ class SecondOrderModel(Model):
         Cp_file
             The name of the file (with extension) containing Cp.
         Cv_file
-            The name of the file (with extension) containing Cv or `None` if D is a `ZeroOperator`.
+            The name of the file (with extension) containing Cv or `None` if Cv is a `ZeroOperator`.
         D_file
             The name of the file (with extension) containing D or `None` if D is a `ZeroOperator`.
         mu
@@ -2480,7 +2577,26 @@ class SecondOrderModel(Model):
         return self.with_(Cp=-self.Cp, Cv=-self.Cv, D=-self.D)
 
     def __mul__(self, other):
-        """Postmultiply by a |SecondOrderModel| or an |LTIModel|."""
+        """Multiply by a real scalar or postmultiply by a |SecondOrderModel| or an |LTIModel|.
+
+        Multiplication by a nonzero real scalar `alpha` is balanced between `B` and `Cp`, `Cv`,
+        i.e., `B` is multiplied by `sqrt(abs(alpha))` and `Cp`, `Cv` by `alpha / sqrt(abs(alpha))`.
+        Multiplication by zero returns a zero model with zero state space dimension and the same
+        |Parameters|.
+        The scalar can be a real Python or |NumPy| number; complex scalars are not supported.
+        """
+        alpha = _scalar_factor(other)
+        if alpha is not None:
+            if alpha == 0:
+                X = NumpyVectorSpace(0)
+                return SecondOrderModel(IdentityOperator(X), ZeroOperator(X, X), ZeroOperator(X, X),
+                                        ZeroOperator(X, self.B.source), ZeroOperator(self.Cp.range, X),
+                                        D=_zero_operator(self.Cp.range, self.B.source, self.parameters),
+                                        sampling_time=self.sampling_time,
+                                        matrix_equation_solvers=self.matrix_equation_solvers)
+            c = np.sqrt(abs(alpha))
+            return self.with_(B=self.B * c, Cp=self.Cp * (alpha / c), Cv=self.Cv * (alpha / c), D=self.D * alpha)
+
         if isinstance(other, LTIModel):
             return self.to_lti() * other
 
@@ -2502,7 +2618,9 @@ class SecondOrderModel(Model):
         return self.with_(M=M, E=E, K=K, B=B, Cp=Cp, Cv=Cv, D=D)
 
     def __rmul__(self, other):
-        """Premultiply by an |LTIModel|."""
+        """Multiply by a real scalar or premultiply by an |LTIModel|."""
+        if _scalar_factor(other) is not None:
+            return self.__mul__(other)
         if isinstance(other, LTIModel):
             return other * self.to_lti()
         else:
@@ -2784,36 +2902,36 @@ class LinearDelayModel(Model):
         the model which forwards its arguments to the visualizer's `visualize` method.
     name
         Name of the system.
-
-    Attributes
-    ----------
-    order
-        The order of the system (equal to A.source.dim).
-    dim_input
-        The number of inputs.
-    dim_output
-        The number of outputs.
-    q
-        The number of delay terms.
-    tau
-        The tuple of delay times.
-    A
-        The |Operator| A.
-    Ad
-        The tuple of |Operators| A_i.
-    B
-        The |Operator| B.
-    C
-        The |Operator| C.
-    D
-        The |Operator| D.
-    E
-        The |Operator| E.
-    transfer_function
-        The transfer function.
     """
 
     cache_region = 'memory'
+
+    q: int
+    """The number of delay terms."""
+
+    tau: tuple[float, ...]
+    """The tuple of delay times."""
+
+    A: Operator
+    """The |Operator| A."""
+
+    Ad: tuple[Operator, ...]
+    """The tuple of |Operators| A_i."""
+
+    B: Operator
+    """The |Operator| B."""
+
+    C: Operator
+    """The |Operator| C."""
+
+    D: Operator
+    """The |Operator| D."""
+
+    E: Operator
+    """The |Operator| E."""
+
+    transfer_function: FactorizedTransferFunction
+    """The transfer function."""
 
     def __init__(self, A, Ad, tau, B, C, D=None, E=None, sampling_time=0,
                  error_estimator=None, visualizer=None, name=None):
@@ -2962,7 +3080,26 @@ class LinearDelayModel(Model):
         return self.with_(C=-self.C, D=-self.D)
 
     def __mul__(self, other):
-        """Postmultiply an |LTIModel|, |SecondOrderModel| or |LinearDelayModel|."""
+        """Multiply by a real scalar or postmultiply by a model.
+
+        Postmultiplication is supported for an |LTIModel|, |SecondOrderModel| or |LinearDelayModel|.
+        Multiplication by a nonzero real scalar `alpha` is balanced between `B` and `C`, i.e.,
+        `B` is multiplied by `sqrt(abs(alpha))` and `C` by `alpha / sqrt(abs(alpha))`.
+        Multiplication by zero returns a zero model with zero state space dimension and the same
+        |Parameters|.
+        The scalar can be a real Python or |NumPy| number; complex scalars are not supported.
+        """
+        alpha = _scalar_factor(other)
+        if alpha is not None:
+            if alpha == 0:
+                X = NumpyVectorSpace(0)
+                return LinearDelayModel(ZeroOperator(X, X), tuple(ZeroOperator(X, X) for _ in self.tau), self.tau,
+                                        ZeroOperator(X, self.B.source), ZeroOperator(self.C.range, X),
+                                        D=_zero_operator(self.C.range, self.B.source, self.parameters),
+                                        sampling_time=self.sampling_time)
+            c = np.sqrt(abs(alpha))
+            return self.with_(B=self.B * c, C=self.C * (alpha / c), D=self.D * alpha)
+
         if isinstance(other, SecondOrderModel):
             other = other.to_lti()
 
@@ -3002,7 +3139,13 @@ class LinearDelayModel(Model):
         return self.with_(E=E, A=A, Ad=Ad, tau=tau, B=B, C=C, D=D)
 
     def __rmul__(self, other):
-        """Premultiply by an |LTIModel| or a |SecondOrderModel|."""
+        """Multiply by a real scalar or premultiply by an |LTIModel| or a |SecondOrderModel|."""
+        if _scalar_factor(other) is not None:
+            return self.__mul__(other)
+
+        if not isinstance(other, LTIModel | SecondOrderModel):
+            return NotImplemented
+
         assert self.sampling_time == other.sampling_time
         assert self.D.source == other.D.range
 
@@ -3086,32 +3229,30 @@ class LinearStochasticModel(Model):
         the model which forwards its arguments to the visualizer's `visualize` method.
     name
         Name of the system.
-
-    Attributes
-    ----------
-    order
-        The order of the system (equal to A.source.dim).
-    dim_input
-        The number of inputs.
-    dim_output
-        The number of outputs.
-    q
-        The number of stochastic processes.
-    A
-        The |Operator| A.
-    As
-        The tuple of |Operators| A_i.
-    B
-        The |Operator| B.
-    C
-        The |Operator| C.
-    D
-        The |Operator| D.
-    E
-        The |Operator| E.
     """
 
     cache_region = 'memory'
+
+    q: int
+    """The number of stochastic processes."""
+
+    A: Operator
+    """The |Operator| A."""
+
+    As: tuple[Operator, ...]
+    """The tuple of |Operators| A_i."""
+
+    B: Operator
+    """The |Operator| B."""
+
+    C: Operator
+    """The |Operator| C."""
+
+    D: Operator
+    """The |Operator| D."""
+
+    E: Operator
+    """The |Operator| E."""
 
     def __init__(self, A, As, B, C, D=None, E=None, sampling_time=0,
                  error_estimator=None, visualizer=None, name=None):
@@ -3234,30 +3375,27 @@ class BilinearModel(Model):
         the model which forwards its arguments to the visualizer's `visualize` method.
     name
         Name of the system.
-
-    Attributes
-    ----------
-    order
-        The order of the system (equal to A.source.dim).
-    dim_input
-        The number of inputs.
-    dim_output
-        The number of outputs.
-    A
-        The |Operator| A.
-    N
-        The tuple of |Operators| N_i.
-    B
-        The |Operator| B.
-    C
-        The |Operator| C.
-    D
-        The |Operator| D.
-    E
-        The |Operator| E.
     """
 
     cache_region = 'memory'
+
+    A: Operator
+    """The |Operator| A."""
+
+    N: tuple[Operator, ...]
+    """The tuple of |Operators| N_i."""
+
+    B: Operator
+    """The |Operator| B."""
+
+    C: Operator
+    """The |Operator| C."""
+
+    D: Operator
+    """The |Operator| D."""
+
+    E: Operator
+    """The |Operator| E."""
 
     def __init__(self, A, N, B, C, D, E=None, sampling_time=0,
                  error_estimator=None, visualizer=None, name=None):
@@ -3319,81 +3457,19 @@ class BilinearModel(Model):
         return string
 
 
-def _lti_to_poles_b_c(lti, mu=None):
-    """Compute poles and residues.
+def _zero_operator(range, source, parameters):
+    """Return a |ZeroOperator| that formally depends on the given |Parameters|.
 
-    Parameters
-    ----------
-    lti
-        |LTIModel| consisting of |Operators| that can be converted to |NumPy arrays|.
-        The D operator is ignored.
-    mu
-        |Parameter values|.
-
-    Returns
-    -------
-    poles
-        1D |NumPy array| of poles.
-    b
-        |NumPy array| of shape `(lti.order, lti.dim_input)`.
-    c
-        |NumPy array| of shape `(lti.order, lti.dim_output)`.
+    Used to ensure that multiplying a parametric model by zero gives a model with the same
+    |Parameters|.
     """
-    A = to_matrix(lti.A, format='dense', mu=mu)
-    B = to_matrix(lti.B, format='dense', mu=mu)
-    C = to_matrix(lti.C, format='dense', mu=mu)
-    if isinstance(lti.E, IdentityOperator):
-        poles, X = spla.eig(A)
-        EX = X
-    else:
-        E = to_matrix(lti.E, format='dense', mu=mu)
-        poles, X = spla.eig(A, E)
-        EX = E @ X
-    b = spla.solve(EX, B)
-    c = (C @ X).T
-    return poles, b, c
-
-
-def _poles_b_c_to_lti(poles, b, c):
-    r"""Create an |LTIModel| from poles and residue rank-1 factors.
-
-    Returns an |LTIModel| with real matrices such that its transfer
-    function is
-
-    .. math::
-        \sum_{i = 1}^r \frac{c_i b_i^T}{s - \lambda_i}
-
-    where :math:`\lambda_i, b_i, c_i` are the poles and residue rank-1
-    factors.
-
-    Parameters
-    ----------
-    poles
-        Sequence of poles.
-    b
-        |NumPy array| of shape `(rom.order, rom.dim_input)`.
-    c
-        |NumPy array| of shape `(rom.order, rom.dim_output)`.
-
-    Returns
-    -------
-    |LTIModel|.
-    """
-    A, B, C = [], [], []
-    for i, pole in enumerate(poles):
-        if pole.imag == 0:
-            A.append(pole.real)
-            B.append(b[i].real)
-            C.append(c[i].real[:, np.newaxis])
-        elif pole.imag > 0:
-            A.append([[pole.real, pole.imag],
-                      [-pole.imag, pole.real]])
-            B.append(np.vstack([2 * b[i].real, -2 * b[i].imag]))
-            C.append(np.hstack([c[i].real[:, np.newaxis], c[i].imag[:, np.newaxis]]))
-    A = spla.block_diag(*A)
-    B = np.vstack(B)
-    C = np.hstack(C)
-    return LTIModel.from_matrices(A, B, C)
+    op = ZeroOperator(range, source)
+    if not parameters:
+        return op
+    zero = LincombParameterFunctional(
+        [ProjectionParameterFunctional(name, size=size, index=0) for name, size in parameters.items()],
+        [0.] * len(parameters))
+    return LincombOperator([op], [zero])
 
 
 class StepFunction(Function):

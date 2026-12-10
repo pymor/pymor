@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Modal truncation reductor."""
+
 import bisect
 
 import numpy as np
@@ -124,6 +126,11 @@ class MTReductor(BasicObject):
                 poles, ev_l, ev_r = spla.eig(A, E, left=True)
                 rev = fom.A.source.from_numpy(ev_r)
                 lev = fom.A.source.from_numpy(ev_l)
+
+            # scale left eigenvectors so that w^H E v = 1 (eig normalizes w and v to unit Euclidean
+            # norm not w.r.t. E). Thus W^T E V would not be diagonal for complex pairs
+            lev.scal(1 / lev.pairwise_inner(rev, product=fom.E).conj())
+
             if which == 'SM':
                 dominance = np.abs(poles)
             elif which == 'LR':
@@ -131,7 +138,6 @@ class MTReductor(BasicObject):
             else:
                 absres = np.empty(len(poles))
                 for i in range(len(poles)):
-                    lev[i].scal(1 / lev[i].inner(fom.E.apply(rev[i]))[0][0])
                     b_norm = fom.B.apply_adjoint(lev[i]).norm()[0]
                     c_norm = fom.C.apply(rev[i]).norm()[0]
                     absres[i] = b_norm * c_norm
@@ -155,6 +161,7 @@ class MTReductor(BasicObject):
                 dominance = -np.array(absres)
         idx = np.where(poles.imag >= 0)[0]
         poles = poles[idx]
+        dominance = dominance[idx]
         rev = rev[idx]
         lev = lev[idx]
 

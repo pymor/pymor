@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Assembly of linear combinations of |Operators|. Called by |LincombOperator|."""
+
 from itertools import chain
 
 import numpy as np
@@ -29,13 +31,15 @@ from pymor.vectorarrays.constructions import cat_arrays
 
 
 def assemble_lincomb(operators, coefficients, solver=None, name=None):
-    """Try to assemble a linear combination of the given operators.
+    r"""Try to assemble a linear combination of the given operators.
 
-    Returns a new |Operator| which represents the sum ::
+    Returns a new |Operator| which represents the sum
 
-        c_1*O_1 + ... + c_N*O_N
+    .. math::
 
-    where `O_i` are |Operators| and `c_i` scalar coefficients.
+        \sum_{i=1}^N c_i O_i,
+
+    where :math:`O_i` are |Operators| and :math:`c_i` scalar coefficients.
 
     This function is called in the
     :meth:`~pymor.operators.constructions.LincombOperator.assemble` method of
@@ -48,9 +52,9 @@ def assemble_lincomb(operators, coefficients, solver=None, name=None):
     Parameters
     ----------
     operators
-        List of |Operators| `O_i` whose linear combination is formed.
+        List of |Operators| :math:`O_i` whose linear combination is formed.
     coefficients
-        List of the corresponding linear coefficients `c_i`.
+        List of the corresponding linear coefficients :math:`c_i`.
     solver
         |Solver| for the assembled operator.
     name
@@ -270,7 +274,7 @@ class AssembleLincombRules(RuleTable):
             elif isinstance(op, LowRankUpdatedOperator):
                 new_ops.append(op.operators[0])
                 new_coeffs.append(coeff * op.coefficients[0])
-                new_lr_ops.append(op.operators[1])
+                new_lr_ops.append(op.lr_operator)
                 new_lr_coeffs.append(coeff * op.coefficients[1])
             else:
                 new_ops.append(op)

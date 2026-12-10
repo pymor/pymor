@@ -2,40 +2,37 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Instationary problem descriptions."""
+
 from pymor.parameters.base import ParameterSpace, ParametricObject
 from pymor.tools.frozendict import FrozenDict
 
 
 class InstationaryProblem(ParametricObject):
-    """Instationary problem description.
+    r"""Instationary problem description.
 
-    This class describes an instationary problem of the form ::
+    This class describes an instationary problem of the form
 
-    |    ∂_t u(x, t, μ) + A(u(x, t, μ), t, μ) = f(x, t, μ),
-    |                              u(x, 0, μ) = u_0(x, μ)
+    .. math::
 
-    where A, f are given by the problem's `stationary_part` and
-    t is allowed to vary in the interval [0, T].
+        \partial_t u(x, t, \mu) + A(u(x, t, \mu), t, \mu) &= f(x, t, \mu), \\
+                                              u(x, 0, \mu) &= u_0(x, \mu),
+
+    where :math:`A, f` are given by the problem's `stationary_part` and
+    :math:`t` is allowed to vary in the interval :math:`[0, T]`.
 
     Parameters
     ----------
     stationary_part
         The stationary part of the problem.
     initial_data
-        |Function| providing the initial values u_0.
+        |Function| providing the initial values :math:`u_0`.
     T
-        The final time T.
+        The final time :math:`T`.
     parameter_ranges
         Ranges of interest for the |Parameters| of the problem.
     name
         Name of the problem.
-
-    Attributes
-    ----------
-    T
-    stationary_part
-    parameter_ranges
-    name
     """
 
     def __init__(self, stationary_part, initial_data, T=1., parameter_ranges=None, name=None):

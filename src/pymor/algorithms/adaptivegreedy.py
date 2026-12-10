@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Greedy basis generation with adaptively refined training sets."""
+
 import time
 from fractions import Fraction
 

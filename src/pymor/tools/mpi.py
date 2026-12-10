@@ -2,9 +2,9 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module provides helper methods to use pyMOR in parallel with MPI.
+"""Helper methods for using pyMOR in parallel with MPI.
 
-Executing this module will run :func:`event_loop` on all MPI ranks
+When executed as a script, :func:`event_loop` is run on all MPI ranks
 except for rank 0 where either a given script is executed::
 
     mpirun -n 16 python -m pymor.tools.mpi /path/to/script
@@ -28,7 +28,7 @@ as first argument) simultaneously on all MPI ranks (including
 rank 0). Calling :func:`quit` will exit :func:`event_loop` on
 all MPI ranks.
 
-Additionally, this module provides several helper methods which are
+Additionally, several helper methods are provided which are
 intended to be used in conjunction with :func:`call`: :func:`mpi_info`
 will print a summary of all active MPI ranks, :func:`run_code`
 will execute the given code string on all MPI ranks,
@@ -52,6 +52,8 @@ first argument.
 """
 
 import sys
+from collections.abc import Callable
+from typing import Any
 
 from packaging.version import Version
 
@@ -130,7 +132,7 @@ def event_loop():
             traceback.print_exception(*sys.exc_info())
 
 
-def call(method, *args, **kwargs):
+def call[**P, R](method: Callable[P, R | None], *args: P.args, **kwargs: P.kwargs) -> R:
     """Execute method on all MPI ranks.
 
     Assuming :func:`event_loop` is running on all MPI ranks
@@ -151,11 +153,15 @@ def call(method, *args, **kwargs):
     -------
     The return value of `method` on rank 0.
     """
+    # Functions executed via `call` usually only return a meaningful value on rank 0
+    # and `None` on all other ranks. Hence, `None` is stripped from the return type.
+    # The early return below only happens when MPI is not in use or the event loop
+    # has already been quit, in which case no result can be computed anyway.
     assert rank0
     if finished:
-        return
+        return  # type: ignore
     comm.bcast((method, args, kwargs), root=0)
-    return method(*args, **kwargs)
+    return method(*args, **kwargs)  # type: ignore
 
 
 def quit():
@@ -206,7 +212,7 @@ def import_module(path):
     __import__(path)
 
 
-def function_call(f, *args, **kwargs):
+def function_call[R](f: Callable[..., R], *args: Any, **kwargs: Any) -> R:
     """Execute the function `f` with given arguments.
 
     Intended to be used in conjunction with :func:`call`.

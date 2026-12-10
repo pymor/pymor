@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Immutable dictionaries."""
+
 # The following implementation is based on
 # https://code.activestate.com/recipes/414283-frozen-dictionaries/
 
@@ -13,6 +15,7 @@ class FrozenDict(dict):
 
     @property
     def _blocked_attribute(self):
+        """Not available, as the dictionary is immutable."""
         raise AttributeError(f'A {type(self).__name__} cannot be modified.')
 
     __delitem__ = __setitem__ = clear = _blocked_attribute

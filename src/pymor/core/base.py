@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module provides base classes from which most classes in pyMOR inherit.
+"""Base classes from which most classes in pyMOR inherit.
 
 The purpose of these classes is to provide some common functionality for
 all objects in pyMOR. The most notable features provided by :class:`BasicObject`
@@ -11,7 +11,7 @@ are the following:
     1. :class:`BasicObject` sets class :class:`UberMeta` as metaclass
        which itself inherits from :class:`abc.ABCMeta`. Thus it is possible
        to define interface classes with abstract methods using the
-       :func:`abstractmethod` decorator. There are also decorators for
+       :func:`~abc.abstractmethod` decorator. There are also decorators for
        abstract class methods, static methods, and properties.
     2. Using metaclass magic, each *class* deriving from :class:`BasicObject`
        comes with its own :mod:`~pymor.core.logger` instance accessible through its `logger`
@@ -51,18 +51,14 @@ functionality:
 import abc
 import inspect
 import uuid
+from abc import abstractmethod as abstractmethod  # explicit re-export so that type checkers recognize it
 from collections.abc import Callable
 from types import MethodType
-from typing import TYPE_CHECKING, Any, Concatenate, Generic, ParamSpec, TypeVar, overload
+from typing import TYPE_CHECKING, Any, Concatenate, Self, overload
 
 from pymor.core import logger
 from pymor.core.exceptions import ConstError
 from pymor.tools.formatrepr import _format_generic, format_repr
-
-try:
-    from typing import Self
-except ImportError:
-    Self = TypeVar('Self', bound='classinstancemethod')
 
 NoneType = type(None)
 
@@ -126,30 +122,19 @@ class UberMeta(abc.ABCMeta):
 
 
 class BasicObject(metaclass=UberMeta):
-    """Base class for most classes in pyMOR.
+    """Base class for most classes in pyMOR."""
 
-    Attributes
-    ----------
-    logger
-        A per-class instance of :class:`logging.Logger` with the class
-        name as prefix.
-    logging_disabled
-        `True` if logging has been disabled.
-    uid
-        A unique id for each instance. The uid is obtained by using
-        :class:`UID` and is unique for all pyMOR objects ever created.
-    name
-        Name of the object.
-    """
-
-    name = None
+    name: str | None = None
+    """Name of the object."""
 
     @property
     def logging_disabled(self):
+        """`True` if logging has been disabled."""
         return self._logger is logger.dummy_logger
 
     @property
     def logger(self):
+        """A per-class instance of :class:`logging.Logger` with the class name as prefix."""
         return self._logger
 
     def disable_logging(self, doit=True):
@@ -167,6 +152,11 @@ class BasicObject(metaclass=UberMeta):
 
     @property
     def uid(self):
+        """A unique id for each instance.
+
+        The uid is obtained by using :class:`~pymor.core.base.UID` and is unique for all pyMOR
+        objects ever created.
+        """
         if self._uid is None:
             self._uid = UID()
         return self._uid.uid
@@ -178,18 +168,12 @@ class BasicObject(metaclass=UberMeta):
         return format_repr(self)
 
 
-abstractmethod = abc.abstractmethod
 abstractproperty = abc.abstractproperty
 abstractclassmethod = abc.abstractclassmethod
 abstractstaticmethod = abc.abstractstaticmethod
 
 
-P = ParamSpec('P')
-
-R = TypeVar('R')
-
-
-class classinstancemethod(Generic[P, R]): # noqa: N801
+class classinstancemethod[**P, R]: # noqa: N801
 
     def __init__(self, cls_meth: Callable[Concatenate[Any, P], R]):
         self.cls_meth: Callable[Concatenate[Any, P], R] = cls_meth

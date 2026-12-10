@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Wrapper for MPI distributed |Solvers|."""
+
 from pymor.solvers.interface import Solver
 from pymor.tools import mpi
 from pymor.vectorarrays.mpi import _indexed

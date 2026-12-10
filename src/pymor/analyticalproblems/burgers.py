@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Burgers-type problems."""
+
 from pymor.analyticalproblems.domaindescriptions import CircleDomain, LineDomain, RectDomain, TorusDomain
 from pymor.analyticalproblems.elliptic import StationaryProblem
 from pymor.analyticalproblems.functions import ConstantFunction, ExpressionFunction
@@ -9,26 +11,28 @@ from pymor.analyticalproblems.instationary import InstationaryProblem
 
 
 def burgers_problem(v=1., circle=True, initial_data_type='sin', parameter_range=(1., 2.)):
-    """One-dimensional Burgers-type problem.
+    r"""One-dimensional Burgers-type problem.
 
-    The problem is to solve ::
+    The problem is to solve
 
-        ∂_t u(x, t, μ)  +  ∂_x (v * u(x, t, μ)^μ) = 0
-                                       u(x, 0, μ) = u_0(x)
+    .. math::
 
-    for u with t in [0, 0.3] and x in [0, 2].
+        \partial_t u(x, t, \mu) + \partial_x (v \, u(x, t, \mu)^\mu) &= 0, \\
+                                                  u(x, 0, \mu) &= u_0(x),
+
+    for :math:`u` with :math:`t \in [0, 0.3]` and :math:`x \in [0, 2]`.
 
     Parameters
     ----------
     v
-        The velocity v.
+        The velocity :math:`v`.
     circle
         If `True`, impose periodic boundary conditions. Otherwise Dirichlet left,
         outflow right.
     initial_data_type
         Type of initial data (`'sin'` or `'bump'`).
     parameter_range
-        The interval in which μ is allowed to vary.
+        The interval in which :math:`\mu` is allowed to vary.
     """
     assert initial_data_type in ('sin', 'bump')
 
@@ -66,28 +70,30 @@ def burgers_problem(v=1., circle=True, initial_data_type='sin', parameter_range=
 
 
 def burgers_problem_2d(vx=1., vy=1., torus=True, initial_data_type='sin', parameter_range=(1., 2.)):
-    """Two-dimensional Burgers-type problem.
+    r"""Two-dimensional Burgers-type problem.
 
-    The problem is to solve ::
+    The problem is to solve
 
-        ∂_t u(x, t, μ)  +  ∇ ⋅ (v * u(x, t, μ)^μ) = 0
-                                       u(x, 0, μ) = u_0(x)
+    .. math::
 
-    for u with t in [0, 0.3], x in [0, 2] x [0, 1].
+        \partial_t u(x, t, \mu) + \nabla \cdot (v \, u(x, t, \mu)^\mu) &= 0, \\
+                                                   u(x, 0, \mu) &= u_0(x),
+
+    for :math:`u` with :math:`t \in [0, 0.3]`, :math:`x \in [0, 2] \times [0, 1]`.
 
     Parameters
     ----------
     vx
-        The x component of the velocity vector v.
+        The :math:`x` component of the velocity vector :math:`v`.
     vy
-        The y component of the velocity vector v.
+        The :math:`y` component of the velocity vector :math:`v`.
     torus
         If `True`, impose periodic boundary conditions. Otherwise,
         Dirichlet left and bottom, outflow top and right.
     initial_data_type
         Type of initial data (`'sin'` or `'bump'`).
     parameter_range
-        The interval in which μ is allowed to vary.
+        The interval in which :math:`\mu` is allowed to vary.
     """
     assert initial_data_type in ('sin', 'bump')
 

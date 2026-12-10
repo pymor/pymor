@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Interface for |Models|."""
+
 from functools import cached_property
 
 import numpy as np
@@ -21,26 +23,22 @@ class Model(CacheableObject, ParametricObject):
     Furthermore, models can be
     :meth:`solved <Model.solve>` for given
     |parameter values| resulting in a solution |VectorArray|.
-
-    Attributes
-    ----------
-    solution_space
-        |VectorSpace| of the solution |VectorArrays| returned by :meth:`solve`.
-    dim_output
-        Dimension of the model output returned by :meth:`output`. 0 if the
-        model has no output.
-    linear
-        `True` if the model describes a linear problem.
-    products
-        Dict of inner product operators associated with the model.
-    order
-        Dimension of the `solution_space`.
     """
 
     solution_space = None
+    """|VectorSpace| of the solutions returned by :meth:`~pymor.models.interface.Model.solve`."""
+
     dim_output = 0
+    """The number of outputs."""
+
     linear = False
+    """`True` if the model describes a linear problem."""
+
     products = FrozenDict()
+    """Dict of inner product operators associated with the model."""
+
+    dim_input: int
+    """The number of inputs."""
 
     def __init__(self, dim_input=0, products=None, error_estimator=None, visualizer=None,
                  name=None):
@@ -60,6 +58,7 @@ class Model(CacheableObject, ParametricObject):
 
     @property
     def order(self):
+        """Dimension of the `solution_space`."""
         return self.solution_space.dim
 
     @cached_property
@@ -109,6 +108,7 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
         kwargs
             Additional keyword arguments to select further quantities that should
@@ -250,6 +250,7 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
         return_error_estimate
             If `True`, also return an error estimate for the computed solution.
@@ -284,6 +285,7 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
         return_error_estimate
             If `True`, also return an error estimate for the computed output.
@@ -324,6 +326,7 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
 
         Returns
@@ -349,6 +352,7 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
 
         Returns
@@ -388,6 +392,7 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
 
         Returns
@@ -425,6 +430,7 @@ class Model(CacheableObject, ParametricObject):
             a |Function| with `dim_domain == 1` and `shape_range == (self.dim_input,)`
             mapping time to input, or a `str` expression with `t` as variable that
             can be used to instantiate an |ExpressionFunction| of this type.
+            For inputs given at discrete time points, use a |TimeDiscreteFunction|.
             Can be `None` if `self.dim_input == 0`.
 
         Returns

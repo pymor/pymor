@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Pretty-printing of |NumPy arrays|."""
+
 import numpy as np
 
 from pymor.core.defaults import defaults

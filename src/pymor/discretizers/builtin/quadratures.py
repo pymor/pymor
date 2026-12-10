@@ -2,13 +2,15 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Quadrature rules."""
+
 from itertools import chain
 
 import numpy as np
 
 
 class GaussQuadratures:
-    """Gauss quadrature on the interval [0, 1]."""
+    """Gauss quadrature on the interval :math:`[0, 1]`."""
 
     @classmethod
     def maxpoints(cls):

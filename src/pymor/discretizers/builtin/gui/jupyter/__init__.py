@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module provides plotting support inside the Jupyter notebook."""
+"""Visualization of |Grid| data in Jupyter notebooks."""
 
 from packaging.version import parse as parse_version
 
@@ -17,7 +17,7 @@ def get_visualizer(backend='prefer_k3d'):
     if backend == 'prefer_k3d':
         if config.HAVE_K3D:
             import k3d
-            if parse_version('2.15.4') <= parse_version(k3d.__version__) < parse_version('3'):
+            if parse_version(k3d.__version__) >= parse_version('3'):
                 backend = 'k3d'
             else:
                 backend = 'MPL'

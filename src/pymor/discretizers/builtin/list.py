@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Convert |Models| to use |ListVectorArray|-based |Operators|."""
+
 from pymor.algorithms.preassemble import preassemble
 from pymor.algorithms.rules import RuleNotMatchingError, RuleTable, match_always, match_class
 from pymor.models.interface import Model

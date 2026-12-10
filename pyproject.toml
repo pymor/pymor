@@ -9,17 +9,18 @@ description = "Library for building model order reduction applications with Pyth
 readme = "README.md"
 license = "BSD-2-Clause AND BSD-3-Clause"
 license-files = ["LICENSE.txt", "LICENSES_bundled.txt"]
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 authors = [
-  {name = "pyMOR developers", email = "main.developers@pymor.org"},
+  { name = "pyMOR developers", email = "main.developers@pymor.org" },
 ]
 maintainers = [
-  {name = "Stephan Rave", email = "stephan.rave@uni-muenster.de"},
+  { name = "Hendrik Kleikamp", email = "hendrik.kleikamp@uni-graz.at" },
+  { name = "Petar Mlinarić", email = "petar.mlinaric@math.hr" },
+  { name = "Stephan Rave", email = "stephan.rave@uni-muenster.de" },
+  { name = "Sven Ullmann", email = "sven.ullmann@uni-muenster.de" },
 ]
 classifiers = [
   "Intended Audience :: Science/Research",
-  "Programming Language :: Python :: 3.10",
-  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
@@ -28,13 +29,13 @@ classifiers = [
 dependencies = [
   "cyclopts",
   "diskcache",
-  "matplotlib>=3.5.0",
-  "numpy>=1.21,!=1.25.0", # 1.25.0 crashes CI
+  "matplotlib>=3.7.3",
+  "numpy>=1.26.0",
   "packaging",
   "pillow",
   "pygments",
   "qtpy>=2.3.1",
-  "scipy>=1.8,!=1.15.0,!=1.15.1,!=1.15.2",
+  "scipy>=1.11.2,!=1.15.0,!=1.15.1,!=1.15.2",
   "threadpoolctl",
 ]
 
@@ -47,15 +48,13 @@ docs = [
 # to avoid pip-compile include pymor itself as a dependency, why is happening
 # when recursive extras are used within recursive extras
 docs-additional = [
-  "astroid<4", # astroid 4 is incompatible with the pinned sphinx/autoapi version
   "bash_kernel",
   "docutils",
   "myst-nb>=0.16",
   "pybind11[global]",
   "python-slugify",
-  "sphinx-autoapi==3.1.2",
   "sphinx-material",
-  "sphinx==7.3.7",
+  "sphinx==9.1.1", # newest version supporting Python 3.12
   "sphinxcontrib-bibtex",
 ]
 ci-conda = [
@@ -68,15 +67,16 @@ dev = [
   "pytest-cov",
   "pytest-datadir",
   "pytest>=7.2.1", # 7.2.0 causes format_source tests to fail due to wrong paths in co_filename
-  "ruff==0.15.20", # our linter of choice
-  "conda_lock==2.5.7", # needed for make ci_conda_requirements
+  "ruff==0.16.10", # our linter of choice
+  "scipy-stubs", # type stubs for SciPy, used by type checkers
+  "conda_lock==4.1.0", # needed for make ci_conda_requirements
   "hatch", # build frontend for building and publishing pyMOR images
   "uv", # to build requirements files
 ]
 # ## Optional dependencies for MOR algorithms
 # dependencies for deep-learning based MOR methods
 ann = [
-  "torch>=1.11.0",
+  "torch>=2.2.0",
 ]
 # dense matrix equation solver for system-theoretic methods and H-infinity norm calculation
 # requires OpenBLAS headers and a Fortran compiler
@@ -104,7 +104,7 @@ jupyter = [
   "ipywidgets>7",
   "jupyterlab",
   "jupyterlab-myst",
-  "k3d>=2.15.2,<3",
+  "k3d>=3",
   "notebook",
 ]
 # VTK output for builtin discretizations
@@ -129,10 +129,14 @@ scikit-fem = [
 scikit-learn = [
   "scikit-learn",
 ]
+# cached file download
+pooch = [
+  "pooch",
+]
 # # Meta dependencies
 # install all optional dependencies, except those requiring a compiler toolchain to build
 full = [
-  "pymor[slycot,ann,ipyparallel,gui,jupyter,vtk,gmsh,scikit-fem]",
+  "pymor[slycot,ann,ipyparallel,gui,jupyter,vtk,gmsh,scikit-fem,pooch]",
 ]
 # install all optional dependencies, including those requiring a compiler toolchain to build
 full-compiled = [
@@ -199,6 +203,20 @@ packages = [
 
 [tool.hatch.version]
 path = "src/pymor/__init__.py"
+
+[tool.mypy]
+# allow redefining unannotated variables with a different type (same as pyrefly)
+allow_redefinition = true
+
+[tool.pyrefly.errors]
+# Subclasses narrow the type of attributes declared in base classes, e.g. NumpyMatrixBasedOperator
+# declares `source: NumpyVectorSpace` where Operator declares `source: VectorSpace[S]`. For mutable
+# attributes this is unsound in general, as a different value could be assigned via the base class.
+# However, pyMOR's ImmutableObjects (e.g., Operators, VectorSpaces, Models) cannot be modified after
+# __init__, so these covariant overrides are safe. (mypy allows them by default.)
+# Once PEP 767 (ReadOnly attributes) is supported, the attributes should be annotated with
+# ReadOnly[...] and this setting can be removed.
+bad-override-mutable-attribute = false
 
 [tool.pytest.ini_options]
 pythonpath = "src"
@@ -271,6 +289,7 @@ ignore = [
   "N802", # function name should be lowercase
   "N803", # argument name should be lowercase (we use single capital letters everywhere for vectorarrays)
   "N806", # same for variables in function
+  "PGH003", # Use specific rule codes when ignoring type issues
   "PT011", # pytest.raises(Exception) is too broad
   "PT012", # pytest.raises() block should contain a single simple statement
   "PT015", # assertion always fails, replace with `pytest.fail()`

@@ -2,12 +2,15 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-from collections.abc import Iterable, Mapping
+"""Definition of algorithms via |RuleTables|."""
+
+from collections.abc import Callable, Iterable, Mapping
 from weakref import WeakValueDictionary
 
 import numpy as np
 
 from pymor.core.base import BasicObject, UberMeta, abstractmethod, classinstancemethod
+from pymor.core.config import config
 from pymor.core.exceptions import NoMatchingRuleError, RuleNotMatchingError
 from pymor.operators.interface import Operator
 from pymor.tools.formatsrc import format_source, print_source
@@ -24,12 +27,10 @@ class rule:
 
     If an action is decorated by multiple rules, all these rules
     must match for the action to apply.
-
-    Attributes
-    ----------
-    action
-        Method to call in case the rule matches.
     """
+
+    action: Callable
+    """Method to call in case the rule matches."""
 
     def __call__(self, action):
         if isinstance(action, rule):
@@ -62,6 +63,9 @@ class rule:
         print_source(self.action)
 
     def __repr__(self):
+        # in the docs, show rules by their name (e.g. in the value of RuleTable.rules)
+        if config.building_docs:
+            return self.action.__name__
         return format_source(self.action)
 
     @property
@@ -196,12 +200,10 @@ class RuleTable(BasicObject, metaclass=RuleTableMeta):
     ----------
     use_caching
         If `True`, cache results of :meth:`apply`.
-
-    Attributes
-    ----------
-    rules
-        `list` of all defined |rules|.
     """
+
+    rules: list[rule]
+    """`list` of all defined |rules|."""
 
     def __init__(self, use_caching=False):
         self.use_caching = use_caching
@@ -378,7 +380,7 @@ class RuleTable(BasicObject, metaclass=RuleTableMeta):
             2. `a` is a `dict` and each of its values is either an |Operator| or `None`.
             3. `a` is a `list` or `tuple` and each of its elements is either an |Operator|
                or `None`.
-            4. `a` is an 'np.ndarray` of `dtype=object` and each of its elements is either
+            4. `a` is an `np.ndarray` of `dtype=object` and each of its elements is either
                an |Operator| or `None`.
         """
         # Note: we return a list instead of a set (as was done previously) to ensure

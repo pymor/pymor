@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Kernels for VKOGA."""
+
 import numpy as np
 
 from pymor.algorithms.ml.base_estimator import BaseEstimator
@@ -11,7 +13,7 @@ class GaussianKernel(BaseEstimator):
     r"""Standalone Gaussian (RBF) kernel with scikit-learn-like interface.
 
     .. math::
-        k(x, y) = \exp(-||x - y||_2^2 / (2 l^2))
+        k(x, y) = \exp(-\|x - y\|_2^2 / (2 l^2))
 
     where :math:`l` is the length scale parameter.
 

@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""Module for SVD method of operators represented by |VectorArrays|."""
+"""SVD methods for operators represented by |VectorArrays|."""
 
 import numpy as np
 import scipy.linalg as spla

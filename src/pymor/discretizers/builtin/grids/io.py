@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Conversion of |Grid| data to meshio meshes."""
+
 from pymor.core.config import config
 from pymor.discretizers.builtin.grids import referenceelements
 from pymor.discretizers.builtin.grids.constructions import flatten_grid

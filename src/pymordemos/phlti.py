@@ -9,6 +9,7 @@ import numpy as np
 from cyclopts import App
 from matplotlib import pyplot as plt
 
+from pymor.algorithms.to_matrix import to_matrix
 from pymor.models.examples import msd_example
 from pymor.models.iosys import PHLTIModel
 from pymor.operators.numpy import NumpyMatrixOperator
@@ -17,11 +18,46 @@ from pymor.reductors.h2 import IRKAReductor
 from pymor.reductors.ph.ph_irka import PHIRKAReductor
 from pymor.reductors.spectral_factor import SpectralFactorReductor
 
-app = App(help_on_error=True)
+TAGS = ('instationary', 'linear', 'system-theoretic', 'structure-preserving')
+
+app = App(help_on_error=True, help_format='plaintext')
+
+def ph_properties(model):
+    """Check the three defining properties of a pH system."""
+    densify = lambda op: to_matrix(op, format='dense')
+    J, R, G, P, S, N, E, Q = map(densify, (model.J, model.R, model.G, model.P, model.S, model.N, model.E, model.Q))
+    H = Q.T @ E
+    Gamma = np.block([[J, G], [-G.T, N]])
+    W = np.block([[R, P], [P.T, S]])
+
+    assert np.allclose(np.abs(H - H.T).max(), 0), 'H is not symmetric'
+    assert np.linalg.eigvalsh((H + H.T) / 2).min() > -1e-13, 'H is not positive definite'
+    assert np.allclose(np.abs(Gamma + Gamma.T).max(), 0), 'Gamma is not skew-symmetric'
+    assert np.linalg.eigvalsh((W + W.T)/2).min() > -1e-13, 'W is not positive semidefinite'
+
 
 @app.default
 def main(n: int = 100, m: int = 2, max_reduced_order: int = 20):
-    """MOR for a port-Hamiltonian system.
+    r"""MOR for a port-Hamiltonian system.
+
+    This demo compares several model order reduction methods for a port-Hamiltonian
+    mass-spring-damper system (see :func:`~pymor.models.examples.msd_example`) of
+    order :math:`n` with :math:`m` inputs and outputs. The compared methods are
+
+    - balanced truncation (BT, :class:`~pymor.reductors.bt.BTReductor`),
+    - positive-real balanced truncation (PRBT, :class:`~pymor.reductors.bt.PRBTReductor`),
+    - the iterative rational Krylov algorithm (IRKA, :class:`~pymor.reductors.h2.IRKAReductor`),
+    - port-Hamiltonian IRKA (pH-IRKA, :class:`~pymor.reductors.ph.ph_irka.PHIRKAReductor`)
+      in its standard and energy-stable variants, and
+    - passivity-preserving reduction via spectral factorization
+      (:class:`~pymor.reductors.spectral_factor.SpectralFactorReductor`).
+
+    For each method, the relative :math:`\mathcal{H}_2`-error of the reduced models is plotted
+    against the reduced order, and the computation times are printed.
+
+    See :doc:`/tutorial_ph` for an introduction to port-Hamiltonian systems and
+    structure-preserving model order reduction. For structure-preserving model order reduction
+    of Hamiltonian systems without ports, see :ref:`cyclopts-pymor-demo-symplectic_wave_equation`.
 
     Parameters
     ----------
@@ -49,8 +85,7 @@ def main(n: int = 100, m: int = 2, max_reduced_order: int = 20):
     phirka = PHIRKAReductor(fom).reduce
     spectral_factor = SpectralFactorReductor(fom)
     def spectral_factor_reduce(r):
-        return spectral_factor.reduce(
-            lambda spectral_factor, mu : IRKAReductor(spectral_factor,mu).reduce(r))
+        return spectral_factor.reduce(lambda spectral_factor, mu : IRKAReductor(spectral_factor,mu).reduce(r))
 
     reductors = {
         'BT': bt,
@@ -60,6 +95,7 @@ def main(n: int = 100, m: int = 2, max_reduced_order: int = 20):
         'pH-IRKA_energy_stable': phirka_energy_stable,
         'spectral_factor': spectral_factor_reduce,
     }
+
     markers = {
         'BT': '.',
         'PRBT': 'x',
@@ -81,6 +117,9 @@ def main(n: int = 100, m: int = 2, max_reduced_order: int = 20):
             if name in ('PRBT', 'spectral_factor'):
                print('Converting ROM to PHLTIModel.')
                rom = PHLTIModel.from_passive_LTIModel(rom)
+
+            if name in ('PRBT', 'pH-IRKA', 'spectral_factor'):
+                ph_properties(rom)
 
             h2_errors[i, j] = (rom - fom).h2_norm() / fom.h2_norm()
         t1 = perf_counter()

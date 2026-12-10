@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""|Grid| manipulation algorithms."""
+
 import numpy as np
 
 from pymor.discretizers.builtin.grids.rect import RectGrid
@@ -11,11 +13,12 @@ from pymor.tools.floatcmp import float_cmp
 
 
 def flatten_grid(grid):
-    """Flatten a |Grid|.
+    r"""Flatten a |Grid|.
 
     This method is used by our visualizers to render n-dimensional grids which cannot
-    be embedded into R^n by duplicating vertices which would have to be mapped to multiple
-    points at once (think of grids on rectangular domains with identified edges).
+    be embedded into :math:`\mathbb{R}^n` by duplicating vertices which would have to be
+    mapped to multiple points at once (think of grids on rectangular domains with identified
+    edges).
 
     Parameters
     ----------

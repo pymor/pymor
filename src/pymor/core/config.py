@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Detection of optional dependencies and runtime configuration."""
+
 import os
 import platform
 import sys
@@ -80,8 +82,8 @@ def is_scipy_mkl():
 def _get_threadpool_internal_api(module):
     from subprocess import run
     result = run(
-        [sys.executable, '-c', f'from threadpoolctl import threadpool_info as tpi; import {module};\n'
-                                'for d in tpi(): print(d["internal_api"])'],
+        [sys.executable, '-c', (f'from threadpoolctl import threadpool_info as tpi; import {module};\n'
+                                'for d in tpi(): print(d["internal_api"])')],
         capture_output=True
     )
     return {x.strip() for x in result.stdout.decode().split('\n') if x.strip()}
@@ -157,6 +159,7 @@ _PACKAGES = {
     'MPI': lambda: import_module('mpi4py.MPI') and import_module('mpi4py').__version__,
     'NGSOLVE': _get_version('ngsolve', True),
     'NUMPY': _get_version('numpy', True),
+    'POOCH': _get_version('pooch'),
     'PYTEST': _get_version('pytest'),
     'QT': _get_qt_version,
     'QTOPENGL': lambda: bool(_get_qt_version() and import_module('qtpy.QtOpenGL')),
@@ -177,6 +180,9 @@ class Config:
     def __init__(self):
         self.PYTHON_VERSION = f'{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}'
         self.disabled = set(os.environ.get('PYMOR_CONFIG_DISABLE', '').upper().split())
+        # when building the docs, missing dependencies are mocked, so modules requiring them
+        # can still be imported and documented
+        self.building_docs = bool(os.environ.get('PYMOR_DOCS_BUILD'))
 
     @property
     def version(self):
@@ -185,7 +191,7 @@ class Config:
 
     def require(self, dependency):
         dependency = dependency.upper()
-        if not getattr(self, f'HAVE_{dependency}'):
+        if not getattr(self, f'HAVE_{dependency}') and not self.building_docs:
             if dependency == 'QT':
                 raise QtMissingError
             elif dependency == 'SKLEARN':

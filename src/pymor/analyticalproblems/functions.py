@@ -2,6 +2,8 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""|Parameter|-dependent analytical functions."""
+
 from numbers import Number
 
 import numpy as np
@@ -16,11 +18,13 @@ from pymor.tools.random import get_rng
 
 
 class Function(ParametricObject):
-    """Interface for |Parameter| dependent analytical functions.
+    r"""Interface for |Parameter| dependent analytical functions.
 
-    Every |Function| is a map of the form ::
+    Every |Function| is a map of the form
 
-       f(μ): Ω ⊆ R^d -> R^(shape_range)
+    .. math::
+
+        f(\mu)\colon \Omega \subseteq \mathbb{R}^d \to \mathbb{R}^{\mathtt{shape\_range}}
 
     The returned values are |NumPy arrays| of arbitrary (but fixed)
     shape. Note that NumPy distinguishes between one-dimensional
@@ -29,22 +33,23 @@ class Function(ParametricObject):
     expect scalar-valued functions to have `shape_range == ()`.
 
     While the function might raise an error if it is evaluated
-    for an argument not in the domain Ω, the exact behavior is left
+    for an argument not in the domain :math:`\Omega`, the exact behavior is left
     undefined.
 
-    Functions are vectorized in the sense, that if `x.ndim == k`, then ::
+    Functions are vectorized in the sense, that if `x.ndim == k`, then
 
-       f(x, μ)[i0, i1, ..., i(k-2)] == f(x[i0, i1, ..., i(k-2)], μ).
+    .. math::
 
-    In particular, `f(x, μ).shape == x.shape[:-1] + shape_range`.
+        f(x, \mu)[i_0, i_1, \ldots, i_{k-2}] = f(x[i_0, i_1, \ldots, i_{k-2}], \mu).
 
-    Attributes
-    ----------
-    dim_domain
-        The dimension d > 0.
-    shape_range
-        The shape of the function values.
+    In particular, `f(x, mu).shape == x.shape[:-1] + shape_range`.
     """
+
+    dim_domain: int
+    """The dimension :math:`d > 0`."""
+
+    shape_range: tuple[int, ...]
+    """The shape of the function values."""
 
     @abstractmethod
     def evaluate(self, x, mu=None):
@@ -153,18 +158,20 @@ class Function(ParametricObject):
 
 
 class ConstantFunction(Function):
-    """A constant |Function|.
+    r"""A constant |Function|.
 
-    Defined as ::
+    Defined as
 
-        f: R^d -> R^shape(c), f(x) = c
+    .. math::
+
+        f\colon \mathbb{R}^d \to \mathbb{R}^{\mathtt{shape}(c)}, \quad f(x) = c.
 
     Parameters
     ----------
     value
-        The constant c.
+        The constant :math:`c`.
     dim_domain
-        The dimension d.
+        The dimension :math:`d`.
     name
         The name of the function.
     """
@@ -361,11 +368,6 @@ class LincombFunction(Function):
         either be a fixed number or a |ParameterFunctional|.
     name
         Name of the function.
-
-    Attributes
-    ----------
-    functions
-    coefficients
     """
 
     def __init__(self, functions, coefficients, name=None):
@@ -405,10 +407,6 @@ class ProductFunction(Function):
         List of |Functions| whose product is formed.
     name
         Name of the function.
-
-    Attributes
-    ----------
-    functions
     """
 
     def __init__(self, functions, name=None):
@@ -426,6 +424,104 @@ class ProductFunction(Function):
     def evaluate(self, x, mu=None):
         assert self.parameters.assert_compatible(mu)
         return np.prod([f(x, mu) for f in self.functions], axis=0)
+
+
+class TimeDiscreteFunction(Function):
+    r"""A |Function| of time given by its values at discrete time points.
+
+    Given time points :math:`t_0 < t_1 < \ldots < t_{n-1}` and values
+    :math:`v_0, \ldots, v_{n-1}`, the function is defined on :math:`[t_0, t_{n-1}]` by
+    interpolating the values. With `interpolation='linear'`, it is the piecewise linear
+    interpolant
+
+    .. math::
+
+        f(t) = v_i + \frac{t - t_i}{t_{i+1} - t_i} (v_{i+1} - v_i), \qquad
+            t_i \leq t \leq t_{i+1}.
+
+    With `interpolation='constant'`, it is piecewise constant, holding each value
+    until the next time point (zero-order hold)
+
+    .. math::
+
+        f(t) = v_i, \qquad t_i \leq t < t_{i+1}, \qquad f(t_{n-1}) = v_{n-1}.
+
+    Evaluating the function outside of :math:`[t_0, t_{n-1}]` raises a :exc:`ValueError`.
+    To account for round-off errors in the time points computed by time-stepping
+    schemes, time points within
+    :math:`\varepsilon = (t_{n-1} - t_0) \cdot \varepsilon_{\mathrm{mach}} \cdot n \cdot 10` of a
+    given time point are treated as equal to it.
+
+    A typical use case is to pass time series data as input to a |Model|::
+
+        t = np.linspace(0, T, nt + 1)
+        u = np.stack([np.sin(4 * t), np.sin(6 * t)], axis=1)  # shape (nt + 1, dim_input)
+        y = fom.output(input=TimeDiscreteFunction(t, u))
+
+    Parameters
+    ----------
+    times
+        One-dimensional array of at least two strictly increasing time points.
+    values
+        |NumPy array| of shape `(len(times),) + shape_range` with the function
+        values at the given time points. To be used as a |Model| input,
+        `values` needs to have shape `(len(times), dim_input)`.
+    interpolation
+        Either `'linear'` or `'constant'`.
+    name
+        The name of the function.
+    """
+
+    dim_domain = 1
+
+    def __init__(self, times, values, interpolation='linear', name=None):
+        times = np.array(times, dtype=float)
+        values = np.array(values)
+        assert times.ndim == 1
+        assert len(times) >= 2
+        assert np.all(np.diff(times) > 0), 'times have to be strictly increasing'
+        assert values.ndim >= 1
+        assert len(values) == len(times)
+        assert interpolation in ('linear', 'constant')
+
+        self.times = times
+        self.values = values
+        self.interpolation = interpolation
+        self.name = name
+
+        self.shape_range = values.shape[1:]
+
+    def _cache_key_reduce(self):
+        return ('TimeDiscreteFunction', self.times, self.values, self.interpolation)
+
+    def __str__(self):
+        return f'{self.name}: t -> {self.interpolation} interpolation of values at {len(self.times)} time points'
+
+    def evaluate(self, x, mu=None):
+        x = np.asarray(x)
+        if x.ndim == 0:
+            x = x.reshape((1,))
+        assert x.ndim > 0
+        assert x.shape[-1] == 1
+        t = x[..., 0]
+
+        times, values = self.times, self.values
+        eps = (times[-1] - times[0]) * np.finfo(np.float64).eps * len(times) * 10
+        if np.any(t < times[0] - eps) or np.any(t > times[-1] + eps):
+            raise ValueError(f'{type(self).__name__} evaluated outside of its time range '
+                             f'[{times[0]}, {times[-1]}]')
+        t = np.clip(t, times[0], times[-1])
+
+        # index i of the interval [t_i, t_{i+1}] containing t, where time points within eps
+        # of t_{i+1} are already assigned to the next interval
+        i = np.searchsorted(times, t + eps, side='right') - 1
+        if self.interpolation == 'constant':
+            return values[i]
+
+        i = np.minimum(i, len(times) - 2)
+        weight = (t - times[i]) / (times[i+1] - times[i])
+        weight = weight.reshape(weight.shape + (1,) * len(self.shape_range))
+        return (1 - weight) * values[i] + weight * values[i+1]
 
 
 class BitmapFunction(Function):

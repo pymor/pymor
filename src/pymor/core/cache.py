@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module provides the caching facilities of pyMOR.
+"""Caching facilities.
 
 Any class that wishes to provide cached method calls should derive from
 :class:`CacheableObject`. Methods which are to be cached can then
@@ -74,7 +74,7 @@ from copy import deepcopy
 from numbers import Number
 from textwrap import wrap
 from types import MethodType
-from typing import Any, TypeVar, cast
+from typing import Any, cast
 
 import diskcache
 import numpy as np
@@ -100,16 +100,10 @@ def _safe_filename(old_name):
 
 
 class CacheRegion:
-    """Base class for all pyMOR cache regions.
-
-    Attributes
-    ----------
-    persistent
-        If `True`, cache entries are kept between multiple
-        program runs.
-    """
+    """Base class for all pyMOR cache regions."""
 
     persistent = False
+    """If `True`, cache entries are kept between multiple program runs."""
 
     def get(self, key):
         """Return cache entry for given key.
@@ -223,6 +217,7 @@ def default_regions(disk_path=os.path.join(tempfile.gettempdir(), 'pymor.cache.'
 
 
 cache_regions = {}
+"""Dict of all cache regions, indexed by their names."""
 
 _caching_disabled = int(os.environ.get('PYMOR_CACHE_DISABLE', 0)) == 1
 if _caching_disabled:
@@ -248,20 +243,17 @@ def clear_caches():
 
 
 class CacheableObject(ImmutableObject):
-    """Base class for anything that wants to use our built-in caching.
+    """Base class for anything that wants to use our built-in caching."""
 
-    Attributes
-    ----------
-    cache_region
-        Name of the :class:`CacheRegion` to use. Must correspond to a key in
-        the :attr:`cache_regions` dict. If `None` or `'none'`, caching
-        is disabled.
-    cache_id
-        Identifier for the object instance on which a cached method is called.
+    cache_region: str | None = None
+    """Name of the :class:`~pymor.core.cache.CacheRegion` to use.
+
+    Must correspond to a key in the :attr:`~pymor.core.cache.cache_regions` dict. If `None` or
+    `'none'`, caching is disabled.
     """
 
-    cache_region = None
-    cache_id = None
+    cache_id: str | None = None
+    """Identifier for the object instance on which a cached method is called."""
 
     def disable_caching(self):
         """Disable caching for this instance."""
@@ -438,9 +430,7 @@ class CacheableObject(ImmutableObject):
 
 _CACHED_METHODS = []
 
-F = TypeVar('F', bound=Callable[..., Any])
-
-def cached(function: F) -> F:
+def cached[F: Callable[..., Any]](function: F) -> F:
     """Decorator to make a method of `CacheableObject` actually cached."""
     params = inspect.signature(function).parameters
     if any(v.kind == v.VAR_POSITIONAL for v in params.values()):

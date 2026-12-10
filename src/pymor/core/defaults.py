@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""This module contains pyMOR's facilities for handling default values.
+"""User-configurable default values.
 
 A default value in pyMOR is always the default value of some
 function argument. To mark the value of an optional function argument
