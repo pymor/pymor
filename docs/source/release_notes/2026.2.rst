@@ -157,4 +157,4 @@ Further notable improvements
 - `[#2696] replace unicode with latex and add latex expressions in more places <https://github.com/pymor/pymor/pull/2696>`_
 - `[#2698] Add single-line module docstrings <https://github.com/pymor/pymor/pull/2698>`_
 - `[#2711] name all entries in Return sections of docstrings <https://github.com/pymor/pymor/pull/2711>`_
-- `[#2712] remove return type section <https://github.com/pymor/pymor/pull/2712>`_
+- `[#2712] remove return type section <https://github.com/pymor/pymor/pull/2716>`_
