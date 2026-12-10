@@ -5,7 +5,7 @@ We are proud to announce the release of pyMOR 2026.2!
 
 This release ... TODO.
 
-pyMOR 2026.2 contains contributions by Sven Ulmann and TODO.
+pyMOR 2026.2 contains contributions by Sven Ullmann and TODO.
 We are also happy to welcome Sven as a new main developer!
 See `here <https://github.com/pymor/pymor/blob/main/AUTHORS.md>`__ for more
 details.
@@ -143,18 +143,18 @@ Further notable improvements
 - `[#2654] [vkoga] speed up greedy training of VKOGARegressor <https://github.com/pymor/pymor/pull/2654>`_
 - `[#2657] Appearance of demos in docs <https://github.com/pymor/pymor/pull/2657>`_
 - `[#2667] Add scalar multiplication for systems and transfer functions <https://github.com/pymor/pymor/pull/2667>`_
-- `[#2669] Use prek for running pre-commit hooks <https://github.com/pymor/pymor/pull/2669>`_ **(not merged yet)**
+- `[#2669] Use prek for running pre-commit hooks <https://github.com/pymor/pymor/pull/2669>`_
 - `[#2672] fix apply of QuadraticOperators <https://github.com/pymor/pymor/pull/2672>`_
 - `[#2676] Fix preset usage in hinf_norm <https://github.com/pymor/pymor/pull/2676>`_
 - `[#2678] add missing dominance filtering <https://github.com/pymor/pymor/pull/2678>`_
-- `[#2679] Add orthogonalization of left and right eigenvalues in MTReductor <https://github.com/pymor/pymor/pull/2679>`_ **(not merged yet)**
+- `[#2679] Add orthogonalization of left and right eigenvalues in MTReductor <https://github.com/pymor/pymor/pull/2679>`_
 - `[#2681] Bump oldest supported Python version to 3.12. <https://github.com/pymor/pymor/pull/2681>`_
 - `[#2683] Fix timestamps yielded by DiscreteTimeStepper (fixes #2677) <https://github.com/pymor/pymor/pull/2683>`_
 - `[#2685] Add TimeDiscreteFunction for model inputs given at discrete time points (closes #2442) <https://github.com/pymor/pymor/pull/2685>`_
 - `[#2691] Bump Sphinx and switch back to autodoc and remove 'Attributes' sections <https://github.com/pymor/pymor/pull/2691>`_
 - `[#2693] Add AI policy <https://github.com/pymor/pymor/pull/2693>`_
 - `[#2695] Fix bugs in parabolic MOR, function EI and analyze pickle demos <https://github.com/pymor/pymor/pull/2695>`_
-- `[#2696] replace unicode with latex and add latex expressions in more places <https://github.com/pymor/pymor/pull/2696>`_ **(not merged yet)**
+- `[#2696] replace unicode with latex and add latex expressions in more places <https://github.com/pymor/pymor/pull/2696>`_
 - `[#2698] Add single-line module docstrings <https://github.com/pymor/pymor/pull/2698>`_
 - `[#2711] name all entries in Return sections of docstrings <https://github.com/pymor/pymor/pull/2711>`_ **(not merged yet)**
 - `[#2712] remove return type section and place the return type in the returns section <https://github.com/pymor/pymor/pull/2712>`_ **(not merged yet)**
