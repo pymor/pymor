@@ -532,12 +532,12 @@ class VectorArray[I: 'VectorArrayImpl'](BasicObject):
             A |VectorArray| `result` containing the linear combinations
             such that::
 
-            result[i] = sum_j self[j] * coefficients[j,i]
+                result[i] = sum_j self[j] * coefficients[j,i]
 
             in case `coefficients` is of dimension 2, otherwise
             `len(result) == 1` and::
 
-            result[0] = sum_j self[j] * coefficients[j].
+                result[0] = sum_j self[j] * coefficients[j].
         """
         assert 1 <= coefficients.ndim <= 2
         if coefficients.ndim == 1:
