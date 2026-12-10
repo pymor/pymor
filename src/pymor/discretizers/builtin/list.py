@@ -38,7 +38,8 @@ def convert_to_numpy_list_vector_array(obj, space=None):
 
     Returns
     -------
-    The converted |Operator| or |Model|.
+    obj
+        The converted |Operator| or |Model|.
     """
     if isinstance(obj, Model) and space is None:
         space = obj.solution_space

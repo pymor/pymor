@@ -287,7 +287,8 @@ class RuleTable(BasicObject, metaclass=RuleTableMeta):
 
         Returns
         -------
-        Return value of the action of the first matching |rule| in the table.
+        result
+            Return value of the action of the first matching |rule| in the table.
 
         Raises
         ------
@@ -341,7 +342,8 @@ class RuleTable(BasicObject, metaclass=RuleTableMeta):
 
         Returns
         -------
-        Result of :meth:`apply` for all given children.
+        results
+            Result of :meth:`apply` for all given children.
         """
         children = children or self.get_children(obj)
         result = {}

@@ -69,7 +69,8 @@ def project(op, range_basis, source_basis, product=None):
 
     Returns
     -------
-    The projected |Operator| `op_proj`.
+    op_proj
+        The projected |Operator| `op_proj`.
     """
     assert source_basis is None or source_basis in op.source
     assert range_basis is None or range_basis in op.range
@@ -281,7 +282,8 @@ def project_to_subbasis(op, dim_range=None, dim_source=None):
 
     Returns
     -------
-    The projected |Operator|.
+    op_proj
+        The projected |Operator|.
     """
     assert dim_source is None or (isinstance(op.source, NumpyVectorSpace) and dim_source <= op.source.dim)
     assert dim_range is None or (isinstance(op.range, NumpyVectorSpace) and dim_range <= op.range.dim)

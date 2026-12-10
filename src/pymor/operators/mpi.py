@@ -276,7 +276,8 @@ def mpi_wrap_operator(obj_id: mpi.ObjectId, mpi_range: bool, mpi_source: bool, w
 
     Returns
     -------
-    The wrapped |Operator|.
+    op
+        The wrapped |Operator|.
     """
     op = mpi.get_object(obj_id)
     solver_id = mpi.call(_mpi_wrap_operator_manage_solver, obj_id)

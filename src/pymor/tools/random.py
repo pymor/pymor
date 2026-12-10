@@ -60,7 +60,8 @@ def new_rng(seed_seq=42):
 
     Returns
     -------
-    The newly created |RNG|.
+    rng
+        The newly created |RNG|.
     """
     if not isinstance(seed_seq, np.random.SeedSequence):
         seed_seq = np.random.SeedSequence(seed_seq)
@@ -149,7 +150,8 @@ def spawn_rng(f):
 
     Returns
     -------
-    The wrapped function or coroutine.
+    wrapped
+        The wrapped function or coroutine.
     """
     seed_seq = get_seed_seq().spawn(1)[0]
 

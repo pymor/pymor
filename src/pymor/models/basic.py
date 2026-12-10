@@ -182,7 +182,8 @@ class StationaryModel(Model):
 
         Returns
         -------
-        The deaffinized |Model|.
+        model
+            The deaffinized |Model|.
         """
         if not isinstance(arg, VectorArray):
             mu = self.parameters.parse(arg)

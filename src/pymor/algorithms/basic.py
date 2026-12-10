@@ -87,7 +87,8 @@ def project_array(U, basis, product=None, orthonormal=True):
 
     Returns
     -------
-    The projected |VectorArray|.
+    U_proj
+        The projected |VectorArray|.
     """
     if orthonormal:
         return basis.lincomb(basis.inner(U, product))

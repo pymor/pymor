@@ -39,7 +39,8 @@ class ParameterFunctional(ParametricObject):
 
         Returns
         -------
-        New |ParameterFunctional| representing the partial derivative.
+        derivative
+            New |ParameterFunctional| representing the partial derivative.
         """
         if parameter not in self.parameters:
             return ConstantParameterFunctional(0, name=f'{self.name}_d_{parameter}_{index}')
