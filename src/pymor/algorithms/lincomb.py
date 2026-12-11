@@ -62,7 +62,8 @@ def assemble_lincomb(operators, coefficients, solver=None, name=None):
 
     Returns
     -------
-    The assembled |Operator|.
+    op
+        The assembled |Operator|.
     """
     op =  AssembleLincombRules(tuple(coefficients), name).apply(tuple(operators))
     if solver:

@@ -90,7 +90,8 @@ class NeuralNetworkRegressor(BaseRegressor):
 
         Returns
         -------
-        The trained regressor.
+        regressor
+            The trained regressor.
         """
         for key, value in kwargs.items():
             self.training_parameters[key] = value
@@ -150,7 +151,8 @@ class NeuralNetworkRegressor(BaseRegressor):
 
         Returns
         -------
-        Prediction obtained by the neural network.
+        prediction
+            Prediction obtained by the neural network.
         """
         self.neural_network.eval()
         with torch.no_grad():

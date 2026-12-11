@@ -39,7 +39,8 @@ class BaseEstimator(BasicObject):
 
         Returns
         -------
-        A dictionary of parameters and respective values of the estimator.
+        params
+            A dictionary of parameters and respective values of the estimator.
         """
         params = {name: getattr(self, name) for name in self._params}
         if deep and self._nested_object is not None:
@@ -67,7 +68,8 @@ class BaseEstimator(BasicObject):
 
         Returns
         -------
-        An instance of the estimator with the new parameters.
+        estimator
+            An instance of the estimator with the new parameters.
         """
         if self._nested_object is not None:
             nested_object_params = {}

@@ -62,7 +62,8 @@ def estimate_image(operators=(), vectors=(),
 
     Returns
     -------
-    The |VectorArray| `image`.
+    image
+        The |VectorArray| `image`.
 
     Raises
     ------

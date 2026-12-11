@@ -69,7 +69,8 @@ class VKOGARegressor(BaseRegressor):
 
         Returns
         -------
-        The trained regressor.
+        regressor
+            The trained regressor.
         """
         X = np.asarray(X)
         Y = np.asarray(Y)
@@ -123,7 +124,8 @@ class VKOGARegressor(BaseRegressor):
 
         Returns
         -------
-        Prediction obtained by the :class:`VKOGASurrogate`.
+        prediction
+            Prediction obtained by the :class:`VKOGASurrogate`.
         """
         if not hasattr(self, '_surrogate'):
             raise RuntimeError('Call fit() before predict().')

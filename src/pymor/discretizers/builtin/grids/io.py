@@ -24,7 +24,8 @@ def to_meshio(grid, data, codim=2):
 
     Returns
     -------
-    list of meshio.Mesh objects
+    meshes
+        list of meshio.Mesh objects
     """
     if not config.HAVE_MESHIO:
         raise ImportError('Missing meshio')
