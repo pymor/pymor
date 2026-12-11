@@ -1,11 +1,14 @@
-pyMOR 2026.2 (December ??, 2026)
+pyMOR 2026.2 (December 11, 2026)
 --------------------------------
 
 We are proud to announce the release of pyMOR 2026.2!
 
-This release ... TODO.
+This release includes extensions of the existing Riccati solvers to weighted Riccati
+equations, improvements for static code analysis, the possibility to download benchmark
+problems from the SLICOT collection, transfer functions in pole-residue form, a new vector
+fitting implementation and refactored IRKA-type reductors.
 
-pyMOR 2026.2 contains contributions by Sven Ullmann and TODO.
+pyMOR 2026.2 contains contributions by Art Pelling, Shubham Vashishth, and Jiahui Wang.
 We are also happy to welcome Sven as a new main developer!
 See `here <https://github.com/pymor/pymor/blob/main/AUTHORS.md>`__ for more
 details.
