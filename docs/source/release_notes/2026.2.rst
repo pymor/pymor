@@ -6,9 +6,11 @@ We are proud to announce the release of pyMOR 2026.2!
 This release includes extensions of the existing Riccati solvers to weighted Riccati
 equations, improvements for static code analysis, the possibility to download benchmark
 problems from the SLICOT collection, transfer functions in pole-residue form, a new vector
-fitting implementation and refactored IRKA-type reductors.
+fitting implementation, refactored IRKA-type reductors, a new module for the construction of
+Loewner matrices and support for model inputs given at discrete time points.
 
-pyMOR 2026.2 contains contributions by Art Pelling, Shubham Vashishth, and Jiahui Wang.
+pyMOR 2026.2 contains contributions by Art Pelling, Jens Saak, Emmanuel Mawulolo Tagbor,
+Sven Ullman, Shubham Vashishth, and Jiahui Wang.
 We are also happy to welcome Sven as a new main developer!
 See `here <https://github.com/pymor/pymor/blob/main/AUTHORS.md>`__ for more
 details.
@@ -110,9 +112,69 @@ In `[#2665] <https://github.com/pymor/pymor/pull/2665>`_, we refactored
 :class:`~pymor.reductors.ph.ph_irka.PHIRKAReductor`), which now all use a common fixed-point
 iteration implemented in :class:`~pymor.reductors.h2.GenericIRKAReductor`.
 
+Loewner matrices and data handling
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In `[#2626] <https://github.com/pymor/pymor/pull/2626>`_, all code related to Loewner matrices
+was refactored into the new :mod:`pymor.algorithms.loewner` module. It provides functions for
+sampling transfer functions (:func:`~pymor.algorithms.loewner.sample_transfer_function`),
+completing data with complex conjugates
+(:func:`~pymor.algorithms.loewner.complete_conjugate_pairs`),
+partitioning the sampling points
+(:func:`~pymor.algorithms.loewner.partition_frequencies`), and
+constructing Loewner matrices
+(:func:`~pymor.algorithms.loewner.loewner_matrix`,
+:func:`~pymor.algorithms.loewner.loewner_matrices`,
+:func:`~pymor.algorithms.loewner.loewner_matrix_nd` for parametric data, and
+:func:`~pymor.algorithms.loewner.loewner_quadruple`).
+The fast construction of Loewner matrices, which was added to
+:class:`~pymor.reductors.aaa.PAAAReductor` in the previous release, is now used throughout,
+which speeds up all reductors that need Loewner matrices.
+Before the refactoring, several bugs were fixed in
+`[#2625] <https://github.com/pymor/pymor/pull/2625>`_: in particular,
+:class:`~pymor.reductors.aaa.PAAAReductor` constructed wrong Loewner matrices for data depending
+on more than one variable, and :class:`~pymor.reductors.loewner.LoewnerReductor` and
+:class:`~pymor.reductors.interpolation.TFBHIReductor` did not scale the transformation to real
+matrices correctly.
+
+Model inputs given at discrete time points
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The new |TimeDiscreteFunction| `[#2685] <https://github.com/pymor/pymor/pull/2685>`_
+interpolates values given at discrete time points, either piecewise linearly or piecewise
+constantly (zero-order hold). It can be passed as `input` to
+:meth:`~pymor.models.interface.Model.solve` or :meth:`~pymor.models.interface.Model.output`,
+such that time series data can directly be used as a model input::
+
+    t = np.linspace(0, T, nt + 1)
+    u = np.stack([np.sin(4 * t), np.sin(6 * t)], axis=1)
+    y = fom.output(input=TimeDiscreteFunction(t, u))
+
 
 Backward incompatible changes
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Dropped Python 3.10 and 3.11 support
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Support for Python versions 3.10 and 3.11 was dropped
+`[#2681] <https://github.com/pymor/pymor/pull/2681>`_.
+The oldest supported version now is Python 3.12.
+
+Removed automatic naming of objects
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The `name` attribute of :class:`~pymor.core.base.BasicObject` no longer defaults to the class
+name when no name is given `[#2640] <https://github.com/pymor/pymor/pull/2640>`_.
+Further, methods returning new |Operators| or other objects no longer derive a `name` by
+appending a suffix to the original `name`, but set it to `None`.
+The only exception is :meth:`~pymor.operators.interface.Operator.assemble`, which keeps the
+`name` of the original |Operator|.
+
+Loewner-based reductors require sampled data
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+:class:`~pymor.reductors.loewner.LoewnerReductor` and :class:`~pymor.reductors.aaa.PAAAReductor`
+no longer accept a full-order model, so transfer function data has to be generated beforehand,
+e.g., using :func:`~pymor.algorithms.loewner.sample_transfer_function`, which is also available
+as the `generate_samples` method of these reductors
+`[#2626] <https://github.com/pymor/pymor/pull/2626>`_.
+Further, their `conjugate` argument was renamed to `force_real`.
 
 Vector fitting moved to `pymor.reductors.vf`
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -138,12 +200,15 @@ Further notable improvements
 - `[#2610] Fix #2609 <https://github.com/pymor/pymor/pull/2610>`_
 - `[#2623] Missing E in from_passive_LTIModel <https://github.com/pymor/pymor/pull/2623>`_
 - `[#2624] improve structured operators <https://github.com/pymor/pymor/pull/2624>`_
+- `[#2631] Replace deprecated NumPy array shape assignments <https://github.com/pymor/pymor/pull/2631>`_
+- `[#2632] Fix dtype argument in sparse diagonal matrix creation <https://github.com/pymor/pymor/pull/2632>`_
 - `[#2641] include timestepper in build_rom of PHLTIPGReductor <https://github.com/pymor/pymor/pull/2641>`_
 - `[#2643] remember the assembled and converted operator in ScipyLinearSolver <https://github.com/pymor/pymor/pull/2643>`_
 - `[#2644] remove inplace modification of the operator in LRO merge action <https://github.com/pymor/pymor/pull/2644>`_
 - `[#2645] Enable progress bars by default <https://github.com/pymor/pymor/pull/2645>`_
 - `[#2651] include conda-forge pymor-full installation instructions <https://github.com/pymor/pymor/pull/2651>`_
 - `[#2654] [vkoga] speed up greedy training of VKOGARegressor <https://github.com/pymor/pymor/pull/2654>`_
+- `[#2656] Update of k3d version to >=3 <https://github.com/pymor/pymor/pull/2656>`_
 - `[#2657] Appearance of demos in docs <https://github.com/pymor/pymor/pull/2657>`_
 - `[#2667] Add scalar multiplication for systems and transfer functions <https://github.com/pymor/pymor/pull/2667>`_
 - `[#2669] Use prek for running pre-commit hooks <https://github.com/pymor/pymor/pull/2669>`_
@@ -151,13 +216,11 @@ Further notable improvements
 - `[#2676] Fix preset usage in hinf_norm <https://github.com/pymor/pymor/pull/2676>`_
 - `[#2678] add missing dominance filtering <https://github.com/pymor/pymor/pull/2678>`_
 - `[#2679] Add orthogonalization of left and right eigenvalues in MTReductor <https://github.com/pymor/pymor/pull/2679>`_
-- `[#2681] Bump oldest supported Python version to 3.12. <https://github.com/pymor/pymor/pull/2681>`_
 - `[#2683] Fix timestamps yielded by DiscreteTimeStepper (fixes #2677) <https://github.com/pymor/pymor/pull/2683>`_
-- `[#2685] Add TimeDiscreteFunction for model inputs given at discrete time points (closes #2442) <https://github.com/pymor/pymor/pull/2685>`_
 - `[#2691] Bump Sphinx and switch back to autodoc and remove 'Attributes' sections <https://github.com/pymor/pymor/pull/2691>`_
 - `[#2693] Add AI policy <https://github.com/pymor/pymor/pull/2693>`_
 - `[#2695] Fix bugs in parabolic MOR, function EI and analyze pickle demos <https://github.com/pymor/pymor/pull/2695>`_
 - `[#2696] replace unicode with latex and add latex expressions in more places <https://github.com/pymor/pymor/pull/2696>`_
 - `[#2698] Add single-line module docstrings <https://github.com/pymor/pymor/pull/2698>`_
 - `[#2711] name all entries in Return sections of docstrings <https://github.com/pymor/pymor/pull/2711>`_
-- `[#2712] remove return type section <https://github.com/pymor/pymor/pull/2716>`_
+- `[#2716] remove return type section <https://github.com/pymor/pymor/pull/2716>`_
