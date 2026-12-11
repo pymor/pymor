@@ -18,31 +18,64 @@ pytestmark = pytest.mark.builtin
 
 @pytest.mark.parametrize('qr_method', ['gram_schmidt', 'shifted_chol_qr'])
 @pytest.mark.parametrize('error_estimator', ['bs18', 'loo'])
-def test_adaptive_rrf(rng, qr_method, error_estimator):
-    if qr_method == 'shifted_chol_qr' and error_estimator == 'loo':
-        pytest.xfail('Keeps failing in windows CI builds.')
-    A  = rng.uniform(low=-1.0, high=1.0, size=(100, 10))
-    op = NumpyMatrixOperator(A)
+@pytest.mark.parametrize('iscomplex', [False, True])
+def test_adaptive_rrf(rng, qr_method, error_estimator, iscomplex):
+    matrix = rng.normal(size=(30, 10))
+    if iscomplex:
+        matrix = matrix + 1j * rng.normal(size=matrix.shape)
+    # A spectral gap lets the leave-one-out estimator converge before sampling the full range.
+    left, _ = np.linalg.qr(matrix)
+    right, _ = np.linalg.qr(rng.normal(size=(10, 10)))
+    singular_values = np.r_[1., .5, .1, np.geomspace(1e-8, 1e-10, 7)]
+    matrix = (left * singular_values) @ right.T
+    op = NumpyMatrixOperator(matrix)
+    tolerance = 1e-5
 
-    B = A + 1j*rng.uniform(low=-1.0, high=1.0, size=(100, 10))
-    B *= (10**(np.linspace(-1, -10, 10)))[np.newaxis, :]
-    op_complex = NumpyMatrixOperator(B)
+    basis = RandomizedRangeFinder(
+        op, iscomplex=iscomplex, qr_method=qr_method, error_estimator=error_estimator,
+    ).find_range(tol=tolerance)
 
-    Q1 = RandomizedRangeFinder(
-        op,
-        qr_method=qr_method,
-        error_estimator=error_estimator
-    ).find_range(tol=1e-5)
-    assert Q1 in op.range
+    assert basis in op.range
+    assert np.iscomplexobj(basis.to_numpy()) == iscomplex
+    assert 3 <= len(basis) < op.source.dim
+    np.testing.assert_allclose(basis.gramian(), np.eye(len(basis)), atol=1e-12)
+    Q = basis.to_numpy()
+    residual = matrix - Q @ (Q.conj().T @ matrix)
+    assert np.linalg.norm(residual, ord='fro' if error_estimator == 'loo' else 2) <= tolerance
 
-    Q2 = RandomizedRangeFinder(
-        op_complex,
-        iscomplex=True,
-        qr_method=qr_method,
-        error_estimator=error_estimator
-    ).find_range(tol=1e-5)
-    assert np.iscomplexobj(Q2.to_numpy())
-    assert Q2 in op.range
+
+@pytest.mark.parametrize('iscomplex', [False, True])
+@pytest.mark.parametrize('power_iterations', [0, 1, 2])
+def test_rrf_loo_estimator_matches_direct_projections(rng, iscomplex, power_iterations):
+    matrix = rng.normal(size=(12, 8))
+    if iscomplex:
+        matrix = matrix + 1j * rng.normal(size=matrix.shape)
+    op = NumpyMatrixOperator(matrix)
+    basis_size, block_size = 5, 2
+    finder = RandomizedRangeFinder(
+        op, power_iterations=power_iterations, block_size=block_size, error_estimator='loo', iscomplex=iscomplex,
+    )
+    with new_rng(1234):
+        finder.find_range(basis_size=block_size)
+        finder.find_range(basis_size=basis_size)
+
+    with new_rng(1234):
+        blocks = []
+        for sample_count in (block_size, block_size, basis_size - 2 * block_size):
+            vectors = op.source.random(sample_count, distribution='normal').to_numpy()
+            if iscomplex:
+                vectors = vectors + 1j * op.source.random(sample_count, distribution='normal').to_numpy()
+            blocks.append(vectors)
+    samples = matrix @ np.column_stack(blocks)
+    powered_samples = np.linalg.matrix_power(matrix @ matrix.conj().T, power_iterations) @ samples
+
+    residuals = []
+    for i in range(basis_size):
+        basis = np.linalg.qr(np.delete(powered_samples, i, axis=1))[0]
+        sample = samples[:, i]
+        residuals.append(np.linalg.norm(sample - basis @ (basis.conj().T @ sample)))
+
+    np.testing.assert_allclose(finder.estimate_error(), np.linalg.norm(residuals) / np.sqrt(basis_size), rtol=1e-12)
 
 
 @pytest.mark.parametrize('qr_method', ['gram_schmidt', 'shifted_chol_qr'])
