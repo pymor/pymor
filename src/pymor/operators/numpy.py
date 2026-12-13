@@ -298,11 +298,11 @@ class NumpyMatrixOperator(NumpyMatrixBasedOperator):
         return NumpyMatrixOperator(matrix)
 
     def _format_repr(self, max_width, verbosity, override={}):
-        if self.sparse:
+        if not isinstance(self.matrix, np.ndarray):
             matrix_repr = f'<{self.range.dim}x{self.source.dim} sparse, {self.matrix.nnz} nnz>'
         else:
             matrix_repr = f'<{self.range.dim}x{self.source.dim} dense>'
-        return super()._format_repr(max_width, verbosity, override={'matrix': matrix_repr, **override})
+        return super()._format_repr(max_width, verbosity, override={'matrix': matrix_repr} | override)
 
 
 class NumpyCirculantOperator(Operator, CacheableObject):
