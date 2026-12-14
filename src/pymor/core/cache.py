@@ -115,10 +115,10 @@ class CacheRegion:
 
         Returns
         -------
-        `(True, entry)`
-            in case the `key` has been found in the cache region.
-        `(False, None)`
-            in case the `key` is not present in the cache region.
+        found
+            `True` if the `key` has been found in the cache region, `False` otherwise.
+        entry
+            The cache entry if `found` is `True`, `None` otherwise.
         """
         raise NotImplementedError
 
@@ -245,14 +245,14 @@ def clear_caches():
 class CacheableObject(ImmutableObject):
     """Base class for anything that wants to use our built-in caching."""
 
-    cache_region = None
+    cache_region: str | None = None
     """Name of the :class:`~pymor.core.cache.CacheRegion` to use.
 
     Must correspond to a key in the :attr:`~pymor.core.cache.cache_regions` dict. If `None` or
     `'none'`, caching is disabled.
     """
 
-    cache_id = None
+    cache_id: str | None = None
     """Identifier for the object instance on which a cached method is called."""
 
     def disable_caching(self):
@@ -330,7 +330,8 @@ class CacheableObject(ImmutableObject):
 
         Returns
         -------
-        The cached value corresponding to the pair `(self, key)`.
+        value
+            The cached value corresponding to the pair `(self, key)`.
         """
         if _caching_disabled or self.cache_region is None:
             raise KeyError(key_data)
@@ -393,7 +394,8 @@ class CacheableObject(ImmutableObject):
 
         Returns
         -------
-        The (possibly cached) return value of `method(*args, **kwargs)`.
+        value
+            The (possibly cached) return value of `method(*args, **kwargs)`.
         """
         assert isinstance(method, MethodType)
 

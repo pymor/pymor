@@ -151,7 +151,8 @@ def call[**P, R](method: Callable[P, R | None], *args: P.args, **kwargs: P.kwarg
 
     Returns
     -------
-    The return value of `method` on rank 0.
+    result
+        The return value of `method` on rank 0.
     """
     # Functions executed via `call` usually only return a meaningful value on rank 0
     # and `None` on all other ranks. Hence, `None` is stripped from the return type.

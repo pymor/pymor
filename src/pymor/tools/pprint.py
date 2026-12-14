@@ -22,7 +22,8 @@ def format_array(array, compact_print=False):
 
     Returns
     -------
-    The string representation.
+    string
+        The string representation.
     """
     def format_element(e):
         if e > 1e15:

@@ -23,7 +23,7 @@ from pymor.vectorarrays.numpy import NumpyVectorSpace
 
 
 def expand(obj):
-    """Expand concatenations of |LincombOperators|.
+    r"""Expand concatenations of |LincombOperators|.
 
     To any given |Operator| or |Model|, the following
     transformations are applied recursively:
@@ -44,13 +44,17 @@ def expand(obj):
       single |ConcatenationOperator|.
 
     - :class:`Adjoints <pymor.operators.constructions.AdjointOperator>` of |LincombOperators|
-      are distributed over the linear combination ::
+      are distributed over the linear combination
 
-          (∑ c_i A_i)^* = ∑ conj(c_i) A_i^*.
+      .. math::
 
-    - |ConcatenationOperators| inside |AdjointOperators| are reversed ::
+          \left(\sum_i c_i A_i\right)^* = \sum_i \overline{c_i} A_i^*.
 
-          (A @ B @ C)^* = C^* @ B^* @ A^*.
+    - |ConcatenationOperators| inside |AdjointOperators| are reversed
+
+      .. math::
+
+          (A B C)^* = C^* B^* A^*.
 
     - |BlockOperators| are expanded block-wise. Further, |LincombOperator| blocks are expanded
       into a single |LincombOperator| of |BlockOperators|.
@@ -64,7 +68,8 @@ def expand(obj):
 
     Returns
     -------
-    The transformed object.
+    obj
+        The transformed object.
     """
     return ExpandRules().apply(obj)
 
@@ -91,7 +96,8 @@ def contract(obj):
 
     Returns
     -------
-    The transformed object.
+    obj
+        The transformed object.
     """
     return ContractRules().apply(obj)
 
@@ -125,7 +131,7 @@ class ExpandRules(RuleTable):
         inner = self.apply(op.operator)
 
         # If the inside is a LincombOperator, distribute adjoint over the sum:
-        # (∑ c_i A_i)^* = ∑ conj(c_i) A_i^*
+        # (sum_i c_i A_i)^* = sum_i conj(c_i) A_i^*
         if isinstance(inner, LincombOperator):
             ops = [AdjointOperator(o, source_product=op.source_product, range_product=op.range_product)
                    for o in inner.operators]

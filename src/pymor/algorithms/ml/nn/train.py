@@ -24,7 +24,7 @@ from pymor.tools.random import get_seed_seq
 
 def train_neural_network(training_data, validation_data, neural_network,
                          training_parameters={}, log_loss_frequency=0):
-    """Training algorithm for artificial neural networks.
+    r"""Training algorithm for artificial neural networks.
 
     Trains a single neural network using the given training and validation data.
 
@@ -72,7 +72,7 @@ def train_neural_network(training_data, validation_data, neural_network,
         no learning rate scheduler is used), `'es_scheduler_params'` (a dictionary of
         additional parameters for the early stopping scheduler), and `'weight_decay'`
         (non-negative real number that determines the strength of the
-        l2-regularization; if not provided or 0., no regularization is applied).
+        :math:`\ell^2`-regularization; if not provided or 0., no regularization is applied).
     log_loss_frequency
         Frequency of epochs in which to log the current validation and
         training loss. If `0`, no intermediate logging of losses is done.

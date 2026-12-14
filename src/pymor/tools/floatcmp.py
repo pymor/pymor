@@ -11,11 +11,13 @@ from pymor.core.defaults import defaults
 
 @defaults('rtol', 'atol')
 def float_cmp(x, y, rtol=1e-14, atol=1e-14):
-    """Compare x and y component-wise for almost equality.
+    r"""Compare x and y component-wise for almost equality.
 
-    For scalars we define almost equality as ::
+    For scalars :math:`x` and :math:`y` we define almost equality as
 
-       float_cmp(x,y) <=> |x - y| <= atol + |y|*rtol
+    .. math::
+
+        |x - y| \leq \mathtt{atol} + |y|\,\mathtt{rtol}.
 
     .. note::
        NumPy's :func:`~numpy.allclose` method uses the same definition but
@@ -68,11 +70,13 @@ def bounded(lower, upper, x, rtol=None, atol=None):
 
 @defaults('rtol', 'atol')
 def almost_less(x, y, rtol=1e-14, atol=1e-14):
-    """Component-wise check if x <= y up to a given tolerance.
+    r"""Component-wise check if :math:`x \leq y` up to a given tolerance.
 
-    For scalars the check is given by  ::
+    For scalars :math:`x` and :math:`y` the check is given by
 
-       almost_less(x, y) <=> (x - y  <= atol + |y| * rtol)
+    .. math::
+
+        x - y \leq \mathtt{atol} + |y|\,\mathtt{rtol}.
 
     Parameters
     ----------

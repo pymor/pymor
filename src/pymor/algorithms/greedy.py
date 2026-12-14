@@ -151,9 +151,10 @@ class WeakGreedySurrogate(BasicObject):
 
         Returns
         -------
-        If `return_all_values` is `True`, an |array| of the estimated errors.
-        If `return_all_values` is `False`, the maximum estimated error as first
-        return value and the corresponding parameter as second return value.
+        errors
+            If `return_all_values` is `True`, an |array| of the estimated errors.
+            If `return_all_values` is `False`, the maximum estimated error as first
+            return value and the corresponding parameter as second return value.
         """
         pass
 

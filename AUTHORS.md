@@ -12,6 +12,36 @@
 
 ## Contributors
 
+### pyMOR 2026.2
+
+* Art Pelling, @artpelling
+  * `algorithms.loewner` module and refactoring of the Loewner-based reductors
+  * fixes of several bugs in `PAAAReductor` and `LoewnerReductor`
+  * improvements of circulant, Toeplitz and Hankel operators
+
+* Jens Saak, @drittelhacker
+  * fix of a SciPy `FutureWarning` in the Penzl examples
+
+* Emmanuel Mawulolo Tagbor, @KingEmma7
+  * replacement of deprecated NumPy array shape assignments
+
+* Sven Ullmann, @ullmannsven
+  * center term in the constant part of Riccati equations, enabling RADI for
+    Riccati equations with `S`
+  * caching of converted matrices in `ScipyLinearSolver`
+  * fixes in `PHLTIModel.from_passive_LTIModel`
+  * fix of in-place modification of operators when assembling linear
+    combinations of `LowRankOperators`
+  * time-stepping support in `PHLTIPGReductor`
+  * conda-forge `pymor-full` installation instructions in the README
+
+* Shubham Vashishth, @shubhvashishth
+  * `TimeDiscreteFunction` for model inputs given at discrete time points
+  * fix of timestamps yielded by `DiscreteTimeStepper`
+
+* Jiahui Wang, @oY-w-Yo
+  * speedup of the greedy training in `VKOGARegressor`
+
 ### pyMOR 2026.1
 
 * Maximilian Bindhak, @maxbindhak

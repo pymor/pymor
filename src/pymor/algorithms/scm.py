@@ -238,9 +238,12 @@ def construct_scm_functionals(operator, training_set, initial_parameter, atol=No
 
     Returns
     -------
-    Functional for a lower bound on the coercivity constant, functional
-    for an upper bound on the coercivity constant, and the results returned
-    by the weak greedy algorithm.
+    lb_functional
+        Functional for a lower bound on the coercivity constant.
+    ub_functional
+        Functional for an upper bound on the coercivity constant.
+    greedy_results
+        The results returned by the weak greedy algorithm.
     """
     assert isinstance(operator, LincombOperator)
     assert all(op.linear and not op.parametric for op in operator.operators)

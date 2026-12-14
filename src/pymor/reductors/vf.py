@@ -33,12 +33,13 @@ class VectorFittingReductor(BasicObject):
     using vector fitting :cite:`GS99`. All entries of the matrix-valued data share the poles
     :math:`\lambda_j`.
 
-    The implementation uses the relaxed non-triviality constraint :cite:`G06` and the numerical
-    improvements of :cite:`DGB15`:
+    The implementation uses the relaxed non-triviality constraint :cite:`G06`. As in fast vector
+    fitting :cite:`DMDD08`, the residues are eliminated from the linearized least squares problem
+    using QR decompositions, such that only a small least squares problem remains for identifying
+    the poles. Further, the implementation includes the numerical improvements of :cite:`DGB15`:
 
-    - the residues are eliminated from the linearized least squares problem using a QR
-      decomposition shared by all entries of the data, such that only a small least squares
-      problem remains for identifying the poles, which is solved using a rank-revealing QR
+    - a single QR decomposition is shared by all entries of the data to eliminate the residues,
+      and the remaining small least squares problem is solved using a rank-revealing QR
       decomposition,
     - the residues are computed using a singular value decomposition of the (diagonally scaled)
       Cauchy matrix with high relative accuracy :cite:`D00`, combined with a truncated singular
@@ -307,7 +308,8 @@ class VectorFittingReductor(BasicObject):
             def stack(M):
                 return M
 
-        # eliminate the residues using a single QR decomposition (see [DGB15], Section 3.5.1)
+        # eliminate the residues as in fast VF [DMDD08], using a single QR decomposition shared by
+        # all entries (see [DGB15], Section 3.5.1)
         Q1 = spla.qr(stack(w[:, np.newaxis] * (Psi if fit_D else Phi)), mode='economic')[0]
         blocks = []
         for Hs_ij in Hs.reshape(len(s), -1).T:

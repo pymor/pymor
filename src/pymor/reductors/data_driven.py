@@ -171,7 +171,8 @@ class DataDrivenReductor(BasicObject):
 
         Returns
         -------
-        The data-driven reduced model.
+        rom
+            The data-driven reduced model.
         """
         new_data = self.training_data[self._n_trained:]
 

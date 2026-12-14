@@ -32,7 +32,8 @@ class BaseRegressor(BaseEstimator):
 
         Returns
         -------
-        The (weighted) coefficient of determination (:math:`R^2`-score) on the test samples.
+        score
+            The (weighted) coefficient of determination (:math:`R^2`-score) on the test samples.
         """
         y_pred = self.predict(X)
 

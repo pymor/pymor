@@ -4,6 +4,7 @@
 Release Notes
 *************
 
+.. include:: 2026.2.rst
 .. include:: 2026.1.rst
 .. include:: 2025.2.rst
 .. include:: 2025.1.rst

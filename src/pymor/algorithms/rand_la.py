@@ -28,7 +28,7 @@ class RandomizedRangeFinder(BasicObject):
     `B` with the property
 
     .. math::
-        \Vert A - P_{span(B)} A \Vert \leq tol
+        \Vert A - P_{\operatorname{span}(B)} A \Vert \leq \mathtt{tol}
 
     with a failure probability smaller than `failure_tolerance`, where the norm denotes the operator
     norm. The inner product of the range of `A` is given by `range_product` and the inner product of
@@ -207,7 +207,8 @@ class RandomizedRangeFinder(BasicObject):
 
         Returns
         -------
-        |VectorArray| which contains the basis, whose span approximates the range of A.
+        Q
+            |VectorArray| which contains the basis, whose span approximates the range of A.
         """
         A, A_adj, Q, R = self.A, self.A_adj, self.Q, self.R
 
@@ -291,7 +292,7 @@ class RandomizedSVD(BasicObject):
 
     Note that :math:`U` is :math:`R`-orthogonal, i.e. :math:`U^TRU=I`
     and :math:`V` is :math:`S`-orthogonal, i.e. :math:`V^TSV=I`.
-    In particular, `V^{-1}=V^TS`.
+    In particular, :math:`V^{-1}=V^TS`.
 
     Parameters
     ----------

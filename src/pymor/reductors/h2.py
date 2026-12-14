@@ -2,7 +2,7 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
-"""H2-optimal and related reductors."""
+r""":math:`\mathcal{H}_2`-optimal and related reductors."""
 
 from functools import partial
 from numbers import Integral, Real

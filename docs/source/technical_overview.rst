@@ -262,7 +262,7 @@ In particular, it ensures, that all of its values are one-dimensional |NumPy arr
 
 The |Parameters| of a |ParametricObject| are usually automatically derived
 as the union of all |Parameters| of the objects that are passed to its `__init__` method.
-For instance, an |Operator| that implements the L2-product with some user-provided
+For instance, an |Operator| that implements the :math:`L^2`-product with some user-provided
 |Function| will automatically inherit all |Parameters| of that |Function|.
 Additional |Parameters| can be easily added by setting the
 :attr:`!parameters_own` attribute.

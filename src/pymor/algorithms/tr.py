@@ -24,11 +24,13 @@ def trust_region(fom, surrogate, parameter_space=None, initial_guess=None, beta=
                  shrink_factor=.5, miniter=0, maxiter=30, miniter_subproblem=0, maxiter_subproblem=400,
                  tol_criticality=1e-6, radius_tol=.75, rtol_output=1e-16, rtol_mu=1e-16, tol_sub=1e-8,
                  armijo_alpha=1e-4, line_search_params=None, stagnation_window=3, stagnation_threshold=np.inf):
-    """Error-aware trust region algorithm.
+    r"""Error-aware trust region algorithm.
 
-    This method solves the optimization problem ::
+    This method solves the optimization problem
 
-        min J(mu), mu in C
+    .. math::
+
+        \min_{\mu \in C} J(\mu).
 
     for a model with an output :math:`J` depending on a box-constrained `mu` using
     an adaptive trust region method.

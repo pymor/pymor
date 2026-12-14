@@ -68,6 +68,7 @@ dev = [
   "pytest-datadir",
   "pytest>=7.2.1", # 7.2.0 causes format_source tests to fail due to wrong paths in co_filename
   "ruff==0.16.10", # our linter of choice
+  "scipy-stubs", # type stubs for SciPy, used by type checkers
   "conda_lock==4.1.0", # needed for make ci_conda_requirements
   "hatch", # build frontend for building and publishing pyMOR images
   "uv", # to build requirements files
@@ -206,6 +207,16 @@ path = "src/pymor/__init__.py"
 [tool.mypy]
 # allow redefining unannotated variables with a different type (same as pyrefly)
 allow_redefinition = true
+
+[tool.pyrefly.errors]
+# Subclasses narrow the type of attributes declared in base classes, e.g. NumpyMatrixBasedOperator
+# declares `source: NumpyVectorSpace` where Operator declares `source: VectorSpace[S]`. For mutable
+# attributes this is unsound in general, as a different value could be assigned via the base class.
+# However, pyMOR's ImmutableObjects (e.g., Operators, VectorSpaces, Models) cannot be modified after
+# __init__, so these covariant overrides are safe. (mypy allows them by default.)
+# Once PEP 767 (ReadOnly attributes) is supported, the attributes should be annotated with
+# ReadOnly[...] and this setting can be removed.
+bad-override-mutable-attribute = false
 
 [tool.pytest.ini_options]
 pythonpath = "src"

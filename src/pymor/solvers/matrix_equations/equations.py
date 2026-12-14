@@ -5,9 +5,9 @@
 """Matrix equations."""
 
 import numpy as np
-import scipy.sparse as sps
 
 from pymor.core.base import ImmutableObject
+from pymor.core.typing import NumpyMatrix
 from pymor.operators.constructions import IdentityOperator
 from pymor.operators.interface import Operator
 
@@ -138,12 +138,11 @@ class LyapunovEquation(ImmutableObject):
         name
             Name of the equation.
         """
-        from pymor.bindings.scipy import sparray
         from pymor.operators.numpy import NumpyMatrixOperator
 
-        assert isinstance(A, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(E, np.ndarray | sps.spmatrix | sparray | type(None))
-        assert isinstance(B, np.ndarray | sps.spmatrix | sparray)
+        assert isinstance(A, NumpyMatrix)
+        assert isinstance(E, NumpyMatrix | type(None))
+        assert isinstance(B, NumpyMatrix)
 
         A = NumpyMatrixOperator(A)
         E = NumpyMatrixOperator(E) if E is not None else None
@@ -253,11 +252,10 @@ class RiccatiData(ImmutableObject):
         name
             Name of the equation.
         """
-        from pymor.bindings.scipy import sparray
         from pymor.operators.numpy import NumpyMatrixOperator
 
-        assert isinstance(A, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(E, np.ndarray | sps.spmatrix | sparray | type(None))
+        assert isinstance(A, NumpyMatrix)
+        assert isinstance(E, NumpyMatrix | type(None))
         assert isinstance(B, np.ndarray)
         assert isinstance(C, np.ndarray)
         assert isinstance(R, np.ndarray | type(None))
@@ -541,17 +539,16 @@ class SylvesterEquation(ImmutableObject):
         name
             Name of the equation.
         """
-        from pymor.bindings.scipy import sparray
         from pymor.operators.numpy import NumpyMatrixOperator
 
-        assert isinstance(A, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(Ar, np.ndarray | sps.spmatrix | sparray)
-        assert E is None or isinstance(E, np.ndarray | sps.spmatrix | sparray)
-        assert Er is None or isinstance(Er, np.ndarray | sps.spmatrix | sparray)
-        assert B is None or isinstance(B, np.ndarray | sps.spmatrix | sparray)
-        assert Br is None or isinstance(Br, np.ndarray | sps.spmatrix | sparray)
-        assert C is None or isinstance(C, np.ndarray | sps.spmatrix | sparray)
-        assert Cr is None or isinstance(Cr, np.ndarray | sps.spmatrix | sparray)
+        assert isinstance(A, NumpyMatrix)
+        assert isinstance(Ar, NumpyMatrix)
+        assert E is None or isinstance(E, NumpyMatrix)
+        assert Er is None or isinstance(Er, NumpyMatrix)
+        assert B is None or isinstance(B, NumpyMatrix)
+        assert Br is None or isinstance(Br, NumpyMatrix)
+        assert C is None or isinstance(C, NumpyMatrix)
+        assert Cr is None or isinstance(Cr, NumpyMatrix)
 
         A = NumpyMatrixOperator(A)
         Ar = NumpyMatrixOperator(Ar)
@@ -666,11 +663,10 @@ class BernoulliEquation(ImmutableObject):
         name
             Name of the equation.
         """
-        from pymor.bindings.scipy import sparray
         from pymor.operators.numpy import NumpyMatrixOperator
 
-        assert isinstance(A, np.ndarray | sps.spmatrix | sparray)
-        assert isinstance(E, np.ndarray | sps.spmatrix | sparray | type(None))
+        assert isinstance(A, NumpyMatrix)
+        assert isinstance(E, NumpyMatrix | type(None))
         assert isinstance(B, np.ndarray)
 
         A = NumpyMatrixOperator(A)

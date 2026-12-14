@@ -170,7 +170,8 @@ def interact(model, parameter_space, show_solution=True, visualizer=None, transf
 
     Returns
     -------
-    The created widgets as a single `ipywidget`.
+    widget
+        The created widgets as a single `ipywidget`.
     """
     assert model.parameters == parameter_space.parameters
     if model.dim_input > 0:

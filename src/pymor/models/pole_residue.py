@@ -2,10 +2,12 @@
 # Copyright pyMOR developers and contributors. All rights reserved.
 # License: BSD 2-Clause License (https://opensource.org/licenses/BSD-2-Clause)
 
+"""Pole-residue transfer function."""
+
 import numpy as np
 import scipy.linalg as spla
 
-from pymor.models.transfer_function import TransferFunction
+from pymor.models.transfer_function import TransferFunction, _scalar_factor
 from pymor.parameters.base import Mu
 
 
@@ -135,7 +137,7 @@ class PoleResidueTransferFunction(TransferFunction):
         return LTIModel.from_matrices(A, B, C, self.D, sampling_time=self.sampling_time, name=self.name)
 
     def h2_inner(self, other, mu=None):
-        """Compute H2 inner product with a |TransferFunction| or a |Model|.
+        r"""Compute :math:`\mathcal{H}_2` inner product with a |TransferFunction| or a |Model|.
 
         Uses the inner product formula based on the pole-residue form of `self`
         (see, e.g., Lemma 1 in :cite:`ABG10`).
@@ -151,7 +153,7 @@ class PoleResidueTransferFunction(TransferFunction):
         Returns
         -------
         inner
-            H2 inner product.
+            :math:`\mathcal{H}_2` inner product.
         """
         if not isinstance(other, TransferFunction):
             assert hasattr(other, 'transfer_function')
@@ -190,3 +192,23 @@ class PoleResidueTransferFunction(TransferFunction):
 
     def __neg__(self):
         return self.with_(c=-self.c, D=None if self.D is None else -self.D)
+
+    def __mul__(self, other):
+        """Multiply by a real scalar or postmultiply by a |TransferFunction| or a |Model|.
+
+        Multiplication by a nonzero real scalar `alpha` is balanced between `b` and `c`, i.e.,
+        `b` is multiplied by `sqrt(abs(alpha))` and `c` by `alpha / sqrt(abs(alpha))`.
+        Multiplication by zero returns a |PoleResidueTransferFunction| without poles.
+        In both cases, the result is a |PoleResidueTransferFunction|.
+        The scalar can be a real Python or |NumPy| number; complex scalars are not supported.
+        Multiplication by a |TransferFunction| or a |Model| returns a |TransferFunction|.
+        """
+        alpha = _scalar_factor(other)
+        if alpha is None:
+            return super().__mul__(other)
+        if alpha == 0:
+            return self.with_(poles=self.poles[:0], b=self.b[:0], c=self.c[:0],
+                              D=None if self.D is None else np.zeros_like(self.D))
+        gamma = np.sqrt(abs(alpha))
+        return self.with_(b=self.b * gamma, c=self.c * (alpha / gamma),
+                          D=None if self.D is None else self.D * alpha)

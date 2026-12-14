@@ -57,7 +57,8 @@ class EarlyStoppingScheduler(BasicObject):
 
         Returns
         -------
-        `True` if early stopping is suggested, `False` otherwise.
+        stop
+            `True` if early stopping is suggested, `False` otherwise.
         """
         import copy
         if self.best_losses is None:
