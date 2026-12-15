@@ -9,7 +9,7 @@ from cyclopts import App
 from pymor.core.logger import set_log_levels
 from pymor.models.examples import heat_equation_non_parametric_example
 from pymor.models.transfer_function import TransferFunction
-from pymor.reductors.aaa import PAAAReductor
+from pymor.reductors.aaa import AAAReductor, PAAAReductor
 from pymor.reductors.loewner import LoewnerReductor
 from pymor.reductors.vf import VectorFittingReductor
 
@@ -98,6 +98,7 @@ def main(
 
     ss = np.logspace(-1, 4, n)
 
+    run_mor_method_dd(lti, ss, AAAReductor, 'AAA Strictly Proper')
     run_mor_method_dd(lti, ss, PAAAReductor, 'AAA')
     run_mor_method_dd(lti, ss, LoewnerReductor, 'Loewner')
     run_mor_method_dd(lti, ss, VectorFittingReductor, 'VF', reduce_args=(20,))
