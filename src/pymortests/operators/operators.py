@@ -24,6 +24,7 @@ from pymor.operators.constructions import (
 )
 from pymor.operators.interface import as_array_max_length
 from pymor.operators.numpy import (
+    NumpyCirculantOperator,
     NumpyHankelOperator,
     NumpyMatrixOperator,
     NumpyToeplitzOperator,
@@ -61,6 +62,55 @@ def test_structured_operators_use_compact_fortran_matvec(operator, matrix, monke
     result = operator.apply(U).to_numpy()
     assert result.flags.f_contiguous
     assert np.allclose(result, matrix @ U.to_numpy())
+
+
+@pytest.mark.builtin
+@pytest.mark.parametrize('structure', ['circulant', 'toeplitz', 'hankel', 'hankel_r'])
+@pytest.mark.parametrize('iscomplex', [False, True])
+@pytest.mark.parametrize('vec_iscomplex', [False, True])
+def test_structured_operators_apply_adjoint_reuses_fft(structure, iscomplex, vec_iscomplex, rng,
+                                                       monkeypatch):
+    def rand(*shape):
+        return rng.random(shape) + (1j * rng.random(shape) if iscomplex else 0)
+
+    c, r = rand(5, 2, 3), rand(4, 2, 3)
+    if structure == 'circulant':
+        op = NumpyCirculantOperator(c)
+    elif structure == 'toeplitz':
+        r[0] = c[0]
+        op = NumpyToeplitzOperator(c, r)
+    else:
+        r[0] = c[-1]
+        op = NumpyHankelOperator(c, r if structure == 'hankel_r' else None)
+    V = op.range.random(2)
+    if vec_iscomplex:
+        V = V + 1j * op.range.random(2)
+    M = to_matrix(op, format='dense')  # also computes and caches the FFT
+
+    # applying the adjoint must neither build the adjoint operator nor compute a new FFT
+    monkeypatch.setattr(type(op), 'H', property(lambda self: pytest.fail('H was called')))
+    monkeypatch.setattr(NumpyCirculantOperator, '__init__',
+                        lambda *args, **kwargs: pytest.fail('new NumpyCirculantOperator created'))
+    assert np.allclose(op.apply_adjoint(V).to_numpy(), M.conj().T @ V.to_numpy())
+
+
+@pytest.mark.builtin
+@pytest.mark.parametrize('n', [6, 7])
+@pytest.mark.parametrize('blockshape', [(1, 1), (2, 3), (3, 1)])
+@pytest.mark.parametrize('count', [0, 1, 4, 9])
+@pytest.mark.parametrize('iscomplex', [False, True])
+@pytest.mark.parametrize('vec_iscomplex', [False, True])
+def test_circulant_operator_matvec_many_vectors(n, blockshape, count, iscomplex, vec_iscomplex, rng):
+    def rand(shape, iscomplex):
+        return rng.random(shape) + (1j * rng.random(shape) if iscomplex else 0)
+
+    op = NumpyCirculantOperator(rand((n, *blockshape), iscomplex))
+    M = to_matrix(op, format='dense')
+    u, v = (rand((dim, count), vec_iscomplex) for dim in (op.source.dim, op.range.dim))
+    AU, AHV = op.apply(op.source.make_array(u)), op.apply_adjoint(op.range.make_array(v))
+    for result, expected in ((AU, M @ u), (AHV, M.conj().T @ v)):
+        assert np.allclose(result.to_numpy(), expected)
+        assert np.iscomplexobj(result.to_numpy()) == (iscomplex or vec_iscomplex)
 
 
 @pytest.mark.builtin
