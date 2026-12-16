@@ -43,7 +43,8 @@ class RemoteObjectManager(BasicObject):
 
         Returns
         -------
-        `remote_object`
+        remote_object
+            `remote_object`
         """
         self.remote_objects.append(remote_object)
         return remote_object

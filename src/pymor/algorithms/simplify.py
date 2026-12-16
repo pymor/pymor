@@ -68,7 +68,8 @@ def expand(obj):
 
     Returns
     -------
-    The transformed object.
+    obj
+        The transformed object.
     """
     return ExpandRules().apply(obj)
 
@@ -95,7 +96,8 @@ def contract(obj):
 
     Returns
     -------
-    The transformed object.
+    obj
+        The transformed object.
     """
     return ContractRules().apply(obj)
 

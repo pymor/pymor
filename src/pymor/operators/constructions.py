@@ -82,7 +82,8 @@ class LincombOperator[R: VectorArray, S: VectorArray](Operator[R, S]):
 
         Returns
         -------
-        List of linear coefficients.
+        coefficients
+            List of linear coefficients.
         """
         assert self.parameters.assert_compatible(mu)
         return [c.evaluate(mu) if isinstance(c, ParameterFunctional) else c for c in self.coefficients]

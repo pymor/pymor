@@ -115,10 +115,10 @@ class CacheRegion:
 
         Returns
         -------
-        `(True, entry)`
-            in case the `key` has been found in the cache region.
-        `(False, None)`
-            in case the `key` is not present in the cache region.
+        found
+            `True` if the `key` has been found in the cache region, `False` otherwise.
+        entry
+            The cache entry if `found` is `True`, `None` otherwise.
         """
         raise NotImplementedError
 
@@ -330,7 +330,8 @@ class CacheableObject(ImmutableObject):
 
         Returns
         -------
-        The cached value corresponding to the pair `(self, key)`.
+        value
+            The cached value corresponding to the pair `(self, key)`.
         """
         if _caching_disabled or self.cache_region is None:
             raise KeyError(key_data)
@@ -393,7 +394,8 @@ class CacheableObject(ImmutableObject):
 
         Returns
         -------
-        The (possibly cached) return value of `method(*args, **kwargs)`.
+        value
+            The (possibly cached) return value of `method(*args, **kwargs)`.
         """
         assert isinstance(method, MethodType)
 

@@ -196,7 +196,7 @@ class SymplecticBasis(BasicObject):
             The vectors used for the extension as |VectorArray|.
         method
             The method used for extension. Available options are
-                ('svd_like', 'complex_svd', 'symplectic_gram_schmidt').
+            ('svd_like', 'complex_svd', 'symplectic_gram_schmidt').
         modes
             Number of modes to extract from U. Has to be even.
         product

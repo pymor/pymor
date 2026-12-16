@@ -277,7 +277,8 @@ class ImmutableObject(BasicObject, metaclass=ImmutableMeta):
 
         Returns
         -------
-        Copy of `self` with changed attributes.
+        obj
+            Copy of `self` with changed attributes.
         """
         # fill missing __init__ arguments using instance attributes of same name
         for arg in (self._init_arguments if new_type is None else new_type._init_arguments):

@@ -184,7 +184,8 @@ class DWRCoerciveRBReductor(BasicObject):
 
         Returns
         -------
-        A |Model| with the adjoint operator and the corresponding right-hand side
+        dual_model
+            A |Model| with the adjoint operator and the corresponding right-hand side
         """
         assert 0 <= dim < model.dim_output
         output = model.output_functional

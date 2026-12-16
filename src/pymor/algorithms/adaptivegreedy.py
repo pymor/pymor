@@ -43,12 +43,13 @@ def adaptive_weak_greedy(surrogate, parameter_space, target_error=None, max_exte
         See :func:`~pymor.algorithms.greedy.weak_greedy`.
     validation_mus
         One of the following:
-          - a list of |Parameters| to use as validation set,
-          - a positive number indicating the number of random parameters
-            to use as validation set,
-          - a non-positive number, indicating the negative number of random
-            parameters to use as validation set in addition to the centers
-            of the elements of the adaptive training set.
+
+        - a list of |Parameters| to use as validation set,
+        - a positive number indicating the number of random parameters
+          to use as validation set,
+        - a non-positive number, indicating the negative number of random
+          parameters to use as validation set in addition to the centers
+          of the elements of the adaptive training set.
     rho
         Maximum allowed ratio between maximum estimated error on validation
         set vs. maximum estimated error on training set. If the ratio is

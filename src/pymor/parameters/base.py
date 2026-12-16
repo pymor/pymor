@@ -110,7 +110,8 @@ class Parameters(SortedFrozenDict):
 
         Returns
         -------
-        The resulting object of |parameter values|.
+        mu
+            The resulting object of |parameter values|.
 
         Raises
         ------
@@ -684,7 +685,8 @@ class ParameterSpace(ParametricObject):
 
         Returns
         -------
-        List of |parameter value| dicts.
+        mus
+            List of |parameter value| dicts.
         """
         if not isinstance(counts, dict):
             counts = dict.fromkeys(self.parameters, counts)
@@ -713,7 +715,8 @@ class ParameterSpace(ParametricObject):
 
         Returns
         -------
-        The sampled |parameter values|.
+        mus
+            The sampled |parameter values|.
         """
         rng = get_rng()
         constraints = self.constraints
@@ -750,7 +753,8 @@ class ParameterSpace(ParametricObject):
 
         Returns
         -------
-        List of |parameter value| dicts.
+        mus
+            List of |parameter value| dicts.
         """
         if not isinstance(counts, dict):
             counts = dict.fromkeys(self.parameters, counts)
@@ -779,7 +783,8 @@ class ParameterSpace(ParametricObject):
 
         Returns
         -------
-        The sampled |parameter values|.
+        mus
+            The sampled |parameter values|.
         """
         rng = get_rng()
         constraints = self.constraints
@@ -821,7 +826,8 @@ class ParameterSpace(ParametricObject):
 
         Returns
         -------
-        The clipped |parameter values|.
+        mu
+            The clipped |parameter values|.
         """
         if self.constraints:
             raise NotImplementedError

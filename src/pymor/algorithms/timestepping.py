@@ -90,7 +90,8 @@ class TimeStepper(ImmutableObject):
 
         Returns
         -------
-        |VectorArray| containing the solution trajectory.
+        U
+            |VectorArray| containing the solution trajectory.
         """
         try:
             num_time_steps = self.estimate_time_step_count(initial_time, end_time)
@@ -145,7 +146,8 @@ class TimeStepper(ImmutableObject):
 
         Returns
         -------
-        Generator yielding tuples (U, t) of snapshots and times.
+        iterator
+            Generator yielding tuples (U, t) of snapshots and times.
         """
         pass
 

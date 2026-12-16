@@ -110,7 +110,8 @@ class TransferFunction(CacheableObject, ParametricObject):
 
         Returns
         -------
-        Transfer function value as a 2D |NumPy array|.
+        tf
+            Transfer function value as a 2D |NumPy array|.
         """
         if not isinstance(mu, Mu):
             mu = self.parameters.parse(mu)
@@ -133,7 +134,8 @@ class TransferFunction(CacheableObject, ParametricObject):
 
         Returns
         -------
-        Transfer function value as a 2D |NumPy array|.
+        dtf
+            Transfer function value as a 2D |NumPy array|.
         """
         if not isinstance(mu, Mu):
             mu = self.parameters.parse(mu)

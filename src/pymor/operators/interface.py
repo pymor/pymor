@@ -78,7 +78,8 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
 
         Returns
         -------
-        |VectorArray| of the operator evaluations.
+        V
+            |VectorArray| of the operator evaluations.
         """
         pass
 
@@ -105,8 +106,9 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
 
         Returns
         -------
-        A |NumPy array| with shape `(len(V), len(U))` containing the 2-form
-        evaluations.
+        result
+            A |NumPy array| with shape `(len(V), len(U))` containing the 2-form
+            evaluations.
         """
         assert self.parameters.assert_compatible(mu)
         assert isinstance(V, VectorArray)
@@ -138,8 +140,9 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
 
         Returns
         -------
-        A |NumPy array| with shape `(len(V),) == (len(U),)` containing
-        the 2-form evaluations.
+        result
+            A |NumPy array| with shape `(len(V),) == (len(U),)` containing
+            the 2-form evaluations.
         """
         assert self.parameters.assert_compatible(mu)
         assert isinstance(V, VectorArray)
@@ -170,7 +173,8 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
 
         Returns
         -------
-        |VectorArray| of the adjoint operator evaluations.
+        U
+            |VectorArray| of the adjoint operator evaluations.
         """
         del V, mu  # unused
         if self.linear:
@@ -309,7 +313,8 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
 
         Returns
         -------
-        Linear |Operator| representing the Jacobian.
+        jacobian
+            Linear |Operator| representing the Jacobian.
         """
         del U  # unused
         if self.linear:
@@ -335,7 +340,8 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
 
         Returns
         -------
-        New |Operator| representing the partial derivative.
+        derivative
+            New |Operator| representing the partial derivative.
         """
         del index  # unused
         if parameter in self.parameters:
@@ -455,7 +461,8 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
 
         Returns
         -------
-        Parameter-independent, assembled |Operator|.
+        op
+            Parameter-independent, assembled |Operator|.
         """
         if self.parametric:
             from pymor.operators.constructions import FixedParameterOperator
@@ -496,7 +503,8 @@ class Operator[R: VectorArray, S: VectorArray](ParametricObject):
 
         Returns
         -------
-        The assembled |Operator| if assembly is possible, otherwise `None`.
+        op
+            The assembled |Operator| if assembly is possible, otherwise `None`.
         """
         del operators, coefficients, identity_shift, name  # unused
         return None

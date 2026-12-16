@@ -135,7 +135,8 @@ def make_sub_grid_boundary_info(sub_grid, parent_grid, parent_grid_boundary_info
 
     Returns
     -------
-    |BoundaryInfo| associated with sub_grid.
+    boundary_info
+        |BoundaryInfo| associated with sub_grid.
     """
     boundary_types = parent_grid_boundary_info.boundary_types
 

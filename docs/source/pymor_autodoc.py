@@ -6,6 +6,7 @@ import inspect
 import pkgutil
 from typing import Generic, ParamSpec, TypeVarTuple, get_origin
 
+from docutils import nodes
 from sphinx import addnodes
 from sphinx.transforms.post_transforms import SphinxPostTransform
 from sphinx.util.inspect import getannotations, isproperty, safe_getattr
@@ -195,6 +196,13 @@ class RemoveParameterReferences(SphinxPostTransform):
                 ref.replace_self(ref.children)
 
 
+def remove_return_type(app, domain, objtype, contentnode):
+    """Remove the 'Return type' field added by autodoc; the type is shown in the signature."""
+    for field in list(contentnode.findall(nodes.field)):
+        if field[0].astext() == 'rtype':
+            field.parent.remove(field)
+
+
 def setup(app):
     app.connect('autodoc-skip-member', skip)
     # run after napoleon has converted the docstring
@@ -204,4 +212,6 @@ def setup(app):
     app.connect('autodoc-process-signature', add_type_params)
     app.connect('autodoc-process-bases', remove_generic_base)
     app.add_post_transform(RemoveParameterReferences)
+    # run after autodoc has added the 'Return type' field (priority 500)
+    app.connect('object-description-transform', remove_return_type, priority=600)
     return {'parallel_read_safe': True}

@@ -77,7 +77,8 @@ class FullyConnectedNN(nn.Module, BaseEstimator):
 
         Returns
         -------
-        The output of the neural network for the input `x`.
+        output
+            The output of the neural network for the input `x`.
         """
         for i in range(len(self.layers) - 1):
             x = self.activation_function(self.layers[i](x))

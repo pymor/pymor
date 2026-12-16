@@ -214,7 +214,7 @@ def tangential_rational_krylov(A, E, B, b, sigma, trans=False, orth=True, shifte
         Real |Operator| B.
     b
         |VectorArray| from `B.source`, if `trans == False`, or
-         `B.range`, if `trans == True`.
+        `B.range`, if `trans == True`.
     sigma
         Sequence of interpolation points (closed under conjugation), of
         the same length as `b`.
