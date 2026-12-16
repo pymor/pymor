@@ -395,7 +395,7 @@ class NumpyCirculantOperator(Operator[NumpyVectorArray, NumpyVectorArray], Cache
         n, p, m = self._arr.shape
         if adjoint:
             p, m = m, p
-        s, k = vec.shape
+        k = vec.shape[1]
         d = (self.source.dim if adjoint else self.range.dim) if output_dim is None else output_dim
 
         # use real arithmetic if possible
@@ -406,18 +406,30 @@ class NumpyCirculantOperator(Operator[NumpyVectorArray, NumpyVectorArray], Cache
         if ismixed:
             C = np.concatenate([C, C[1:n - C.shape[0] + 1].conj()[::-1]])
 
+        if adjoint:
+            C = C.transpose(0, 2, 1)
+
         dtype = float if isreal else complex
-        y = np.zeros((d, k), dtype=dtype, order='F')
-        for j in range(m):
-            x = vec[j::m]
-            X = rfft(x, axis=0) if isreal else fft(x, axis=0)
-            for i in range(p):
-                c = C[:, j, i].conj() if adjoint else C[:, i, j]
-                Y = X*c.reshape(-1, 1)
-                # setting n=n below is necessary to allow uneven lengths but considerably slower
-                # Hankel operator will always pad to even length to avoid that
-                Y = irfft(Y, n=n, axis=0) if isreal else ifft(Y, axis=0)
-                y[i::p] += Y[:d // p]
+        y = np.empty((d, k), dtype=dtype, order='F')
+        # the sum over the block columns is carried out in the frequency domain, so that only one
+        # (inverse) DFT per block row/column and vector is needed
+        # processing a few vectors at a time bounds the memory for temporaries and is cache-friendly
+        chunk_size = 4
+        for start in range(0, k, chunk_size):
+            chunk = slice(start, start + chunk_size)
+            x = vec[:, chunk].T.reshape(-1, n, m)
+            X = rfft(x, axis=1) if isreal else fft(x, axis=1)
+            # use C^H X = conj(C^T conj(X)) to avoid a conjugated copy of C
+            if adjoint:
+                np.conj(X, out=X)
+            X = X.transpose(1, 2, 0)
+            Y = C * X if p == m == 1 else C @ X
+            if adjoint:
+                np.conj(Y, out=Y)
+            # setting n=n below is necessary to allow uneven lengths but considerably slower
+            # Hankel operator will always pad to even length to avoid that
+            Y = irfft(Y, n=n, axis=0) if isreal else ifft(Y, axis=0)
+            y[:, chunk] = Y[:d // p].reshape(d, -1)
         return y
 
     def apply(self, U: NumpyVectorArray, mu: Mu | None = None) -> NumpyVectorArray:
