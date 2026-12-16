@@ -95,6 +95,25 @@ def test_structured_operators_apply_adjoint_reuses_fft(structure, iscomplex, vec
 
 
 @pytest.mark.builtin
+@pytest.mark.parametrize('n', [6, 7])
+@pytest.mark.parametrize('blockshape', [(1, 1), (2, 3), (3, 1)])
+@pytest.mark.parametrize('count', [0, 1, 4, 9])
+@pytest.mark.parametrize('iscomplex', [False, True])
+@pytest.mark.parametrize('vec_iscomplex', [False, True])
+def test_circulant_operator_matvec_many_vectors(n, blockshape, count, iscomplex, vec_iscomplex, rng):
+    def rand(shape, iscomplex):
+        return rng.random(shape) + (1j * rng.random(shape) if iscomplex else 0)
+
+    op = NumpyCirculantOperator(rand((n, *blockshape), iscomplex))
+    M = to_matrix(op, format='dense')
+    u, v = (rand((dim, count), vec_iscomplex) for dim in (op.source.dim, op.range.dim))
+    AU, AHV = op.apply(op.source.make_array(u)), op.apply_adjoint(op.range.make_array(v))
+    for result, expected in ((AU, M @ u), (AHV, M.conj().T @ v)):
+        assert np.allclose(result.to_numpy(), expected)
+        assert np.iscomplexobj(result.to_numpy()) == (iscomplex or vec_iscomplex)
+
+
+@pytest.mark.builtin
 def test_selection_op():
     p1 = MonomOperator(1)
     select_rhs_functional = GenericParameterFunctional(
