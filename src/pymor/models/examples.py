@@ -601,10 +601,6 @@ def slicot_model(name):
     m = LTIModel.from_matrices(A, B, C, D=D, E=E, name='SLICOT_' + name)
 
     match name:
-        case 'BEAM':
-            m = m.with_(A=m.A.with_(matrix=m.A.matrix.toarray()))
-        case 'BUILD':
-            m = m.with_(A=m.A.with_(matrix=m.A.matrix.toarray()))
         case 'HEAT-DISC':
             m = m.with_(sampling_time=1)
         case 'TLINE':

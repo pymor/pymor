@@ -16,11 +16,12 @@ pytestmark = pytest.mark.builtin
 
 
 def _build_matrices_lti(with_D, with_E):
-    A = sps.csc_matrix([[1, 2], [3, 4]])
-    B = np.array([[1], [2]])
-    C = np.array([[1, 2]])
+    # A has to be sparse enough to be kept sparse by LTIModel.from_matrices
+    A = sps.csc_matrix(np.diag([1, 2, 3, 4, 5]))
+    B = np.array([[1], [2], [3], [4], [5]])
+    C = np.array([[1, 2, 3, 4, 5]])
     D = np.array([[1]]) if with_D else None
-    E = np.array([[5, 6], [7, 8]]) if with_E else None
+    E = np.diag([6, 7, 8, 9, 10]) if with_E else None
     return A, B, C, D, E
 
 
