@@ -8,6 +8,7 @@ from numbers import Number
 
 import numpy as np
 import scipy.linalg as spla
+import scipy.sparse as sps
 
 from pymor.algorithms.bernoulli import bernoulli_stabilize
 from pymor.algorithms.eigs import eigs
@@ -60,6 +61,25 @@ from pymor.vectorarrays.numpy import NumpyVectorSpace
 def sparse_min_size(value=1000):
     """Return minimal sparse problem size for which to warn about converting to dense."""
     return value
+
+
+@defaults('value')
+def sparse_max_density(value=0.25):
+    """Return maximal density of sparse matrices kept sparse by :meth:`LTIModel.from_matrices`.
+
+    The density of a matrix is its fraction of nonzero entries. Sparse matrices with a higher
+    density are converted to |NumPy arrays|, since computations with them are faster in a dense
+    format. Set to `1` to never convert.
+    """
+    return value
+
+
+def _choose_matrix_format(matrix):
+    """Convert a sparse matrix to a |NumPy array| if denser than :func:`sparse_max_density`."""
+    if not sps.issparse(matrix) or 0 in matrix.shape:
+        return matrix
+    density = matrix.count_nonzero() / (matrix.shape[0] * matrix.shape[1])
+    return matrix.toarray() if density > sparse_max_density() else matrix
 
 
 class LTIModel(Model):
@@ -288,6 +308,10 @@ class LTIModel(Model):
                       visualizer=None, name=None):
         """Create |LTIModel| from matrices.
 
+        |SciPy spmatrices| whose density (fraction of nonzero entries) exceeds
+        :func:`sparse_max_density` are converted to |NumPy arrays|, since computations with
+        them are faster in a dense format.
+
         Parameters
         ----------
         A
@@ -345,6 +369,8 @@ class LTIModel(Model):
         assert isinstance(D, NumpyMatrix | type(None))
         assert isinstance(E, NumpyMatrix | type(None))
         assert isinstance(initial_data, np.ndarray | type(None))
+
+        A, B, C, D, E = (_choose_matrix_format(M) for M in (A, B, C, D, E))
 
         A = NumpyMatrixOperator(A)
         B = NumpyMatrixOperator(B)
