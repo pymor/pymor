@@ -9,6 +9,7 @@ import scipy.linalg as spla
 
 from pymor.algorithms.gram_schmidt import gram_schmidt
 from pymor.core.defaults import defaults
+from pymor.core.exceptions import InversionError
 from pymor.core.logger import getLogger
 from pymor.operators.constructions import IdentityOperator
 from pymor.operators.interface import Operator
@@ -416,9 +417,19 @@ def _twosided_rqi(A, E, x, y, theta, init_res, imagtol, rqitol, maxiter, shifted
         i += 1
         Ex = E.apply(x)
         Ey = E.apply_adjoint(y)
-        tEmA = theta * E - A
-        x_rqi = tEmA.apply_inverse(Ex, solver=shifted_system_solver)
-        v_rqi = tEmA.apply_inverse_adjoint(Ey, solver=shifted_system_solver)
+        # A Ritz value can already be an exact pole before its vectors have converged.
+        # Retry the pair of solves once with a nearby shift, keeping the same eigenproblem.
+        shift = theta
+        for attempt in range(2):
+            tEmA = shift * E - A
+            try:
+                x_rqi = tEmA.apply_inverse(Ex, solver=shifted_system_solver)
+                v_rqi = tEmA.apply_inverse_adjoint(Ey, solver=shifted_system_solver)
+                break
+            except InversionError:
+                if attempt:
+                    raise
+                shift = theta + np.sqrt(np.finfo(float).eps) * max(1., abs(theta))
 
         x_rqi.scal(1 / x_rqi.norm())
         v_rqi.scal(1 / v_rqi.norm())
