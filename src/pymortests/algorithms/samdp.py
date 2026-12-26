@@ -76,3 +76,20 @@ def test_samdp(n, m, k, wanted, with_E, which, rng):
         assert np.sum((Aop.apply(dom_rev) - dom_poles * Eop.apply(dom_rev)).norm() / dom_rev.norm()) < 1e-3
         assert np.sum((Aop.apply_adjoint(dom_lev)
                - dom_poles * Eop.apply_adjoint(dom_lev)).norm() / dom_lev.norm()) < 1e-3
+
+
+@pytest.mark.parametrize('sparse', [False, True])
+@pytest.mark.parametrize('mass', [1., 2.])
+def test_samdp_exact_ritz_value(sparse, mass):
+    # The left vector selects the middle pole exactly, but the right vector still needs refinement.
+    def operator(matrix):
+        return NumpyMatrixOperator(sps.csc_matrix(matrix) if sparse else matrix)
+
+    A = operator(np.diag([-1., -2., -3.]))
+    E = None if mass == 1 else operator(mass * np.eye(3))
+    B = A.source.from_numpy(np.array([[1e-5], [2.], [3e-5]]))
+    C = A.source.from_numpy(np.array([[0.], [1.], [0.]]))
+    poles, _, right, left = samdp(A, E, B, C, 1, init_shifts=[0.], which='NR')
+    np.testing.assert_allclose(poles, [-2 / mass])
+    for vector in (right, left):
+        assert ((A.apply(vector) - poles * mass * vector).norm() / vector.norm())[0] < 1e-10
